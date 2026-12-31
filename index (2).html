@@ -215,6 +215,62 @@
     </div>
   </div>
 
+
+  <!-- MODAL KAMERA WATERMARK BAWAAN -->
+  <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-black flex flex-col">
+    <!-- Top bar -->
+    <div class="flex items-center justify-between px-4 py-3 bg-black/80 text-white z-10">
+      <button type="button" onclick="closeCameraModal()" class="inline-flex items-center gap-1.5 text-sm font-medium text-white/90 hover:text-white px-2 py-1 rounded-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        <span>Tutup</span>
+      </button>
+      <span class="text-xs font-medium text-emerald-300 truncate max-w-[55%]" id="camStatusText">Kamera Timestamp Aktif</span>
+      <button type="button" onclick="switchCameraFacing()" class="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition" title="Ganti Kamera Depan/Belakang">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Video preview + live watermark overlay -->
+    <div class="relative flex-1 bg-black flex items-center justify-center overflow-hidden">
+      <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+      <canvas id="cameraCanvas" class="hidden"></canvas>
+
+      <!-- Live Watermark Overlay (pojok kanan bawah, mirip Timestamp Camera) -->
+      <div id="liveWatermark" class="pointer-events-none absolute bottom-4 right-4 text-right text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] leading-snug select-none max-w-[85%]">
+        <div id="wmDateTime" class="text-sm sm:text-base font-medium tracking-wide">1 Jan 2027 00.00.00</div>
+        <div id="wmLine1" class="text-xs sm:text-sm font-normal">Jurang Manggu Timur</div>
+        <div id="wmLine2" class="text-xs sm:text-sm font-normal">Kota Tangerang Selatan</div>
+        <div id="wmLine3" class="text-xs sm:text-sm font-normal">Banten</div>
+      </div>
+    </div>
+
+    <!-- Bottom shutter bar -->
+    <div class="bg-black/90 py-5 px-6 flex items-center justify-between">
+      <button type="button" onclick="refreshCamLocation()" class="text-xs text-white/80 hover:text-white flex flex-col items-center gap-1 w-16">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Lokasi</span>
+      </button>
+
+      <button type="button" onclick="captureWatermarkedPhoto()" class="w-16 h-16 rounded-full border-4 border-white flex items-center justify-center active:scale-95 transition" title="Ambil Foto">
+        <span class="w-12 h-12 rounded-full bg-white block"></span>
+      </button>
+
+      <button type="button" onclick="fallbackNativeCamera()" class="text-xs text-white/80 hover:text-white flex flex-col items-center gap-1 w-16" title="Gunakan kamera bawaan HP">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>Galeri</span>
+      </button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // KONFIGURASI GOOGLE APPS SCRIPT (Ganti dengan URL Web App /exec milikmu)
@@ -270,14 +326,13 @@
                 <input type="file" accept="image/*" class="hidden file-input" onchange="handleFileSelect(this, ${rowId})" />
               </label>
 
-              <label class="flex-1 sm:flex-none cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-medium transition">
+              <button type="button" onclick="openCameraModal(${rowId})" class="flex-1 sm:flex-none cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-medium transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 <span>Buka Kamera</span>
-                <input type="file" accept="image/*" capture="environment" class="hidden file-input-cam" onchange="handleFileSelect(this, ${rowId})" />
-              </label>
+              </button>
 
               <button type="button" onclick="openTimestampCameraApp()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-sm font-medium transition" title="Buka aplikasi Timestamp Camera (Android)">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -653,6 +708,198 @@
       link.click();
       document.body.removeChild(link);
     }
+
+    // =========================================================================
+    // KAMERA BAWAAN WEBSITE + WATERMARK TANGGAL, JAM & LOKASI OTOMATIS
+    // =========================================================================
+    let camStream = null;
+    let camTargetRowId = null;
+    let camFacingMode = "user"; // default depan (selfie), bisa di-switch ke belakang
+    let camTimerInterval = null;
+    let camLocationLines = [
+      "Jurang Manggu Timur",
+      "Kota Tangerang Selatan",
+      "Banten"
+    ];
+
+    function formatTimestampWIB(date) {
+      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const d = date.getDate();
+      const m = months[date.getMonth()];
+      const y = date.getFullYear();
+      const hh = String(date.getHours()).padStart(2, "0");
+      const mm = String(date.getMinutes()).padStart(2, "0");
+      const ss = String(date.getSeconds()).padStart(2, "0");
+      return `${d} ${m} ${y} ${hh}.${mm}.${ss}`;
+    }
+
+    function updateLiveWatermarkText() {
+      const dtEl = document.getElementById("wmDateTime");
+      if (dtEl) dtEl.textContent = formatTimestampWIB(new Date());
+      const l1 = document.getElementById("wmLine1");
+      const l2 = document.getElementById("wmLine2");
+      const l3 = document.getElementById("wmLine3");
+      if (l1) l1.textContent = camLocationLines[0] || "";
+      if (l2) l2.textContent = camLocationLines[1] || "";
+      if (l3) l3.textContent = camLocationLines[2] || "";
+    }
+
+    async function refreshCamLocation() {
+      const statusEl = document.getElementById("camStatusText");
+      if (!navigator.geolocation) return;
+      if (statusEl) statusEl.textContent = "Mencari lokasi GPS...";
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=id`);
+            const data = await resp.json();
+            const addr = data.address || {};
+            const kelurahan = addr.suburb || addr.village || addr.neighbourhood || addr.quarter || "";
+            const kota = addr.city || addr.town || addr.county || addr.city_district || "";
+            const provinsi = addr.state || "";
+            const lines = [kelurahan, kota, provinsi].filter(Boolean);
+            if (lines.length > 0) {
+              camLocationLines = lines;
+              updateLiveWatermarkText();
+            }
+            if (statusEl) statusEl.textContent = "Lokasi GPS Aktif";
+          } catch (e) {
+            if (statusEl) statusEl.textContent = "Kamera Timestamp Aktif";
+          }
+        },
+        () => {
+          if (statusEl) statusEl.textContent = "Kamera Aktif (GPS Default)";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      const video = document.getElementById("cameraVideo");
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: camFacingMode, width: { ideal: 1280 }, height: { ideal: 1280 } },
+          audio: false
+        });
+        video.srcObject = camStream;
+        // Mirror preview hanya untuk kamera depan
+        video.style.transform = camFacingMode === "user" ? "scaleX(-1)" : "none";
+      } catch (err) {
+        alert("Tidak dapat membuka kamera di browser. Pastikan izin kamera diizinkan, atau gunakan tombol Pilih File.");
+        closeCameraModal();
+      }
+    }
+
+    function stopCameraStream() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+    }
+
+    function openCameraModal(rowId) {
+      camTargetRowId = rowId;
+      const modal = document.getElementById("cameraModal");
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      updateLiveWatermarkText();
+      if (camTimerInterval) clearInterval(camTimerInterval);
+      camTimerInterval = setInterval(updateLiveWatermarkText, 1000);
+      startCameraStream();
+      refreshCamLocation();
+    }
+
+    function closeCameraModal() {
+      stopCameraStream();
+      if (camTimerInterval) {
+        clearInterval(camTimerInterval);
+        camTimerInterval = null;
+      }
+      document.getElementById("cameraModal").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function switchCameraFacing() {
+      camFacingMode = camFacingMode === "user" ? "environment" : "user";
+      startCameraStream();
+    }
+
+    function fallbackNativeCamera() {
+      const rowId = camTargetRowId;
+      closeCameraModal();
+      if (!rowId) return;
+      const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
+      if (row) {
+        const fileInput = row.querySelector(".file-input");
+        if (fileInput) fileInput.click();
+      }
+    }
+
+    function captureWatermarkedPhoto() {
+      const video = document.getElementById("cameraVideo");
+      const canvas = document.getElementById("cameraCanvas");
+      if (!video || !video.videoWidth) return;
+
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+
+      // Gambar frame video (jika kamera depan, mirror agar sesuai preview)
+      ctx.save();
+      if (camFacingMode === "user") {
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, w, h);
+      ctx.restore();
+
+      // Gambar watermark di pojok kanan bawah
+      const fontSize = Math.max(18, Math.round(w * 0.036));
+      const lineHeight = Math.round(fontSize * 1.32);
+      const padX = Math.round(w * 0.035);
+      const padY = Math.round(h * 0.035);
+
+      const wmLines = [
+        formatTimestampWIB(new Date()),
+        ...camLocationLines.filter(Boolean)
+      ];
+
+      ctx.font = `500 ${fontSize}px Inter, Arial, sans-serif`;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      ctx.shadowBlur = Math.max(4, Math.round(fontSize * 0.25));
+      ctx.shadowOffsetX = 1;
+      ctx.shadowOffsetY = 1;
+
+      wmLines.slice().reverse().forEach((line, idx) => {
+        ctx.fillText(line, w - padX, h - padY - idx * lineHeight);
+      });
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      const row = document.querySelector(`.form-row-item[data-row-id="${camTargetRowId}"]`);
+      if (row) {
+        const label = row.querySelector(".file-name-label");
+        const previewWrap = row.querySelector(".preview-wrap");
+        const previewImg = row.querySelector(".preview-img");
+        const nowName = `timestamp_${Date.now()}.jpg`;
+        label.textContent = nowName + " (watermark otomatis)";
+        previewImg.src = dataUrl;
+        row.dataset.fotoBase64 = dataUrl;
+        row.dataset.mimeType = "image/jpeg";
+        previewWrap.classList.remove("hidden");
+        updateFolderPreview(camTargetRowId);
+      }
+
+      closeCameraModal();
+    }
+
   </script>
 </body>
 </html>
