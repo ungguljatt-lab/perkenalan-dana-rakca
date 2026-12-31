@@ -123,7 +123,8 @@
           </div>
 
           <!-- Tombol ADD MORE + tepat di bawah Simpan ke Spreadsheet -->
-          <div class="w-full flex justify-center sm:justify-end">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2">
+            <span id="draftStatusLabel" class="text-[11px] text-slate-400">Draft otomatis aktif</span>
             <button type="button" onclick="addFormRow()" class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-4 py-1.5 rounded-lg text-sm font-semibold transition border border-dashed border-blue-300">
               <span>Add More +</span>
             </button>
@@ -284,11 +285,12 @@
 
     // State aplikasi
     let formRowCounter = 0;
+    const DRAFT_KEY = "dr_draft_v2";
     let records = JSON.parse(localStorage.getItem("dr_records_v2") || "[]");
 
     // Inisialisasi awal
     document.getElementById("penghuniCount").textContent = daftarPenghuni.length;
-    addFormRow();
+    loadDraft();
     renderTable();
     syncFromServer();
 
@@ -391,13 +393,188 @@
 
     function removeFormRow(rowId) {
       const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
-      if (row) row.remove();
+      if (row) {
+        row.remove();
+        saveDraft();
+      }
+    }
+
+    // =========================================================================
+    // DRAFT STORAGE (localStorage Sinkron + Kompresi Otomatis + Fallback IDB)
+    // =========================================================================
+    const DRAFT_DB_NAME = "DanaRakcaDraftDB_v2";
+    const DRAFT_STORE_NAME = "drafts";
+
+    function openDraftDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DRAFT_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DRAFT_STORE_NAME)) {
+            db.createObjectStore(DRAFT_STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function idbSetDraft(rows) {
+      try {
+        const db = await openDraftDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE_NAME, "readwrite");
+          tx.objectStore(DRAFT_STORE_NAME).put(rows, "current_draft");
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (e) {
+        console.warn("Gagal simpan draft ke IndexedDB:", e);
+      }
+    }
+
+    async function idbGetDraft() {
+      try {
+        const db = await openDraftDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE_NAME, "readonly");
+          const req = tx.objectStore(DRAFT_STORE_NAME).get("current_draft");
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = (e) => reject(e.target.error);
+        });
+      } catch (e) {
+        console.warn("Gagal baca draft dari IndexedDB:", e);
+        return [];
+      }
+    }
+
+    async function idbClearDraft() {
+      try {
+        const db = await openDraftDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE_NAME, "readwrite");
+          tx.objectStore(DRAFT_STORE_NAME).delete("current_draft");
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (e) {
+        console.warn("Gagal hapus draft dari IndexedDB:", e);
+      }
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim = 800, quality = 0.65) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
     }
 
     function resetAllForms() {
       document.getElementById("formRowsContainer").innerHTML = "";
       formRowCounter = 0;
+      localStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(DRAFT_KEY + "_meta");
+      idbClearDraft();
+      setDraftStatus("Draft otomatis aktif", "text-slate-400");
       addFormRow();
+    }
+
+    function setDraftStatus(msg, colorClass = "text-slate-400") {
+      const el = document.getElementById("draftStatusLabel");
+      if (el) {
+        el.textContent = msg;
+        el.className = "text-[11px] " + colorClass;
+      }
+    }
+
+    function saveDraft() {
+      const rows = Array.from(document.querySelectorAll(".form-row-item")).map(row => ({
+        nama: row.querySelector(".nama-input").value,
+        kamar: row.querySelector(".kamar-input").value,
+        fileName: row.querySelector(".file-name-label").textContent,
+        fotoBase64: row.dataset.fotoBase64 || "",
+        mimeType: row.dataset.mimeType || "image/jpeg"
+      }));
+
+      const totalFoto = rows.filter(r => r.fotoBase64).length;
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(rows));
+        localStorage.setItem(DRAFT_KEY + "_meta", JSON.stringify(rows.map(r => ({ nama: r.nama, kamar: r.kamar, fileName: r.fileName }))));
+        if (totalFoto > 0) {
+          setDraftStatus(`Draft tersimpan (${rows.length} baris, ${totalFoto} foto)`, "text-emerald-600 font-medium");
+        } else {
+          setDraftStatus(`Draft teks tersimpan (${rows.length} baris)`, "text-slate-500");
+        }
+      } catch (e) {
+        try {
+          localStorage.setItem(DRAFT_KEY + "_meta", JSON.stringify(rows.map(r => ({ nama: r.nama, kamar: r.kamar, fileName: r.fileName }))));
+        } catch (err) {}
+        idbSetDraft(rows);
+        setDraftStatus(`Draft tersimpan (${rows.length} baris, mode besar)`, "text-amber-600 font-medium");
+      }
+    }
+
+    async function loadDraft() {
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]");
+      } catch (e) {
+        saved = [];
+      }
+      if (!Array.isArray(saved) || saved.length === 0) {
+        saved = await idbGetDraft();
+      }
+      if (!Array.isArray(saved) || saved.length === 0) {
+        try {
+          saved = JSON.parse(localStorage.getItem(DRAFT_KEY + "_meta") || "[]");
+        } catch (e) {
+          saved = [];
+        }
+      }
+
+      if (!Array.isArray(saved) || saved.length === 0) {
+        addFormRow();
+        return;
+      }
+
+      document.getElementById("formRowsContainer").innerHTML = "";
+      formRowCounter = 0;
+
+      saved.forEach(item => {
+        addFormRow();
+        const row = document.querySelector(`.form-row-item[data-row-id="${formRowCounter}"]`);
+        row.querySelector(".nama-input").value = item.nama || "";
+        row.querySelector(".kamar-input").value = item.kamar || "";
+
+        if (item.fotoBase64) {
+          row.dataset.fotoBase64 = item.fotoBase64;
+          row.dataset.mimeType = item.mimeType || "image/jpeg";
+          row.querySelector(".file-name-label").textContent = item.fileName || "Foto tersimpan (draft)";
+          row.querySelector(".preview-img").src = item.fotoBase64;
+          row.querySelector(".preview-wrap").classList.remove("hidden");
+        }
+        updateFolderPreview(formRowCounter, false);
+      });
     }
 
     function handleFileSelect(input, rowId) {
@@ -411,12 +588,14 @@
 
       label.textContent = file.name;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        previewImg.src = e.target.result;
-        row.dataset.fotoBase64 = e.target.result;
-        row.dataset.mimeType = file.type || "image/jpeg";
+      reader.onload = async (e) => {
+        const compressed = await compressImageDataUrl(e.target.result, 800, 0.65);
+        previewImg.src = compressed;
+        row.dataset.fotoBase64 = compressed;
+        row.dataset.mimeType = "image/jpeg";
         previewWrap.classList.remove("hidden");
-        updateFolderPreview(rowId);
+        updateFolderPreview(rowId, false);
+        saveDraft();
       };
       reader.readAsDataURL(file);
     }
@@ -475,7 +654,7 @@
       updateFolderPreview(rowId);
     }
 
-    function updateFolderPreview(rowId) {
+    function updateFolderPreview(rowId, shouldSave = true) {
       const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
       if (!row) return;
       const nama = row.querySelector(".nama-input").value.trim();
@@ -491,6 +670,7 @@
         folderEl.textContent = "PERKENALAN DANA RAKCA / (isi kamar 2xx-8xx)";
         fileEl.textContent = "-";
       }
+      if (shouldSave) saveDraft();
     }
 
     // Tutup dropdown autocomplete saat klik di luar
@@ -890,16 +1070,23 @@
         const previewImg = row.querySelector(".preview-img");
         const nowName = `timestamp_${Date.now()}.jpg`;
         label.textContent = nowName + " (watermark otomatis)";
-        previewImg.src = dataUrl;
-        row.dataset.fotoBase64 = dataUrl;
-        row.dataset.mimeType = "image/jpeg";
-        previewWrap.classList.remove("hidden");
-        updateFolderPreview(camTargetRowId);
+        compressImageDataUrl(dataUrl, 800, 0.65).then(compressed => {
+          previewImg.src = compressed;
+          row.dataset.fotoBase64 = compressed;
+          row.dataset.mimeType = "image/jpeg";
+          previewWrap.classList.remove("hidden");
+          updateFolderPreview(camTargetRowId, false);
+          saveDraft();
+        });
       }
 
       closeCameraModal();
     }
 
+    window.addEventListener("pagehide", saveDraft);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") saveDraft();
+    });
   </script>
 </body>
 </html>
