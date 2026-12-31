@@ -123,7 +123,8 @@
           </div>
 
           <!-- Tombol ADD MORE + tepat di bawah Simpan ke Spreadsheet -->
-          <div class="w-full flex justify-center sm:justify-end">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2">
+            <span id="draftStatusLabel" class="text-[11px] text-slate-400">Draft otomatis aktif</span>
             <button type="button" onclick="addFormRow()" class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-4 py-1.5 rounded-lg text-sm font-semibold transition border border-dashed border-blue-300">
               <span>Add More +</span>
             </button>
@@ -492,8 +493,18 @@
       document.getElementById("formRowsContainer").innerHTML = "";
       formRowCounter = 0;
       localStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(DRAFT_KEY + "_meta");
       idbClearDraft();
+      setDraftStatus("Draft otomatis aktif", "text-slate-400");
       addFormRow();
+    }
+
+    function setDraftStatus(msg, colorClass = "text-slate-400") {
+      const el = document.getElementById("draftStatusLabel");
+      if (el) {
+        el.textContent = msg;
+        el.className = "text-[11px] " + colorClass;
+      }
     }
 
     function saveDraft() {
@@ -504,15 +515,31 @@
         fotoBase64: row.dataset.fotoBase64 || "",
         mimeType: row.dataset.mimeType || "image/jpeg"
       }));
-      idbSetDraft(rows);
+
+      // 1. Simpan teks saja ke localStorage (cepat, sinkron, kecil)
+      try {
+        const textOnly = rows.map(r => ({ nama: r.nama, kamar: r.kamar, fileName: r.fileName }));
+        localStorage.setItem(DRAFT_KEY + "_meta", JSON.stringify(textOnly));
+      } catch (e) {}
+
+      // 2. Simpan lengkap termasuk foto ke IndexedDB
+      const totalFoto = rows.filter(r => r.fotoBase64).length;
+      idbSetDraft(rows).then(() => {
+        if (totalFoto > 0) {
+          setDraftStatus(`Draft tersimpan (${rows.length} baris, ${totalFoto} foto)`, "text-emerald-600 font-medium");
+        } else {
+          setDraftStatus(`Draft teks tersimpan (${rows.length} baris)`, "text-slate-500");
+        }
+      }).catch(() => {
+        setDraftStatus("Gagal menyimpan draft ke IndexedDB", "text-rose-500");
+      });
     }
 
     async function loadDraft() {
       let saved = await idbGetDraft();
       if (!Array.isArray(saved) || saved.length === 0) {
-        // Fallback cek localStorage lama jika ada
         try {
-          saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]");
+          saved = JSON.parse(localStorage.getItem(DRAFT_KEY + "_meta") || localStorage.getItem(DRAFT_KEY) || "[]");
         } catch (e) {
           saved = [];
         }
@@ -1047,6 +1074,10 @@
       closeCameraModal();
     }
 
+    window.addEventListener("pagehide", saveDraft);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") saveDraft();
+    });
   </script>
 </body>
 </html>
