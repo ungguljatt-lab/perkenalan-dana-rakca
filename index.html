@@ -1,658 +1,1069 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Perkenalan Tower Dana Rakca</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f3f6fb;
-    }
-    .autocomplete-items {
-      position: absolute;
-      border: 1px solid #d1d5db;
-      border-top: none;
-      z-index: 99;
-      top: 100%;
-      left: 0;
-      right: 0;
-      max-height: 220px;
-      overflow-y: auto;
-      background: #ffffff;
-      border-radius: 0 0 0.5rem 0.5rem;
-      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
-    }
-    .autocomplete-item {
-      padding: 10px 14px;
-      cursor: pointer;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 0.875rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .autocomplete-item:hover {
-      background-color: #eff6ff;
-      color: #1d4ed8;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Perkenalan - Tower Dana Rakca</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS untuk membaca file Excel (.xlsx) daftar penghuni -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Custom Scrollbar untuk tabel agar rapi */
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
 </head>
-<body class="text-slate-800 min-h-screen pb-14">
-
-  <!-- HEADER BIRU -->
-  <header class="bg-blue-700 text-white shadow-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="bg-white/15 p-2.5 rounded-xl">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold leading-tight">Perkenalan Tower Dana Rakca</h1>
-          <p class="text-xs sm:text-sm text-blue-100">Catatan &amp; Bukti Foto Perkenalan Teman Satu Tower</p>
-        </div>
-      </div>
-
-      <div class="flex flex-col items-start sm:items-end gap-2">
-        <div class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1 rounded-full text-xs font-medium">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-          </svg>
-          <span id="totalBadge">Total Tercatat: 0 Teman</span>
-        </div>
-        <div id="floorPills" class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-          <span class="bg-blue-800/80 px-2 py-0.5 rounded-md border border-blue-500/40" id="pill-2">DR-2: 0</span>
-          <span class="bg-blue-800/80 px-2 py-0.5 rounded-md border border-blue-500/40" id="pill-3">DR-3: 0</span>
-          <span class="bg-blue-800/80 px-2 py-0.5 rounded-md border border-blue-500/40" id="pill-4">DR-4: 0</span>
-          <span class="bg-blue-800/80 px-2 py-0.5 rounded-md border border-blue-500/40" id="pill-5">DR-5: 0</span>
-          <span class="bg-blue-800/80 px-2 py-0.5 rounded-md border border-blue-500/40" id="pill-6">DR-6: 0</span>
-          <span class="bg-blue-800/80 px-2 py-0.5 rounded-md border border-blue-500/40" id="pill-7">DR-7: 0</span>
-          <span class="bg-blue-800/80 px-2 py-0.5 rounded-md border border-blue-500/40" id="pill-8">DR-8: 0</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
-
-    <!-- CARD 1: DATA TEMAN BARU (BATCH FORM) -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 font-semibold text-slate-800">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-          </svg>
-          <span>Data Teman Baru</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Daftar Penghuni (<span id="penghuniCount">544</span>)
-          </span>
-          <span id="driveStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            Google Drive Siap
-          </span>
-        </div>
-      </div>
-
-      <div class="p-5">
-        <!-- Container untuk blok form dinamis -->
-        <div id="formRowsContainer" class="space-y-6"></div>
-
-        <!-- Baris Tombol Utama -->
-        <div class="mt-6 pt-4 border-t border-slate-100 flex flex-col items-end gap-3">
-          <div class="flex flex-wrap items-center justify-end gap-3 w-full">
-            <button type="button" onclick="resetAllForms()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">
-              Reset Form
-            </button>
-            <button type="button" id="btnSimpan" onclick="submitAllRows()" class="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-              </svg>
-              <span>Simpan ke Spreadsheet</span>
-            </button>
-          </div>
-
-          <!-- Tombol ADD MORE + tepat di bawah Simpan ke Spreadsheet -->
-          <div class="w-full flex justify-center sm:justify-end">
-            <button type="button" onclick="addFormRow()" class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-4 py-1.5 rounded-lg text-sm font-semibold transition border border-dashed border-blue-300">
-              <span>Add More +</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Progress bar upload (muncul saat upload ke GDrive) -->
-        <div id="uploadProgressWrap" class="hidden mt-4 p-3 rounded-lg bg-blue-50 border border-blue-200">
-          <div class="flex items-center justify-between text-xs font-medium text-blue-800 mb-1.5">
-            <span id="uploadProgressText">Mengunggah data...</span>
-            <span id="uploadProgressPct">0%</span>
-          </div>
-          <div class="w-full bg-blue-200 rounded-full h-2 overflow-hidden">
-            <div id="uploadProgressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CARD 2: TABEL DATA PERKENALAN -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2 font-semibold text-slate-800">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-          <span>Data Perkenalan</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative flex-1 sm:flex-none">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari nama atau kamar..." class="pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-52" />
-          </div>
-
-          <button type="button" id="btnSync" onclick="syncFromServer()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-medium transition" title="Ambil data terbaru dari Google Sheets & Drive">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span id="btnSyncLabel">Sync</span>
-          </button>
-
-          <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Export
-          </button>
-
-          <button type="button" onclick="deleteAllRecords()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-            Hapus Semua
-          </button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
-              <th class="px-5 py-3 w-12">No</th>
-              <th class="px-5 py-3">Nama Lengkap</th>
-              <th class="px-5 py-3">Nomor Kamar</th>
-              <th class="px-5 py-3">Bukti Foto</th>
-              <th class="px-5 py-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="recordsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- MODAL PREVIEW FOTO -->
-  <div id="photoModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onclick="closePhotoModal()">
-    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h3 id="photoModalTitle" class="font-semibold text-sm text-slate-800">Bukti Foto</h3>
-        <button onclick="closePhotoModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
-      </div>
-      <div class="p-4 bg-slate-50 flex items-center justify-center">
-        <img id="photoModalImg" src="" alt="Bukti Foto" class="max-h-[70vh] rounded-lg object-contain" />
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // =========================================================================
-    // KONFIGURASI GOOGLE APPS SCRIPT (Ganti dengan URL Web App /exec milikmu)
-    // =========================================================================
-    const SCRIPT_URL = ""; 
-
-    // =========================================================================
-    // DATABASE 544 PENGHUNI TOWER DANA RAKCA
-    // =========================================================================
-    const daftarPenghuni = [{"nama": "Ida Bagus Putu Reyndra Clerent", "kamar": "223"}, {"nama": "Lovely Parawansa", "kamar": "223"}, {"nama": "Muhammad Yusuf Aqila", "kamar": "223"}, {"nama": "Radingka Rocha Arfian", "kamar": "223"}, {"nama": "Basyir Jihado Wuran", "kamar": "224"}, {"nama": "Satria Perdana", "kamar": "224"}, {"nama": "Hansen Imanuel Tjandra", "kamar": "225"}, {"nama": "Mantiq Syahali", "kamar": "225"}, {"nama": "Nizar Iqbal Hidayat", "kamar": "225"}, {"nama": "Pringgo Danu Sayoga", "kamar": "225"}, {"nama": "Andir Pradana Putra", "kamar": "226"}, {"nama": "Ilman Fuady", "kamar": "226"}, {"nama": "Muhammad Fazri Ritonga", "kamar": "226"}, {"nama": "Soni Fadira", "kamar": "226"}, {"nama": "Aditya Putra Mendolok", "kamar": "227"}, {"nama": "Bhazy Taj Harfiantha", "kamar": "227"}, {"nama": "Galang Aryo Wibowo", "kamar": "227"}, {"nama": "Muhammad Nafar Harum Muhrodi", "kamar": "227"}, {"nama": "Fakhri Vanha Mardeansyah", "kamar": "228"}, {"nama": "Lanjar Satrio Aji", "kamar": "228"}, {"nama": "Marco Hanes Surya", "kamar": "228"}, {"nama": "Muhammad Arya Bismantaka", "kamar": "228"}, {"nama": "Cheetah Amrullah Swastika", "kamar": "229"}, {"nama": "M. Naufal Rizqi Nst", "kamar": "229"}, {"nama": "Rajwa Syauqi Rizaldi", "kamar": "229"}, {"nama": "Richard Afandi Sinurat", "kamar": "229"}, {"nama": "Fauzy Romadoni", "kamar": "230"}, {"nama": "Hassya Aufa Arbiantoro", "kamar": "230"}, {"nama": "Nikolas Salvatore Agung Jebarus", "kamar": "230"}, {"nama": "Pramudya Galan Ananda", "kamar": "230"}, {"nama": "Ahmad Fauzan", "kamar": "231"}, {"nama": "Gerald Christian Hasudungan Samosir", "kamar": "231"}, {"nama": "Muhammad Khaizuran Az-Zuhra", "kamar": "231"}, {"nama": "Nawwaf Irsyad Rachmadi", "kamar": "231"}, {"nama": "Anry Putra Pune", "kamar": "232"}, {"nama": "Laudza'I Muhana", "kamar": "232"}, {"nama": "Muhammad Arsha Andhika", "kamar": "232"}, {"nama": "Muhammad Rahman Putra", "kamar": "232"}, {"nama": "Firas Izzul Azzam", "kamar": "234"}, {"nama": "Guen Linoven Hutabarat", "kamar": "234"}, {"nama": "Hilman Hakim", "kamar": "234"}, {"nama": "Muhammad Nicholas Marcellio al Badii", "kamar": "234"}, {"nama": "Ahmad Fauzan", "kamar": "235"}, {"nama": "Evan Raymond Kolan", "kamar": "235"}, {"nama": "Muhammad Novan Diaz Triansyah", "kamar": "235"}, {"nama": "Rikza Maulana Alfaroq", "kamar": "235"}, {"nama": "Aksel Dema Athallah", "kamar": "236"}, {"nama": "Mattheuw Manuel Hanry Jose E.", "kamar": "236"}, {"nama": "Muhammad Baahir Abid Faizan", "kamar": "236"}, {"nama": "Tedyar Rafif Persada", "kamar": "236"}, {"nama": "Athaya Fikri Arkananta", "kamar": "237"}, {"nama": "Bagas Seno Aji", "kamar": "237"}, {"nama": "Muhammad Dhifan Putra Aji", "kamar": "237"}, {"nama": "Roy Efraim Sidabutar", "kamar": "237"}, {"nama": "Fico Priagung", "kamar": "238"}, {"nama": "Jeremia Stevedearly Edwardo", "kamar": "238"}, {"nama": "Muhammad al Biruni Nasir", "kamar": "238"}, {"nama": "Muhammad Rabbaya Israul Kiram", "kamar": "238"}, {"nama": "Ahmad Thoriq Putra Markhainov", "kamar": "239"}, {"nama": "Haidar Ali Hanafi", "kamar": "239"}, {"nama": "Muhammad Revandanu Haryanto", "kamar": "239"}, {"nama": "Pasuriel Jonathan Ripandika Purba", "kamar": "239"}, {"nama": "Farrel al Fairuz", "kamar": "240"}, {"nama": "Muhammad Rayyan Fahlevi", "kamar": "240"}, {"nama": "Muhammad Setyan Daniel Shahareel", "kamar": "240"}, {"nama": "Satrya Satya Sihombing", "kamar": "240"}, {"nama": "Ahmad Zakaria", "kamar": "241"}, {"nama": "Fairuz Fawwazulfathin Feris", "kamar": "241"}, {"nama": "M. Wijaya Kusuma", "kamar": "241"}, {"nama": "Simeon Zebaoth Rumbino", "kamar": "241"}, {"nama": "Adzin Birowo", "kamar": "242"}, {"nama": "Christian Putra Pratama Iswoyo", "kamar": "242"}, {"nama": "Nabil Ibrahim", "kamar": "242"}, {"nama": "Muhammad Kahlil Gibran", "kamar": "243"}, {"nama": "Rizky Febian", "kamar": "243"}, {"nama": "Saiful Rauf Javier", "kamar": "243"}, {"nama": "Adannis Mahtsany Tsaqif", "kamar": "244"}, {"nama": "Andrean Maulana", "kamar": "244"}, {"nama": "Azky Fata Subagja", "kamar": "244"}, {"nama": "Anantazeina Adrian Putra", "kamar": "323"}, {"nama": "Izuddin Amrasyid", "kamar": "323"}, {"nama": "Kirstayn Keytharo Taopan", "kamar": "323"}, {"nama": "Chalindra Rafi Zidan Nugroho", "kamar": "324"}, {"nama": "Raffa Priya Askarillah Yusup", "kamar": "324"}, {"nama": "Wilty Pangulimang", "kamar": "324"}, {"nama": "Bilal Farhan Fahrunas", "kamar": "325"}, {"nama": "Ida Bagus Arditya Giridharma", "kamar": "325"}, {"nama": "Ryu Putra Zhuan", "kamar": "325"}, {"nama": "Vicky Syaputra Hidayatulloh", "kamar": "325"}, {"nama": "Hadad Pradipta al Ayubi", "kamar": "326"}, {"nama": "M.Gilang Bagaskara", "kamar": "326"}, {"nama": "Michael Ovra Eliezer Waruwu", "kamar": "326"}, {"nama": "Zidane Fardansyah", "kamar": "326"}, {"nama": "Dutha Jelang Mahardika", "kamar": "327"}, {"nama": "Fauzi Mumtaz Alfalahi Amin", "kamar": "327"}, {"nama": "Laksana Galang Suprapto", "kamar": "327"}, {"nama": "Maulana Farrel Neal Anpriansyah", "kamar": "327"}, {"nama": "Arga Jefanya Rohman Sitopu", "kamar": "328"}, {"nama": "Aufar Kusuma", "kamar": "328"}, {"nama": "Luviandra Mailanang Elyusri", "kamar": "328"}, {"nama": "M Rafie al Aqhari", "kamar": "328"}, {"nama": "Bahrul Annazir", "kamar": "329"}, {"nama": "David Christian Mangaratua Sinaga", "kamar": "329"}, {"nama": "Muhammad Luqmanul Haqim", "kamar": "329"}, {"nama": "Zanny Afdal Kumoro", "kamar": "329"}, {"nama": "Gio Vernando Putra Djatmiko", "kamar": "330"}, {"nama": "Muhammad Shadiq al Taf", "kamar": "330"}, {"nama": "Seno Subekti", "kamar": "330"}, {"nama": "Wildan Akbar Maulana", "kamar": "330"}, {"nama": "Frederick Ones Clifford", "kamar": "331"}, {"nama": "Kevin Rei Darmawan", "kamar": "331"}, {"nama": "Rd. Aurelio Mahardika Putra Lesmana", "kamar": "331"}, {"nama": "Rizky Darmawan Gea", "kamar": "331"}, {"nama": "Abdul Rahman al Azhari", "kamar": "332"}, {"nama": "Derell Artamada", "kamar": "332"}, {"nama": "Muhammad Puntadewa Zada", "kamar": "332"}, {"nama": "Rizky Arief Muharam", "kamar": "332"}, {"nama": "Abhista Ibrahim Shofaa", "kamar": "333"}, {"nama": "Daniel Zeffanya. S", "kamar": "333"}, {"nama": "Fritzie Deska Pangkapi", "kamar": "333"}, {"nama": "Narendra Darma Buana Setyawan", "kamar": "333"}, {"nama": "Diandra Satria Adhitama", "kamar": "334"}, {"nama": "Muhammad Thoriq Kholafa Ramadhan", "kamar": "334"}, {"nama": "Nathaniel Aloysius Felix", "kamar": "334"}, {"nama": "Rasya Dwi Avriliansyah", "kamar": "334"}, {"nama": "Andhika Achmad Yusuf Afiefuddin", "kamar": "335"}, {"nama": "Edward William Aubert Rahas", "kamar": "335"}, {"nama": "Muhammad Fariq Ridwan", "kamar": "335"}, {"nama": "Muhammad Rizky Purnama", "kamar": "335"}, {"nama": "Miftahul Huda Rizky", "kamar": "336"}, {"nama": "Muhammad Danish Ghaisan Irwansyah", "kamar": "336"}, {"nama": "Muhammad Naufal Azza Maulana", "kamar": "336"}, {"nama": "Ricky Joseph Simanjuntak", "kamar": "336"}, {"nama": "Aldo Kharisma Muhammad", "kamar": "337"}, {"nama": "Muhammad Rafan Athanugraha", "kamar": "337"}, {"nama": "Naufal Ibni Tajusa", "kamar": "337"}, {"nama": "Zefanya Prima Ayomi", "kamar": "337"}, {"nama": "Arya Shata", "kamar": "338"}, {"nama": "Asya Mahardikaning Raharjo", "kamar": "338"}, {"nama": "Hisyam Ahmad Azzain", "kamar": "338"}, {"nama": "Remutius Suryatra Putra", "kamar": "338"}, {"nama": "Abdurrahman Syahid", "kamar": "340"}, {"nama": "Naofal Aditya", "kamar": "340"}, {"nama": "Nazriel Ilham Baihaqi", "kamar": "340"}, {"nama": "Thomas Mulia Simanjuntak", "kamar": "340"}, {"nama": "Kadek Dwi Ananda Krisna Praditha", "kamar": "341"}, {"nama": "M. Farih Mufassir", "kamar": "341"}, {"nama": "Muchammad Bujang Nasril", "kamar": "341"}, {"nama": "Nibras Abrar Khilas", "kamar": "341"}, {"nama": "Daniel Simarmata", "kamar": "342"}, {"nama": "Muhammad Faqih Gadaffi", "kamar": "342"}, {"nama": "Muhammad Irsad Amanullah", "kamar": "342"}, {"nama": "Nabil Shidqi Hafuza Syaifuddin", "kamar": "342"}, {"nama": "Aqsa Aryan", "kamar": "344"}, {"nama": "Fadly Wattimena", "kamar": "344"}, {"nama": "Stephen King Nicholaus Gantare", "kamar": "344"}, {"nama": "Juan Felix Pardamean Sagala", "kamar": "423"}, {"nama": "M. Rafa Anandri", "kamar": "423"}, {"nama": "Mufti Mulia", "kamar": "423"}, {"nama": "Muhammad Hisyam", "kamar": "423"}, {"nama": "Grace Abraham Christian", "kamar": "424"}, {"nama": "Julysen Simbolon", "kamar": "424"}, {"nama": "Ahmad Rosikh Ramadhan", "kamar": "425"}, {"nama": "Arkan Irsyad Dien Arroyyan", "kamar": "425"}, {"nama": "Charel John Awime Nawipa", "kamar": "425"}, {"nama": "Izza Akhtar Masato", "kamar": "425"}, {"nama": "Alwan Junior M. Haulussy", "kamar": "426"}, {"nama": "Aqsal Anindya Firzani", "kamar": "426"}, {"nama": "Artahsasta Bima Nararya", "kamar": "426"}, {"nama": "Rehan Alkari", "kamar": "426"}, {"nama": "Farish Alfaiq", "kamar": "427"}, {"nama": "Hanif Firdaus Mustofa", "kamar": "427"}, {"nama": "Irsyad Yashir Hasibuan", "kamar": "427"}, {"nama": "Vico Saputra", "kamar": "427"}, {"nama": "Ananda Wiratama", "kamar": "428"}, {"nama": "Kalvindra Juan Rifanto", "kamar": "428"}, {"nama": "Muhammad Abdillah Dzikri", "kamar": "428"}, {"nama": "Rif'An Hazzar Pangestu", "kamar": "428"}, {"nama": "Andrian Narja", "kamar": "429"}, {"nama": "Baihaqi Naufal Aqil", "kamar": "429"}, {"nama": "Vidante Putra Wahyudi", "kamar": "429"}, {"nama": "Wawan Ari Sandi", "kamar": "429"}, {"nama": "Bimo Tsabitul Azmi", "kamar": "430"}, {"nama": "Julius Tarito Putra Aritonang", "kamar": "430"}, {"nama": "Muhammad Rijal Baihaqi", "kamar": "430"}, {"nama": "Suryo Bawono", "kamar": "430"}, {"nama": "Air Telaga Islami", "kamar": "431"}, {"nama": "Fernando Christovel Andreas Wuisan", "kamar": "431"}, {"nama": "M. Saifan Syauqi", "kamar": "431"}, {"nama": "Yusuf Abdul Qodir", "kamar": "431"}, {"nama": "Adriano Lolopayung", "kamar": "432"}, {"nama": "Ahmad Fakhri Alfarisi", "kamar": "432"}, {"nama": "Muhammad Tauhid Tamrin", "kamar": "432"}, {"nama": "Raditya Damara Siregar", "kamar": "432"}, {"nama": "Indra Pandu Bahari", "kamar": "433"}, {"nama": "Joo Bioon Samudra Panggabean", "kamar": "433"}, {"nama": "Muhamad Ghazwan Andika", "kamar": "433"}, {"nama": "Panji Wiratama", "kamar": "433"}, {"nama": "Frickdarryl Fitzelhard Manalu", "kamar": "434"}, {"nama": "I Ketut Rega Darmawan", "kamar": "434"}, {"nama": "Muhammad Farhan Hidayat", "kamar": "434"}, {"nama": "Rayyan Rucisang Jagadnatha", "kamar": "434"}, {"nama": "Josua Boeva Saragih", "kamar": "435"}, {"nama": "Naufal Minda Raihan Rambe", "kamar": "435"}, {"nama": "Syauqi Abdul Hadi", "kamar": "435"}, {"nama": "Walabha Ginatra Utama", "kamar": "435"}, {"nama": "Deni Fridolin Maelissa", "kamar": "436"}, {"nama": "Frans Vincen Sipayung", "kamar": "436"}, {"nama": "Muhammad Dzaky Almer Wicaksono", "kamar": "436"}, {"nama": "Revanditha At-Thariq", "kamar": "436"}, {"nama": "Ahmad Syafiq", "kamar": "437"}, {"nama": "Cakra Mandala Dwi Putra Purba", "kamar": "437"}, {"nama": "Mahardika Nur Hakim Putrawan", "kamar": "437"}, {"nama": "Wildan Azam Tabriiz", "kamar": "437"}, {"nama": "Adly Dwi Anggara", "kamar": "438"}, {"nama": "Alief Riviananda", "kamar": "438"}, {"nama": "Muhammad Fatih Arrizq", "kamar": "438"}, {"nama": "William Nathanael Susanto", "kamar": "438"}, {"nama": "Hadi Dwi Pranoto", "kamar": "440"}, {"nama": "Muhammad Rafi Ridhani", "kamar": "440"}, {"nama": "Nadif Arizona", "kamar": "440"}, {"nama": "Salvatore Oxford Bimoputra", "kamar": "440"}, {"nama": "Alexandre Radheet Putra Billy", "kamar": "441"}, {"nama": "Faiz Sultan Natanegara", "kamar": "441"}, {"nama": "Muhammad Farhan Zulkarnain Husain", "kamar": "441"}, {"nama": "Muhammad Sholahuddin", "kamar": "441"}, {"nama": "Alfarrel de Eldad", "kamar": "442"}, {"nama": "Nabihan Samudra Nuswantara", "kamar": "442"}, {"nama": "Nathanael Joy D. Lumbantoruan", "kamar": "442"}, {"nama": "Panji Imantama Riyadi", "kamar": "442"}, {"nama": "Ghazy Al Harits", "kamar": "443"}, {"nama": "Muhammad Husnul Arda", "kamar": "443"}, {"nama": "Zagawi Martan", "kamar": "443"}, {"nama": "Erick Danielson Sihombing", "kamar": "444"}, {"nama": "Muhammad Julivan Azra", "kamar": "444"}, {"nama": "Randa Adrea Jhoem", "kamar": "444"}, {"nama": "Zakky Alkarim Maulana Putra", "kamar": "444"}, {"nama": "Cristian Hermanus Dita Bina", "kamar": "523"}, {"nama": "Dafi Ahmad Nafiul Fikri", "kamar": "523"}, {"nama": "Dimas Anugrah Dewa Syah Putra", "kamar": "523"}, {"nama": "Ainur Royan Putra Purnomo", "kamar": "524"}, {"nama": "Faiz Nugroho", "kamar": "524"}, {"nama": "Rian Saputra", "kamar": "524"}, {"nama": "Christian Natalino", "kamar": "525"}, {"nama": "Marshall Anugerah Sinaga", "kamar": "525"}, {"nama": "Muhammad Rizqullah Putra Teruna", "kamar": "525"}, {"nama": "Vierdan Roweney Marek Janshevaski", "kamar": "525"}, {"nama": "Kibar Yudha Bintara", "kamar": "526"}, {"nama": "Made Dheandra Satria Atmika", "kamar": "526"}, {"nama": "Mario Gideon Alexander", "kamar": "526"}, {"nama": "Muhamad Rafi Duta Anggara", "kamar": "526"}, {"nama": "Fortisman Gea", "kamar": "527"}, {"nama": "Muhammad Yusuf Fathan", "kamar": "527"}, {"nama": "Putra Pasha Paramanda", "kamar": "527"}, {"nama": "Sebastian Farel Wibisono", "kamar": "527"}, {"nama": "Nova Anggara Putra", "kamar": "528"}, {"nama": "Raka Wibowo", "kamar": "528"}, {"nama": "Timothy Brian Megaranto Padang", "kamar": "528"}, {"nama": "Yopi Haikal Fatwamukti", "kamar": "528"}, {"nama": "Abdurrahman Tsaqib", "kamar": "529"}, {"nama": "Dzaki Aryaguna", "kamar": "529"}, {"nama": "Filgad Sun Life Sitanggang", "kamar": "529"}, {"nama": "Wendi Adi Ardiansah", "kamar": "529"}, {"nama": "Bobby Hussein Maulana", "kamar": "530"}, {"nama": "Leader Immanuel Purba", "kamar": "530"}, {"nama": "M. Hashif Rifqiy", "kamar": "530"}, {"nama": "Muhammad Excel Ghani Febrianto", "kamar": "530"}, {"nama": "Christian Febryanto Horo", "kamar": "531"}, {"nama": "Danar Galih Pradipta", "kamar": "531"}, {"nama": "Fahrizal Tri Mardika", "kamar": "531"}, {"nama": "Refaya Rees Aryobaskoro", "kamar": "531"}, {"nama": "Aditya Arya Yudapradana", "kamar": "532"}, {"nama": "Farras Radithya Dwi Zulkarnain", "kamar": "532"}, {"nama": "Mario Felix Adhyatama", "kamar": "532"}, {"nama": "T. Tajul Fuzari", "kamar": "532"}, {"nama": "Muhammad Adlan Ali", "kamar": "533"}, {"nama": "Muhammad Chieko Kiaky", "kamar": "533"}, {"nama": "Muhammad Rasya Brilliansyah", "kamar": "533"}, {"nama": "Vivie Berkat Gea", "kamar": "533"}, {"nama": "Bagas Anugra Pratama", "kamar": "534"}, {"nama": "Bismillah Ghaniyyu Putra Darmin", "kamar": "534"}, {"nama": "Rio Fadhlan Saputra", "kamar": "534"}, {"nama": "Yumna Ayub Andromeda", "kamar": "534"}, {"nama": "Adianfela Narotama Sibuea", "kamar": "535"}, {"nama": "Alif Daffa Fadilah", "kamar": "535"}, {"nama": "Fadhil Izza Saputra", "kamar": "535"}, {"nama": "Raditya Dharma Negarajaya", "kamar": "535"}, {"nama": "Ahmad Hakiki Zulkarnain", "kamar": "536"}, {"nama": "Khairuman Sastranegara", "kamar": "536"}, {"nama": "Rossi Rizky Ramadhan", "kamar": "536"}, {"nama": "William Roselli Wise Sebayang", "kamar": "536"}, {"nama": "Glenn Samuel Situmorang", "kamar": "537"}, {"nama": "M.Evan Aghastiandra", "kamar": "537"}, {"nama": "Muhammad Fathir Hafiz", "kamar": "537"}, {"nama": "Rafli Akbar Syahbana", "kamar": "537"}, {"nama": "Ardefa Hazel Ar-Rafi Putra Waluyo", "kamar": "538"}, {"nama": "Christiano Raymondo Alesandro Otor", "kamar": "538"}, {"nama": "M Fathasya Johansah", "kamar": "538"}, {"nama": "Muhammad Fasya al Kahfi", "kamar": "538"}, {"nama": "Kapila Adinata", "kamar": "540"}, {"nama": "Rizky Fadlan Riswandi", "kamar": "540"}, {"nama": "Tito Herdianto", "kamar": "540"}, {"nama": "Yoga Obetha Sipayung", "kamar": "540"}, {"nama": "Ahmad Amirul Jabar", "kamar": "541"}, {"nama": "Firstman A. M. Simanjorang", "kamar": "541"}, {"nama": "Maulana Resta Apriliansyah", "kamar": "541"}, {"nama": "Raya Prasdana", "kamar": "541"}, {"nama": "Farid Zaidan Ilmy Nasution", "kamar": "542"}, {"nama": "Kemal Miftahurrahman Pasha", "kamar": "542"}, {"nama": "Radhit Muhammad Tama Sihombing", "kamar": "542"}, {"nama": "Yedija Adika Pentamea Dewantara", "kamar": "542"}, {"nama": "Achmad Raihan Prathama", "kamar": "543"}, {"nama": "Ahmad Dzaky Haidar", "kamar": "543"}, {"nama": "Kevin Giohansen Bakara", "kamar": "543"}, {"nama": "Rabbani Adham Hasyim", "kamar": "543"}, {"nama": "Abiyyu Daffa Adzkiya", "kamar": "544"}, {"nama": "Burhanudin", "kamar": "544"}, {"nama": "Zahran Sheva Hamuri", "kamar": "544"}, {"nama": "Daffa Fadhila Pratama", "kamar": "623"}, {"nama": "Dylan Aristo Nandana", "kamar": "623"}, {"nama": "Farrel Maulana Afif", "kamar": "623"}, {"nama": "Marco Fernando Garing", "kamar": "623"}, {"nama": "Alvin Jundi Aulya", "kamar": "624"}, {"nama": "Harits Naufal Gunawan", "kamar": "624"}, {"nama": "Nabhil Nandana", "kamar": "624"}, {"nama": "Darwin Sitompul", "kamar": "625"}, {"nama": "Fakhri Rizqullah Riyanta", "kamar": "625"}, {"nama": "Farhan Muhammad Suri", "kamar": "625"}, {"nama": "Muhammad Aldy", "kamar": "625"}, {"nama": "Matthew Nicholas Nadapdap", "kamar": "626"}, {"nama": "Mochammad Iin Rohimat", "kamar": "626"}, {"nama": "Muhamad Syaiful Nugroho", "kamar": "626"}, {"nama": "Muhammad Yudha Nugraha", "kamar": "626"}, {"nama": "Adam Naswar Din Haqi", "kamar": "627"}, {"nama": "Crist Theodora Lumban Gaol", "kamar": "627"}, {"nama": "Fathu Hanifi", "kamar": "627"}, {"nama": "Hastung Safir Purwanto", "kamar": "627"}, {"nama": "Farrel Guruh Hartono Putra", "kamar": "628"}, {"nama": "Ignasius Wesly Sumbayak", "kamar": "628"}, {"nama": "M Naufaldy", "kamar": "628"}, {"nama": "Muhammad Naufal", "kamar": "628"}, {"nama": "Anugraha", "kamar": "629"}, {"nama": "Muhammad Darda Pardinal", "kamar": "629"}, {"nama": "Nathan Saverio Gorat", "kamar": "629"}, {"nama": "Prayoga Putra Ramadhan", "kamar": "629"}, {"nama": "Ahmad Taufik Sikettang", "kamar": "630"}, {"nama": "Muhammad Iqbal Anwar", "kamar": "630"}, {"nama": "Rastra Juliano Wardhana", "kamar": "630"}, {"nama": "Valerio Marc Noya", "kamar": "630"}, {"nama": "Dika Pratama", "kamar": "631"}, {"nama": "Rasya Dzaki Sabwa", "kamar": "631"}, {"nama": "Revan Johns Sibarani", "kamar": "631"}, {"nama": "Zufar Fikhar Mukhtarullah", "kamar": "631"}, {"nama": "Aditya Valentino Situmorang", "kamar": "632"}, {"nama": "Dzakwan al Farizky", "kamar": "632"}, {"nama": "Rafif Aulia Rizky", "kamar": "632"}, {"nama": "Rigan Syaban Wijaya", "kamar": "632"}, {"nama": "Farhad Dewansyah", "kamar": "633"}, {"nama": "Michael Ragil Arya Dewangga", "kamar": "633"}, {"nama": "Muhammad Haikal al Ghifari", "kamar": "633"}, {"nama": "Rifki Candra Kurniawan", "kamar": "633"}, {"nama": "Binoto Pardede", "kamar": "634"}, {"nama": "Firman Putra Ramadhan", "kamar": "634"}, {"nama": "Ida Bagus Made Aditya Setyawan", "kamar": "634"}, {"nama": "Muhammad Nadhif Rabbani", "kamar": "634"}, {"nama": "Abhinaya Naghamal Ilmany", "kamar": "635"}, {"nama": "Azriyad Ramadhansyah Lubis", "kamar": "635"}, {"nama": "Beryl Aryaputra Alfandi", "kamar": "635"}, {"nama": "Kaleb Yehuda Suyasa Junior", "kamar": "635"}, {"nama": "I Made Bangkit Sanjaya", "kamar": "636"}, {"nama": "Muhammad Fadzriel Hakim", "kamar": "636"}, {"nama": "Muhammad Rishad Karim Ramadhan", "kamar": "636"}, {"nama": "Zaydan Ibrahim Andyas", "kamar": "636"}, {"nama": "Fasya Handry Perdana", "kamar": "637"}, {"nama": "Johannes Imanuel Simanjuntak", "kamar": "637"}, {"nama": "Melza Haidar Rasyiq", "kamar": "637"}, {"nama": "Muhammad Dafarrel Raditya Kuncoro", "kamar": "637"}, {"nama": "Fiqhi Ahmad Maulidani", "kamar": "638"}, {"nama": "Hizkia Holong Hutahaean", "kamar": "638"}, {"nama": "Muhamad Nurriel Alminuri", "kamar": "638"}, {"nama": "Nemesio Bizar Bubun Pegan", "kamar": "638"}, {"nama": "Arya Sabda Prayoga", "kamar": "640"}, {"nama": "Bakrie Lampag", "kamar": "640"}, {"nama": "Rafi Phalasava Handoyo", "kamar": "640"}, {"nama": "Rizky Rafael Beniteze", "kamar": "640"}, {"nama": "Dandi Atha Viedie Saputra", "kamar": "641"}, {"nama": "Nizhi Reawaruw", "kamar": "641"}, {"nama": "R. Arfa Mirza Ramadhan", "kamar": "641"}, {"nama": "Rafkan Fataya", "kamar": "641"}, {"nama": "Muhammad Dimyati", "kamar": "642"}, {"nama": "Muhammad Nathan Ravhael", "kamar": "642"}, {"nama": "Natraya El Daffa", "kamar": "642"}, {"nama": "Raffael Christian Kuncoro", "kamar": "642"}, {"nama": "Ahmad Faruq", "kamar": "643"}, {"nama": "Hafizh Wirahadikusumah", "kamar": "643"}, {"nama": "Raffi Zidan Nabil", "kamar": "643"}, {"nama": "Simon Trisasetia Zai", "kamar": "643"}, {"nama": "Alfi Rahmatillah", "kamar": "644"}, {"nama": "Juan Hosea Faridol Sipayung", "kamar": "644"}, {"nama": "Muhammad Raki Chanda Pratama", "kamar": "723"}, {"nama": "Raja Dame Silalahi", "kamar": "723"}, {"nama": "Zendika Akhdan Maulana", "kamar": "723"}, {"nama": "Ferdinanda Afifi Saifuddin", "kamar": "724"}, {"nama": "Welliam Canser Gabriel Nainggolan", "kamar": "724"}, {"nama": "Dzaky Farhan", "kamar": "725"}, {"nama": "Kiram Asy Syauqi", "kamar": "725"}, {"nama": "Reinhard Mahadiva Reysa", "kamar": "725"}, {"nama": "Steven Darren Hutagalung", "kamar": "725"}, {"nama": "Alfath Fathir Atthariq Sori", "kamar": "726"}, {"nama": "Mahesa Prabu Azri", "kamar": "726"}, {"nama": "Shafa Nur Qosim", "kamar": "726"}, {"nama": "Sharon Martua San Juna Habeahan", "kamar": "726"}, {"nama": "Muhammad Erki Pahlevi", "kamar": "727"}, {"nama": "Muhammad Rasya Arais Siddiq", "kamar": "727"}, {"nama": "Rasly Mahendra Malik", "kamar": "727"}, {"nama": "Sultan Alfarizi", "kamar": "727"}, {"nama": "Ahmad Prasetio", "kamar": "728"}, {"nama": "Amir Syirot Arba", "kamar": "728"}, {"nama": "Laksamana Alwali", "kamar": "728"}, {"nama": "Mayer Wilbert Katayane", "kamar": "728"}, {"nama": "Alvin Zuhayr", "kamar": "729"}, {"nama": "Ignatio Mario la Coni", "kamar": "729"}, {"nama": "Raden Abyan Zulfan Radyka", "kamar": "729"}, {"nama": "Verris Adam", "kamar": "729"}, {"nama": "Assyraf Cheiva Dyan Putra", "kamar": "730"}, {"nama": "Muhammad Aufa", "kamar": "730"}, {"nama": "Muhammad Raffi At-Thariq", "kamar": "730"}, {"nama": "Tegas Raza Prinanda", "kamar": "730"}, {"nama": "Al Fakhri Diya Gunanda", "kamar": "731"}, {"nama": "Arya Bagaskara Prasetya", "kamar": "731"}, {"nama": "Darul Abdul Azis", "kamar": "731"}, {"nama": "Putu Devin Sukayasa Anggenata", "kamar": "731"}, {"nama": "Asroful Fikri", "kamar": "732"}, {"nama": "Bagas Rizki Putra Wiastama", "kamar": "732"}, {"nama": "Ghani Firmansyah", "kamar": "732"}, {"nama": "Marcellino Ravael Crisostomos Manullang", "kamar": "732"}, {"nama": "Bintang Erlangga", "kamar": "733"}, {"nama": "Dirja Kurniawan", "kamar": "733"}, {"nama": "Fadhil Alif Satriyo", "kamar": "733"}, {"nama": "Farhan Baihaqi", "kamar": "733"}, {"nama": "Alfito Ananta Towanda", "kamar": "734"}, {"nama": "Farras Rizky Tarunaputra", "kamar": "734"}, {"nama": "Kevin Agatha Tarigan", "kamar": "734"}, {"nama": "Muhammad Kevin Tanjung", "kamar": "734"}, {"nama": "Idzhar Nur Imawan", "kamar": "735"}, {"nama": "Juan Marcel Simbolon", "kamar": "735"}, {"nama": "Rizky Ferdiansyah", "kamar": "735"}, {"nama": "Helmy Ardi Saputra", "kamar": "736"}, {"nama": "Khaalid Abdul Jabbar Ali", "kamar": "736"}, {"nama": "Lambert Tanau", "kamar": "736"}, {"nama": "Lanang Prabowo", "kamar": "736"}, {"nama": "Amos Harol Turnip", "kamar": "737"}, {"nama": "Auliyas Firdausi Utomo", "kamar": "737"}, {"nama": "Nopel Sahwa", "kamar": "737"}, {"nama": "Rendy Rahmadani", "kamar": "737"}, {"nama": "Aidan Zahron Putra Prasetya", "kamar": "738"}, {"nama": "Husnil Sofyan Zein Lubis", "kamar": "738"}, {"nama": "I Nyoman Nanda Pramana Marteja Bandem", "kamar": "738"}, {"nama": "Muh . Arsal Alhabsy Faris", "kamar": "738"}, {"nama": "Christian Imanuel Saragih", "kamar": "740"}, {"nama": "Daffa Khayran", "kamar": "740"}, {"nama": "Muhamad Akib Muharrom", "kamar": "740"}, {"nama": "Muhammad Fahri Firmansyah", "kamar": "740"}, {"nama": "Beibble Bintang Perwira", "kamar": "741"}, {"nama": "Gerard David Siburian", "kamar": "741"}, {"nama": "Mohamad Rafli Dimas Satria", "kamar": "741"}, {"nama": "Moreno Abiel Dartaya Sitepu", "kamar": "741"}, {"nama": "Fadhli Mannan Muzakka", "kamar": "742"}, {"nama": "Fandorson Ndruru", "kamar": "742"}, {"nama": "Muhammad Nashat Akram", "kamar": "742"}, {"nama": "Renato Pandu Alam", "kamar": "742"}, {"nama": "Bagas Aryoputra", "kamar": "743"}, {"nama": "Markus William Sitorus", "kamar": "743"}, {"nama": "Muhammad Jibril Attabrani", "kamar": "743"}, {"nama": "Rafii Ahmad Riyanto", "kamar": "743"}, {"nama": "Faris Abdurrahman", "kamar": "744"}, {"nama": "Muhammad Rafi Rizqi Putra", "kamar": "744"}, {"nama": "Stevia Noto Wicaksono", "kamar": "744"}, {"nama": "Aqiel Efendi Lubis", "kamar": "819"}, {"nama": "Fahri Azzam Maulana", "kamar": "819"}, {"nama": "Julians Sandry Firaldo de Fretes", "kamar": "819"}, {"nama": "Muhammad Naufaldy", "kamar": "819"}, {"nama": "Azhfarul Firgiawan F", "kamar": "820"}, {"nama": "Joshua Imanuel Handlee Maradika Tampai", "kamar": "820"}, {"nama": "Mikhael Silalahi", "kamar": "820"}, {"nama": "Dafa Arta Mayoga", "kamar": "821"}, {"nama": "Kaishar Alfatih", "kamar": "821"}, {"nama": "Nathaniel Christian Sinaga", "kamar": "821"}, {"nama": "Rama Lingga Kencana", "kamar": "821"}, {"nama": "Farrel Mahatma Dwijaya", "kamar": "822"}, {"nama": "Michael Febrian Lumban Gaol", "kamar": "822"}, {"nama": "Mohd. Fadhil Muntashir", "kamar": "822"}, {"nama": "Oktavian Rohmat Romadhoni", "kamar": "822"}, {"nama": "Arnand Nabiel Zakia", "kamar": "823"}, {"nama": "Felix Geraldo Dewalaga Habun", "kamar": "823"}, {"nama": "Firqin Ghassan al Hamizan", "kamar": "823"}, {"nama": "Ibnu Hanif Saputra", "kamar": "823"}, {"nama": "Bintang Prameswara Efendi", "kamar": "824"}, {"nama": "Muhammad Hafizhur Rohman", "kamar": "824"}, {"nama": "Ridho Elman Jaya Zendrato", "kamar": "824"}, {"nama": "Vq. Rafli Islami", "kamar": "824"}, {"nama": "Fabian Rexiano", "kamar": "826"}, {"nama": "Kadek Bina Adipradnya", "kamar": "826"}, {"nama": "Moh Rizky Maulana", "kamar": "826"}, {"nama": "Muhammad Akram Izzun Alfarra", "kamar": "826"}, {"nama": "Abdul'Aliy Basyerief Alqudsiy Alfalasthiniy", "kamar": "827"}, {"nama": "Kevin Leonardo Sinaga", "kamar": "827"}, {"nama": "Rizaldi Ihza Mustofa", "kamar": "827"}, {"nama": "Rizki Gilang Ramadhan", "kamar": "827"}, {"nama": "Bagas Salman Alfarizi", "kamar": "828"}, {"nama": "Hillal Alief Prasetyo", "kamar": "828"}, {"nama": "Marcelino P. Glednis Siboro", "kamar": "828"}, {"nama": "Sion Gilbert .S", "kamar": "828"}, {"nama": "Andi Fayadh Qaisar Nugraha", "kamar": "829"}, {"nama": "Michael Alinsky Parsaoran Marbun", "kamar": "829"}, {"nama": "Raden Raihan Muhammad Iqbal", "kamar": "829"}, {"nama": "Unggul Jatu Alfiansyah", "kamar": "829"}, {"nama": "Javier Sindhuaji Wikramawardhana", "kamar": "830"}, {"nama": "Muhammad Fathir Arlia Alam", "kamar": "830"}, {"nama": "Raihan Ganang Setiyawan", "kamar": "830"}, {"nama": "Satrio Adi Nugroho", "kamar": "830"}, {"nama": "Adrian Dhika Ramadhan", "kamar": "831"}, {"nama": "Jonathan Enrico Pratama", "kamar": "831"}, {"nama": "Muhammad Mehdi Mahdavickia", "kamar": "831"}, {"nama": "Reynaldo Athallah Gaffar", "kamar": "831"}, {"nama": "Hafidz Rahadian Abdur Rozaq", "kamar": "832"}, {"nama": "Lalu Muhammad Ahlul Firdaus Pratama", "kamar": "832"}, {"nama": "Mukshal Mina", "kamar": "832"}, {"nama": "Sayid Abdurrahman Nabhan", "kamar": "832"}, {"nama": "Ali Akbar Ash Shiddiqie", "kamar": "833"}, {"nama": "Hamka Satrio Nur Wicaksono", "kamar": "833"}, {"nama": "Joshua Setia Imanuel", "kamar": "833"}, {"nama": "Rafi Ramadhan", "kamar": "833"}, {"nama": "Faathir Zauzan al Fath", "kamar": "834"}, {"nama": "Muhammad Fauzan Anfat Ainur Roziqin", "kamar": "834"}, {"nama": "Rudi Heriansyah", "kamar": "834"}, {"nama": "Vazel Ze Mugeni", "kamar": "834"}, {"nama": "Fadheel Shahreza Manjakari", "kamar": "835"}, {"nama": "Kristoforus Noventa", "kamar": "835"}, {"nama": "Muhammad Zaky Fadilah", "kamar": "835"}, {"nama": "Rifqy Nurafadilah", "kamar": "835"}, {"nama": "Arjuna Wisnu Saputra", "kamar": "836"}, {"nama": "Izzat Abgasri Habibi", "kamar": "836"}, {"nama": "Muhammad Ari Fikrianto", "kamar": "836"}];
-
-    // State aplikasi
-    let formRowCounter = 0;
-    let records = JSON.parse(localStorage.getItem("dr_records_v1") || "[]");
-
-    // Inisialisasi awal
-    document.getElementById("penghuniCount").textContent = daftarPenghuni.length;
-    addFormRow();
-    renderTable();
-    syncFromServer();
-
-    function addFormRow() {
-      formRowCounter++;
-      const rowId = formRowCounter;
-      const container = document.getElementById("formRowsContainer");
-
-      const rowEl = document.createElement("div");
-      rowEl.className = "form-row-item relative" + (container.children.length > 0 ? " pt-6 border-t border-dashed border-slate-300" : "");
-      rowEl.dataset.rowId = rowId;
-
-      rowEl.innerHTML = `
-        ${container.children.length > 0 ? `
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full">Data Tambahan #${rowId}</span>
-            <button type="button" onclick="removeFormRow(${rowId})" class="text-xs text-rose-600 hover:text-rose-800 font-medium inline-flex items-center gap-1">
-              &times; Hapus Baris
-            </button>
-          </div>
-        ` : ""}
-
-        <div class="space-y-4">
-          <!-- Upload Foto -->
-          <div>
-            <label class="block text-sm font-medium text-slate-700 mb-1.5">
-              Bukti Foto Timestamp <span class="text-rose-500">*</span>
-            </label>
-            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
-              <label class="flex-1 sm:flex-none cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-blue-200 bg-blue-50/60 hover:bg-blue-50 text-blue-700 text-sm font-medium transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                </svg>
-                <span>Pilih File</span>
-                <input type="file" accept="image/*" class="hidden file-input" onchange="handleFileSelect(this, ${rowId})" />
-              </label>
-
-              <label class="flex-1 sm:flex-none cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-sm font-medium transition">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-                <span>Buka Kamera</span>
-                <input type="file" accept="image/*" capture="environment" class="hidden file-input-cam" onchange="handleFileSelect(this, ${rowId})" />
-              </label>
-
-              <button type="button" onclick="openTimestampCameraApp()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-sm font-medium transition" title="Buka aplikasi Timestamp Camera (Android)">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>App Timestamp Camera</span>
-              </button>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+    <!-- Header / Navbar -->
+    <header class="bg-blue-700 text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 p-2.5 rounded-xl border border-white/20">
+                    <i data-lucide="building-2" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">Perkenalan Tower Dana Rakca</h1>
+                    <p class="text-xs text-blue-100">Catatan &amp; Bukti Foto Perkenalan Teman Satu Tower</p>
+                </div>
             </div>
-            <p class="mt-1.5 file-name-label text-xs text-slate-500">Belum ada foto dipilih.</p>
-            <div class="mt-2 hidden preview-wrap flex items-center gap-3">
-              <img src="" alt="Preview" class="preview-img w-14 h-14 object-cover rounded-lg border border-slate-200" />
-              <div class="text-xs text-slate-600">
-                <div><span class="font-medium">Folder Google Drive:</span> <span class="folder-preview text-blue-700 font-semibold">PERKENALAN DANA RAKCA / (isi kamar 2xx-8xx)</span></div>
-                <div><span class="font-medium">Nama File:</span> <span class="filename-preview text-slate-800">-</span></div>
-              </div>
+            <div class="flex flex-col items-center sm:items-end gap-1.5">
+                <div class="flex items-center gap-2 bg-blue-800/50 px-3 py-1.5 rounded-full text-sm font-medium border border-blue-500/30">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
+                </div>
+                <!-- Rincian jumlah teman per DR-2 s.d. DR-8 -->
+                <div id="drBreakdown" class="flex flex-wrap justify-center sm:justify-end gap-1.5 text-[11px] font-medium">
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-2: <strong id="count-DR-2">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-3: <strong id="count-DR-3">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-4: <strong id="count-DR-4">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-5: <strong id="count-DR-5">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-6: <strong id="count-DR-6">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-7: <strong id="count-DR-7">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-8: <strong id="count-DR-8">0</strong></span>
+                </div>
             </div>
-          </div>
+        </div>
+    </header>
 
-          <!-- Nama Lengkap & Nomor Kamar -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="relative">
-              <div class="flex items-center gap-2 mb-1.5">
-                <label class="text-sm font-medium text-slate-700">Nama Lengkap <span class="text-rose-500">*</span></label>
-                <span class="text-[10px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Autocomplete Aktif</span>
-              </div>
-              <input
-                type="text"
-                class="nama-input w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Ketik 2-3 huruf nama..."
-                autocomplete="off"
-                oninput="handleNameInput(this, ${rowId})"
-              />
-              <div class="autocomplete-items hidden"></div>
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow space-y-6">
+
+        <!-- Notifikasi Toast (Pengganti alert) -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+            <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
+                <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+                <span id="toastMessage">Berhasil menyimpan data!</span>
+            </div>
+        </div>
+
+        <!-- Modal Konfirmasi Hapus (Pengganti confirm) -->
+        <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+                <div class="flex items-center gap-3 text-red-600 mb-3">
+                    <div class="bg-red-100 p-2 rounded-full">
+                        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900" id="confirmTitle">Hapus Data?</h3>
+                </div>
+                <p class="text-sm text-slate-600 mb-6" id="confirmDesc">Data yang dihapus tidak dapat dikembalikan.</p>
+                <div class="flex justify-end gap-3">
+                    <button id="cancelConfirmBtn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                    <button id="okConfirmBtn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition">Ya, Hapus</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian 1: Form Input -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-blue-600"></i>
+                    <span id="formTitle">Data Teman Baru</span>
+                </h2>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                    <input type="file" id="importDirInput" accept=".xlsx,.xls,.csv" class="hidden">
+                    <button type="button" id="importDirBtn" class="text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-indigo-200 border-b-2 border-b-indigo-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm" title="Impor daftar nama & nomor kamar dari Excel">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                        <span id="dirStatusText">Impor Daftar Penghuni</span>
+                    </button>
+                    <button type="button" id="toggleGasBtn" class="text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-blue-200 border-b-2 border-b-blue-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm">
+                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                        <span id="gasStatusText">Hubungkan Google Drive</span>
+                    </button>
+                    <button id="cancelEditBtn" class="hidden text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition">
+                        Batal Edit
+                    </button>
+                </div>
             </div>
 
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1.5">Nomor Kamar <span class="text-rose-500">*</span></label>
-              <input
-                type="text"
-                class="kamar-input w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Otomatis terisi (2xx–8xx)"
-                oninput="updateFolderPreview(${rowId})"
-              />
+            <!-- Panel Pengaturan Google Apps Script URL -->
+            <div id="gasConfigPanel" class="hidden bg-blue-50/70 border-b border-blue-100 px-5 py-4">
+                <label for="gasUrlInput" class="block text-xs font-bold text-blue-900 mb-1">
+                    URL Web App Google Apps Script (untuk Auto-Save ke Google Drive & Sheets)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/....../exec"
+                        class="flex-grow px-3 py-2 rounded-xl border border-blue-200 focus:ring-2 focus:ring-blue-500 outline-none text-xs bg-white">
+                    <button type="button" id="saveGasUrlBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition whitespace-nowrap">
+                        Simpan Koneksi
+                    </button>
+                </div>
+                <p class="text-[11px] text-blue-700 mt-1.5">
+                    Tempel URL hasil Deploy dari file <code>google_apps_script.js</code>. Jika dikosongkan, data tetap tersimpan aman di perangkat ini (lokal).
+                </p>
             </div>
-          </div>
+            
+            <form id="introForm" class="p-5 sm:p-6">
+                <input type="hidden" id="editIndex" value="-1">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    <!-- Upload Bukti Foto Timestamp (Paling Atas) -->
+                    <div class="md:col-span-2 pb-4 border-b border-slate-100">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                            <i data-lucide="camera" class="w-4 h-4 text-blue-600"></i>
+                            Bukti Foto Timestamp <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                            <div>
+                                <!-- Input tersembunyi untuk pilih file dari internal/galeri -->
+                                <input type="file" id="fotoInput" accept="image/*" class="hidden">
+
+                                <button type="button" id="btnPilihFile"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition flex items-center justify-center gap-2">
+                                    <i data-lucide="folder-up" class="w-4 h-4"></i>
+                                    <span>Pilih File</span>
+                                </button>
+                                <p id="selectedFileInfo" class="text-[11px] text-slate-500 mt-1.5">Belum ada foto dipilih.</p>
+
+                                <!-- Info Deteksi Folder & Nama File Otomatis -->
+                                <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-slate-500">Folder Google Drive:</span>
+                                        <span id="autoFolderPreview" class="font-bold text-blue-700">PERKENALAN DANA RAKCA / -</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-slate-500">Nama File:</span>
+                                        <span id="autoFilenamePreview" class="font-semibold text-slate-800 truncate max-w-[200px]">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Preview Foto -->
+                            <div id="fotoPreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-h-48 flex items-center justify-center">
+                                <img id="fotoPreview" src="" alt="Preview Foto Timestamp" class="w-full h-40 object-cover">
+                                <button type="button" id="removeFotoBtn" class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-lg shadow transition" title="Hapus foto">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nama Lengkap -->
+                    <div class="relative">
+                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Nama Lengkap <span class="text-red-500">*</span>
+                            <span id="dirBadge" class="ml-1.5 text-[10px] font-medium text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md hidden">Autocomplete Aktif</span>
+                        </label>
+                        <input type="text" id="namaLengkap" required autocomplete="off" placeholder="Ketik 2-3 huruf nama..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        <!-- Dropdown hasil pencarian otomatis -->
+                        <div id="namaSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                    </div>
+
+                    <!-- Nomor Kamar -->
+                    <div>
+                        <label for="nomorKamar" class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor Kamar <span class="text-red-500">*</span></label>
+                        <input type="text" id="nomorKamar" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Field Tambahan (Disembunyikan) -->
+                    <div class="hidden">
+                        <input type="text" id="namaPanggilan">
+                        <input type="text" id="domisili">
+                        <input type="text" id="suku">
+                        <select id="agama">
+                            <option value="">-- Pilih Agama --</option>
+                            <option value="Islam">Islam</option>
+                            <option value="Kristen Protestan">Kristen Protestan</option>
+                            <option value="Katolik">Katolik</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Buddha">Buddha</option>
+                            <option value="Konghucu">Konghucu</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                        <input type="text" id="hobi">
+                        <textarea id="halNyaman" rows="2"></textarea>
+                        <textarea id="halTidakNyaman" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <!-- Tombol Submit -->
+                <div class="mt-6 flex flex-col sm:flex-row justify-end gap-3">
+                    <button type="reset" id="resetBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">
+                        Reset Form
+                    </button>
+                    <button type="submit" id="submitBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-blue-700 border-b-4 border-b-blue-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan ke Spreadsheet</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Bagian 2: Database / Spreadsheet View -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="table" class="w-5 h-5 text-emerald-600"></i>
+                        Data Perkenalan
+                    </h2>
+                </div>
+
+                <!-- Toolbar: Search & Export -->
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-grow md:w-56">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" placeholder="Cari nama atau kamar..."
+                            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                    </div>
+
+                    <button id="exportCsvBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export</span>
+                    </button>
+
+                    <button id="clearAllBtn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-red-700 border-b-4 border-b-red-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm" title="Hapus semua data">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Hapus Semua</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Responsive -->
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-4 font-semibold w-12 text-center">No</th>
+                            <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
+                            <th class="py-3 px-4 font-semibold">Nomor Kamar</th>
+                            <th class="py-3 px-4 font-semibold text-center">Bukti Foto</th>
+                            <th class="py-3 px-4 font-semibold text-center w-24">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-200 text-sm">
+                        <!-- Data akan dirender di sini oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="py-12 px-4 text-center hidden">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-slate-100 text-slate-400 mb-3">
+                    <i data-lucide="folder-open" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-700">Belum ada data perkenalan</h3>
+                <p class="text-xs text-slate-500 mt-1">Silakan isi form di atas untuk mulai mencatat teman satu tower Dana Rakca.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            Dibuat untuk memudahkan tugas perkenalan Tower Dana Rakca &bull; 2026
         </div>
-      `;
+    </footer>
 
-      container.appendChild(rowEl);
-    }
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
 
-    function openTimestampCameraApp() {
-      // Langsung jalankan Android intent tanpa blokir user-agent (aman untuk HarmonyOS & mode desktop)
-      window.location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.jeyluta.timestampcamerafree;end";
-    }
+        // Key untuk LocalStorage
+        const STORAGE_KEY = 'dana_rakca_perkenalan_v1';
+        const GAS_URL_KEY = 'dana_rakca_gas_url_v1';
+        const DIRECTORY_KEY = 'dana_rakca_directory_v1';
 
-    function removeFormRow(rowId) {
-      const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
-      if (row) row.remove();
-    }
+        // Daftar penghuni bawaan (bisa diisi langsung di sini atau lewat tombol "Impor Daftar Penghuni")
+        let residentDirectory = [];
 
-    function resetAllForms() {
-      document.getElementById("formRowsContainer").innerHTML = "";
-      formRowCounter = 0;
-      addFormRow();
-    }
+        // State Data
+        let contacts = [];
+        let confirmCallback = null;
+        let selectedPhotoDataUrl = '';
+        let selectedPhotoMime = 'image/jpeg';
+        let existingPhotoUrl = '';
+        let existingPhotoName = '';
 
-    function handleFileSelect(input, rowId) {
-      const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
-      const file = input.files[0];
-      if (!file) return;
+        // Ambil elemen DOM
+        const form = document.getElementById('introForm');
+        const tableBody = document.getElementById('tableBody');
+        const emptyState = document.getElementById('emptyState');
+        const totalCountEl = document.getElementById('totalCount');
+        const searchInput = document.getElementById('searchInput');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const editIndexInput = document.getElementById('editIndex');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const resetBtn = document.getElementById('resetBtn');
 
-      const label = row.querySelector(".file-name-label");
-      const previewWrap = row.querySelector(".preview-wrap");
-      const previewImg = row.querySelector(".preview-img");
+        // Elemen Google Drive & Foto
+        const toggleGasBtn = document.getElementById('toggleGasBtn');
+        const gasConfigPanel = document.getElementById('gasConfigPanel');
+        const gasUrlInput = document.getElementById('gasUrlInput');
+        const saveGasUrlBtn = document.getElementById('saveGasUrlBtn');
+        const gasStatusText = document.getElementById('gasStatusText');
+        const nomorKamarInput = document.getElementById('nomorKamar');
+        const namaLengkapInput = document.getElementById('namaLengkap');
+        const namaSuggestions = document.getElementById('namaSuggestions');
+        const importDirBtn = document.getElementById('importDirBtn');
+        const importDirInput = document.getElementById('importDirInput');
+        const dirStatusText = document.getElementById('dirStatusText');
+        const dirBadge = document.getElementById('dirBadge');
+        const fotoInput = document.getElementById('fotoInput');
+        const btnPilihFile = document.getElementById('btnPilihFile');
+        const selectedFileInfo = document.getElementById('selectedFileInfo');
+        const fotoPreviewContainer = document.getElementById('fotoPreviewContainer');
+        const fotoPreview = document.getElementById('fotoPreview');
+        const removeFotoBtn = document.getElementById('removeFotoBtn');
+        const autoFolderPreview = document.getElementById('autoFolderPreview');
+        const autoFilenamePreview = document.getElementById('autoFilenamePreview');
 
-      label.textContent = file.name;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        previewImg.src = e.target.result;
-        row.dataset.fotoBase64 = e.target.result;
-        row.dataset.mimeType = file.type || "image/jpeg";
-        previewWrap.classList.remove("hidden");
-        updateFolderPreview(rowId);
-      };
-      reader.readAsDataURL(file);
-    }
+        // Toast Elements
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const toastIcon = document.getElementById('toastIcon');
 
-    function handleNameInput(input, rowId) {
-      const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
-      const listEl = row.querySelector(".autocomplete-items");
-      const query = input.value.trim().toLowerCase();
+        // Modal Elements
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmTitle = document.getElementById('confirmTitle');
+        const confirmDesc = document.getElementById('confirmDesc');
+        const cancelConfirmBtn = document.getElementById('cancelConfirmBtn');
+        const okConfirmBtn = document.getElementById('okConfirmBtn');
 
-      if (query.length < 2) {
-        listEl.classList.add("hidden");
-        listEl.innerHTML = "";
-        updateFolderPreview(rowId);
-        return;
-      }
-
-      const matches = daftarPenghuni
-        .filter(p => p.nama.toLowerCase().includes(query) || p.kamar.includes(query))
-        .slice(0, 12);
-
-      if (matches.length === 0) {
-        listEl.classList.add("hidden");
-        listEl.innerHTML = "";
-        return;
-      }
-
-      listEl.innerHTML = matches.map(m => {
-        const sudahAda = records.some(r =>
-          r.nama.trim().toLowerCase() === m.nama.trim().toLowerCase() &&
-          String(r.kamar).trim() === String(m.kamar).trim()
-        );
-        return `
-        <div class="autocomplete-item" onmousedown="selectPenghuni(${rowId}, '${m.nama.replace(/'/g, "\\'")}', '${m.kamar}')">
-          <span class="font-medium">${m.nama}</span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-semibold">Kamar ${m.kamar}</span>
-            ${sudahAda ? `
-              <span title="Sudah ditambahkan" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-600">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                </svg>
-              </span>
-            ` : ""}
-          </div>
-        </div>
-      `;
-      }).join("");
-      listEl.classList.remove("hidden");
-    }
-
-    function selectPenghuni(rowId, nama, kamar) {
-      const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
-      row.querySelector(".nama-input").value = nama;
-      row.querySelector(".kamar-input").value = kamar;
-      row.querySelector(".autocomplete-items").classList.add("hidden");
-      updateFolderPreview(rowId);
-    }
-
-    function updateFolderPreview(rowId) {
-      const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
-      if (!row) return;
-      const nama = row.querySelector(".nama-input").value.trim();
-      const kamar = row.querySelector(".kamar-input").value.trim().replace(/^DR-/i, "");
-      const folderEl = row.querySelector(".folder-preview");
-      const fileEl = row.querySelector(".filename-preview");
-
-      if (kamar && /^[2-8]\d{2}$/.test(kamar)) {
-        const lantai = kamar.charAt(0);
-        folderEl.textContent = `PERKENALAN DANA RAKCA / DR-${lantai}`;
-        fileEl.textContent = nama ? `${kamar}_${nama.replace(/\s+/g, "_")}.jpg` : `${kamar}.jpg`;
-      } else {
-        folderEl.textContent = "PERKENALAN DANA RAKCA / (isi kamar 2xx-8xx)";
-        fileEl.textContent = "-";
-      }
-    }
-
-    // Tutup dropdown autocomplete saat klik di luar
-    document.addEventListener("click", (e) => {
-      if (!e.target.classList.contains("nama-input")) {
-        document.querySelectorAll(".autocomplete-items").forEach(el => el.classList.add("hidden"));
-      }
-    });
-
-    async function submitAllRows() {
-      const rows = Array.from(document.querySelectorAll(".form-row-item"));
-      const itemsToSave = [];
-
-      for (const row of rows) {
-        const nama = row.querySelector(".nama-input").value.trim();
-        const kamar = row.querySelector(".kamar-input").value.trim().replace(/^DR-/i, "");
-        const fotoBase64 = row.dataset.fotoBase64 || "";
-        const mimeType = row.dataset.mimeType || "image/jpeg";
-
-        if (!nama || !kamar) {
-          alert("Harap lengkapi Nama Lengkap dan Nomor Kamar pada semua baris!");
-          return;
-        }
-        if (!/^[2-8]\d{2}$/.test(kamar)) {
-          alert(`Nomor kamar "${kamar}" tidak valid. Harus format 2xx–8xx.`);
-          return;
-        }
-
-        itemsToSave.push({
-          id: Date.now() + Math.floor(Math.random() * 10000),
-          nama,
-          kamar,
-          folder: "DR-" + kamar.charAt(0),
-          fotoBase64,
-          mimeType,
-          linkFoto: ""
-        });
-      }
-
-      const btn = document.getElementById("btnSimpan");
-      const progressWrap = document.getElementById("uploadProgressWrap");
-      const progressText = document.getElementById("uploadProgressText");
-      const progressPct = document.getElementById("uploadProgressPct");
-      const progressBar = document.getElementById("uploadProgressBar");
-
-      btn.disabled = true;
-      btn.classList.add("opacity-60");
-
-      // Jika SCRIPT_URL sudah diisi, kirim ke Google Drive & Sheets
-      if (SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com")) {
-        progressWrap.classList.remove("hidden");
-        let done = 0;
-
-        for (const item of itemsToSave) {
-          progressText.textContent = `Mengunggah ${item.nama} (${done + 1}/${itemsToSave.length})...`;
-          try {
-            const res = await fetch(SCRIPT_URL, {
-              method: "POST",
-              body: JSON.stringify({ items: [item] })
-            });
-            const json = await res.json();
-            if (json.status === "success" && json.data && json.data[0]) {
-              item.linkFoto = json.data[0].linkFoto || "";
+        // Muat data dari LocalStorage saat halaman dibuka
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                contacts = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+                contacts = [];
             }
-          } catch (err) {
-            console.error("Upload error:", err);
-          }
-          done++;
-          const pct = Math.round((done / itemsToSave.length) * 100);
-          progressPct.textContent = pct + "%";
-          progressBar.style.width = pct + "%";
+            const savedGasUrl = localStorage.getItem(GAS_URL_KEY) || '';
+            gasUrlInput.value = savedGasUrl;
+            updateGasStatusUI(savedGasUrl);
+            loadDirectory();
+            updateAutoInfo();
+            renderTable();
         }
 
-        progressText.textContent = "Selesai! Semua data sudah tersimpan.";
-        setTimeout(() => progressWrap.classList.add("hidden"), 2500);
-      }
-
-      // Simpan ke tabel lokal & localStorage
-      records = [...itemsToSave, ...records];
-      localStorage.setItem("dr_records_v1", JSON.stringify(records));
-
-      renderTable();
-      resetAllForms();
-
-      btn.disabled = false;
-      btn.classList.remove("opacity-60");
-    }
-
-    async function syncFromServer() {
-      if (!SCRIPT_URL || !SCRIPT_URL.startsWith("https://script.google.com")) return;
-      const btnLabel = document.getElementById("btnSyncLabel");
-      const badge = document.getElementById("driveStatusBadge");
-      if (btnLabel) btnLabel.textContent = "Menyinkronkan...";
-      try {
-        const res = await fetch(SCRIPT_URL);
-        const json = await res.json();
-        if (json.status === "success" && Array.isArray(json.data)) {
-          records = json.data;
-          localStorage.setItem("dr_records_v1", JSON.stringify(records));
-          renderTable();
-          if (badge) {
-            badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tersinkron (' + records.length + ')';
-          }
+        // Muat daftar penghuni dari LocalStorage
+        function loadDirectory() {
+            try {
+                const rawDir = localStorage.getItem(DIRECTORY_KEY);
+                residentDirectory = rawDir ? JSON.parse(rawDir) : [];
+            } catch (e) {
+                console.error('Gagal memuat daftar penghuni:', e);
+                residentDirectory = [];
+            }
+            updateDirStatusUI();
         }
-      } catch (err) {
-        console.error("Sync error:", err);
-      } finally {
-        if (btnLabel) btnLabel.textContent = "Sync";
-      }
-    }
 
-    function renderTable() {
-      const tbody = document.getElementById("recordsTableBody");
-      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+        function updateDirStatusUI() {
+            if (residentDirectory.length > 0) {
+                dirStatusText.textContent = `Daftar Penghuni (${residentDirectory.length})`;
+                dirBadge.classList.remove('hidden');
+            } else {
+                dirStatusText.textContent = 'Impor Daftar Penghuni';
+                dirBadge.classList.add('hidden');
+            }
+        }
 
-      // Hitung total & per lantai
-      document.getElementById("totalBadge").textContent = `Total Tercatat: ${records.length} Teman`;
-      for (let f = 2; f <= 8; f++) {
-        const count = records.filter(r => String(r.kamar).startsWith(String(f))).length;
-        document.getElementById(`pill-${f}`).textContent = `DR-${f}: ${count}`;
-      }
+        // Impor file Excel (.xlsx / .xls / .csv) berisi Nama Lengkap & Nomor Kamar
+        importDirBtn.addEventListener('click', () => importDirInput.click());
+        importDirInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
 
-      const filtered = records.filter(r =>
-        r.nama.toLowerCase().includes(search) || String(r.kamar).includes(search)
-      );
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = new Uint8Array(ev.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const parsed = [];
 
-      if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" class="px-5 py-8 text-center text-slate-400 text-sm">
-              Belum ada data perkenalan yang tercatat.
-            </td>
-          </tr>
-        `;
-        return;
-      }
+                    workbook.SheetNames.forEach((sheetName) => {
+                        const sheet = workbook.Sheets[sheetName];
+                        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+                        if (rows.length === 0) return;
 
-      tbody.innerHTML = filtered.map((r, idx) => `
-        <tr class="hover:bg-slate-50/70 transition">
-          <td class="px-5 py-3 text-slate-500 font-medium">${idx + 1}</td>
-          <td class="px-5 py-3 font-medium text-slate-800">${r.nama}</td>
-          <td class="px-5 py-3">
-            <div class="inline-flex flex-col">
-              <span class="font-semibold text-blue-700">${r.kamar}</span>
-              <span class="text-[11px] text-slate-400">Folder: ${r.folder}</span>
-            </div>
-          </td>
-          <td class="px-5 py-3">
-            ${r.linkFoto ? `
-              <a href="${r.linkFoto}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100">
-                Lihat (Drive)
-              </a>
-            ` : r.fotoBase64 ? `
-              <button type="button" onclick="openPhotoModal('${r.nama.replace(/'/g, "\\'")}', ${r.id})" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100">
-                Lihat
-              </button>
-            ` : `<span class="text-xs text-slate-400">-</span>`}
-          </td>
-          <td class="px-5 py-3 text-right">
-            <button type="button" onclick="deleteRecord(${r.id})" class="text-rose-500 hover:text-rose-700 p-1 rounded" title="Hapus">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
-          </td>
-        </tr>
-      `).join("");
-    }
+                        // Cari baris header & indeks kolom Nama dan Kamar secara otomatis
+                        let nameCol = -1;
+                        let roomCol = -1;
+                        let headerRowIdx = -1;
 
-    function openPhotoModal(nama, id) {
-      const rec = records.find(r => r.id === id);
-      if (!rec || !rec.fotoBase64) return;
-      document.getElementById("photoModalTitle").textContent = `Bukti Foto - ${nama} (${rec.kamar})`;
-      document.getElementById("photoModalImg").src = rec.fotoBase64;
-      document.getElementById("photoModal").classList.remove("hidden");
-    }
+                        for (let r = 0; r < Math.min(rows.length, 15); r++) {
+                            const row = rows[r].map((c) => String(c || '').toLowerCase().trim());
+                            const nIdx = row.findIndex((c) => c.includes('nama'));
+                            const kIdx = row.findIndex((c) => c.includes('kamar') || c.includes('room') || c.includes('no. kamar') || c.includes('nomor'));
+                            if (nIdx !== -1 && kIdx !== -1) {
+                                nameCol = nIdx;
+                                roomCol = kIdx;
+                                headerRowIdx = r;
+                                break;
+                            }
+                        }
 
-    function closePhotoModal() {
-      document.getElementById("photoModal").classList.add("hidden");
-    }
+                        // Fallback jika tidak ada header jelas (kolom 0 = nama, kolom 1 = kamar)
+                        if (nameCol === -1 || roomCol === -1) {
+                            nameCol = 0;
+                            roomCol = 1;
+                            headerRowIdx = -1;
+                        }
 
-    function deleteRecord(id) {
-      if (!confirm("Hapus data ini?")) return;
-      records = records.filter(r => r.id !== id);
-      localStorage.setItem("dr_records_v1", JSON.stringify(records));
-      renderTable();
-    }
+                        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                            const row = rows[r];
+                            const nama = String(row[nameCol] || '').trim();
+                            const kamar = normalizeRoomNumber(row[roomCol]);
+                            if (nama && kamar && !nama.toLowerCase().includes('nama lengkap')) {
+                                parsed.push({ nama, kamar });
+                            }
+                        }
+                    });
 
-    function deleteAllRecords() {
-      if (records.length === 0) return;
-      if (!confirm("Yakin hapus semua data perkenalan di tabel lokal?")) return;
-      records = [];
-      localStorage.setItem("dr_records_v1", JSON.stringify(records));
-      renderTable();
-    }
+                    // Hapus duplikat berdasarkan nama + kamar
+                    const seen = new Set();
+                    const unique = parsed.filter((item) => {
+                        const key = `${item.nama.toLowerCase()}|${item.kamar.toLowerCase()}`;
+                        if (seen.has(key)) return false;
+                        seen.add(key);
+                        return true;
+                    });
 
-    function exportCSV() {
-      if (records.length === 0) {
-        alert("Belum ada data untuk diexport.");
-        return;
-      }
-      const headers = ["No", "Nama Lengkap", "Nomor Kamar", "Folder", "Link Foto"];
-      const rows = records.map((r, i) => [
-        i + 1,
-        `"${r.nama.replace(/"/g, '""')}"`,
-        r.kamar,
-        r.folder,
-        `"${(r.linkFoto || "").replace(/"/g, '""')}"`
-      ]);
-      const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
-      const link = document.createElement("a");
-      link.setAttribute("href", encodeURI(csvContent));
-      link.setAttribute("download", "data_perkenalan_dana_rakca.csv");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }
-  </script>
+                    if (unique.length === 0) {
+                        showToast('Tidak ditemukan kolom Nama & Nomor Kamar di file tersebut.', true);
+                        return;
+                    }
+
+                    residentDirectory = unique;
+                    localStorage.setItem(DIRECTORY_KEY, JSON.stringify(residentDirectory));
+                    updateDirStatusUI();
+                    showToast(`Berhasil memuat ${unique.length} data penghuni Dana Rakca!`);
+                } catch (err) {
+                    console.error('Error membaca Excel:', err);
+                    showToast('Gagal membaca file Excel. Pastikan formatnya .xlsx / .xls / .csv', true);
+                } finally {
+                    importDirInput.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        // Autocomplete Nama Lengkap -> otomatis isi Nomor Kamar
+        function showNamaSuggestions() {
+            const query = namaLengkapInput.value.trim().toLowerCase();
+            if (query.length < 2 || residentDirectory.length === 0) {
+                namaSuggestions.classList.add('hidden');
+                namaSuggestions.innerHTML = '';
+                return;
+            }
+
+            const matches = residentDirectory
+                .filter((item) => item.nama.toLowerCase().includes(query))
+                .slice(0, 10);
+
+            if (matches.length === 0) {
+                namaSuggestions.classList.add('hidden');
+                namaSuggestions.innerHTML = '';
+                return;
+            }
+
+            namaSuggestions.innerHTML = matches.map((item) => `
+                <button type="button" data-nama="${escapeHtml(item.nama)}" data-kamar="${escapeHtml(item.kamar)}"
+                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 transition flex items-center justify-between gap-2 text-sm">
+                    <span class="font-medium text-slate-800 truncate">${escapeHtml(item.nama)}</span>
+                    <span class="shrink-0 text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-lg">${escapeHtml(item.kamar)}</span>
+                </button>
+            `).join('');
+
+            namaSuggestions.querySelectorAll('button').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    namaLengkapInput.value = btn.getAttribute('data-nama') || '';
+                    nomorKamarInput.value = normalizeRoomNumber(btn.getAttribute('data-kamar') || '');
+                    namaSuggestions.classList.add('hidden');
+                    namaSuggestions.innerHTML = '';
+                    updateAutoInfo();
+                });
+            });
+
+            namaSuggestions.classList.remove('hidden');
+        }
+
+        namaLengkapInput.addEventListener('input', () => {
+            updateAutoInfo();
+            showNamaSuggestions();
+        });
+
+        // Tutup dropdown jika klik di luar kolom input
+        document.addEventListener('click', (e) => {
+            if (!namaLengkapInput.contains(e.target) && !namaSuggestions.contains(e.target)) {
+                namaSuggestions.classList.add('hidden');
+            }
+        });
+
+        // Update status koneksi Google Drive di UI
+        function updateGasStatusUI(url) {
+            if (url && url.startsWith('http')) {
+                gasStatusText.textContent = 'Google Drive Terhubung';
+                toggleGasBtn.classList.remove('text-blue-700', 'bg-blue-50', 'hover:bg-blue-100', 'border-blue-200', 'border-b-blue-300');
+                toggleGasBtn.classList.add('text-emerald-700', 'bg-emerald-50', 'hover:bg-emerald-100', 'border-emerald-200', 'border-b-emerald-300');
+            } else {
+                gasStatusText.textContent = 'Hubungkan Google Drive';
+                toggleGasBtn.classList.add('text-blue-700', 'bg-blue-50', 'hover:bg-blue-100', 'border-blue-200', 'border-b-blue-300');
+                toggleGasBtn.classList.remove('text-emerald-700', 'bg-emerald-50', 'hover:bg-emerald-100', 'border-emerald-200', 'border-b-emerald-300');
+            }
+        }
+
+        toggleGasBtn.addEventListener('click', () => {
+            gasConfigPanel.classList.toggle('hidden');
+        });
+
+        saveGasUrlBtn.addEventListener('click', () => {
+            const url = gasUrlInput.value.trim();
+            localStorage.setItem(GAS_URL_KEY, url);
+            updateGasStatusUI(url);
+            gasConfigPanel.classList.add('hidden');
+            if (url) {
+                showToast('Koneksi Google Drive disimpan!');
+            } else {
+                showToast('Koneksi Google Drive diputus (mode lokal).');
+            }
+        });
+
+        // Handler Pilih Foto Timestamp
+        function syncFotoRequiredState() {
+            if (selectedPhotoDataUrl) {
+                selectedFileInfo.textContent = 'Foto siap diunggah.';
+            } else if (existingPhotoUrl) {
+                selectedFileInfo.textContent = 'Menggunakan foto tersimpan.';
+            } else {
+                selectedFileInfo.textContent = 'Belum ada foto dipilih.';
+            }
+        }
+
+        function clearSelectedPhoto() {
+            selectedPhotoDataUrl = '';
+            selectedPhotoMime = 'image/jpeg';
+            fotoInput.value = '';
+            fotoPreview.src = '';
+            fotoPreviewContainer.classList.add('hidden');
+            syncFotoRequiredState();
+        }
+
+        btnPilihFile.addEventListener('click', () => fotoInput.click());
+
+        fotoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            selectedPhotoMime = file.type || 'image/jpeg';
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                selectedPhotoDataUrl = ev.target.result;
+                fotoPreview.src = selectedPhotoDataUrl;
+                fotoPreviewContainer.classList.remove('hidden');
+                syncFotoRequiredState();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        removeFotoBtn.addEventListener('click', () => {
+            existingPhotoUrl = '';
+            existingPhotoName = '';
+            clearSelectedPhoto();
+        });
+
+        // Ambil hanya nomor kamar (hapus awalan DR- / DR / spasi)
+        function normalizeRoomNumber(value) {
+            return String(value || '')
+                .replace(/^DR\s*[-–—]?\s*/i, '')
+                .replace(/[^\d]/g, '')
+                .trim();
+        }
+
+        // Ambil folder DR-X otomatis dari digit pertama nomor kamar
+        function detectFolder(nomorKamar) {
+            const match = String(nomorKamar || '').match(/\d/);
+            if (match) {
+                const digit = parseInt(match[0], 10);
+                if (digit >= 2 && digit <= 8) {
+                    return `DR-${digit}`;
+                }
+            }
+            return '';
+        }
+
+        // Format nama file otomatis: NoKamar_Nama Lengkap
+        function buildFileName(nomorKamar, namaLengkap) {
+            const cleanKamar = String(nomorKamar || '').trim().replace(/[\\/:*?"<>|]/g, '');
+            const cleanNama = String(namaLengkap || '').trim().replace(/[\\/:*?"<>|]/g, '');
+            if (!cleanKamar && !cleanNama) return '-';
+            return `${cleanKamar}_${cleanNama}`;
+        }
+
+        function updateAutoInfo() {
+            const kamar = normalizeRoomNumber(nomorKamarInput.value);
+            const nama = namaLengkapInput.value.trim();
+            const folder = detectFolder(kamar);
+            autoFolderPreview.textContent = folder ? `PERKENALAN DANA RAKCA / ${folder}` : 'PERKENALAN DANA RAKCA / (isi kamar 2xx-8xx)';
+            autoFilenamePreview.textContent = buildFileName(kamar, nama);
+        }
+
+        nomorKamarInput.addEventListener('input', () => {
+            nomorKamarInput.value = normalizeRoomNumber(nomorKamarInput.value);
+            updateAutoInfo();
+        });
+
+        // Simpan data ke LocalStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+            } catch (e) {
+                showToast('Gagal menyimpan ke memori browser!', true);
+            }
+        }
+
+        // Tampilkan notifikasi Toast
+        let toastTimeout;
+        function showToast(msg, isError = false) {
+            toastMessage.textContent = msg;
+            if (isError) {
+                toastIcon.setAttribute('data-lucide', 'alert-circle');
+                toastIcon.className = 'w-5 h-5 text-red-400';
+            } else {
+                toastIcon.setAttribute('data-lucide', 'check-circle');
+                toastIcon.className = 'w-5 h-5 text-emerald-400';
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Tampilkan Modal Konfirmasi
+        function showConfirm(title, desc, onConfirm) {
+            confirmTitle.textContent = title;
+            confirmDesc.textContent = desc;
+            confirmCallback = onConfirm;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        }
+
+        function closeConfirm() {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        cancelConfirmBtn.addEventListener('click', closeConfirm);
+        okConfirmBtn.addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') {
+                confirmCallback();
+            }
+            closeConfirm();
+        });
+
+        // Helper Escape HTML untuk mencegah XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        // Render Tabel & Hitung Rincian DR-2 s.d. DR-8
+        function renderTable() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            totalCountEl.textContent = contacts.length;
+
+            // Hitung total teman per masing-masing DR-X
+            const drCounts = {
+                'DR-2': 0,
+                'DR-3': 0,
+                'DR-4': 0,
+                'DR-5': 0,
+                'DR-6': 0,
+                'DR-7': 0,
+                'DR-8': 0
+            };
+            contacts.forEach(item => {
+                const folder = item.folder || detectFolder(item.nomorKamar);
+                if (Object.prototype.hasOwnProperty.call(drCounts, folder)) {
+                    drCounts[folder]++;
+                }
+            });
+            Object.keys(drCounts).forEach(key => {
+                const el = document.getElementById(`count-${key}`);
+                if (el) el.textContent = drCounts[key];
+            });
+
+            const filtered = contacts
+                .map((item, originalIndex) => ({ ...item, originalIndex }))
+                .filter(item => {
+                    if (!keyword) return true;
+                    return (
+                        (item.namaLengkap || '').toLowerCase().includes(keyword) ||
+                        (item.namaPanggilan || '').toLowerCase().includes(keyword) ||
+                        (item.nomorKamar || '').toLowerCase().includes(keyword) ||
+                        (item.domisili || '').toLowerCase().includes(keyword) ||
+                        (item.suku || '').toLowerCase().includes(keyword) ||
+                        (item.agama || '').toLowerCase().includes(keyword) ||
+                        (item.hobi || '').toLowerCase().includes(keyword)
+                    );
+                });
+
+            tableBody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50/40 transition-colors';
+                const folderName = item.folder || detectFolder(item.nomorKamar) || '-';
+                const fotoBadge = item.fotoUrl
+                    ? `<a href="${escapeHtml(item.fotoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition border border-emerald-200">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i> Lihat
+                       </a>`
+                    : (item.namaFileFoto ? `<span class="text-[11px] text-slate-500 font-medium">${escapeHtml(item.namaFileFoto)}</span>` : `<span class="text-xs text-slate-400">-</span>`);
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(item.namaLengkap)}</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-800">
+                            ${escapeHtml(item.nomorKamar)}
+                        </span>
+                        <div class="text-[10px] text-slate-500 mt-0.5 font-medium">Folder: ${escapeHtml(folderName)}</div>
+                    </td>
+                    <td class="py-3 px-4 text-center">${fotoBadge}</td>
+                    <td class="py-3 px-4 text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button onclick="editEntry(${item.originalIndex})" class="p-1.5 text-blue-600 hover:bg-blue-100 rounded-lg transition" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteEntry(${item.originalIndex})" class="p-1.5 text-red-600 hover:bg-red-100 rounded-lg transition" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Submit Form (Tambah / Edit + Kirim ke Google Drive jika terhubung)
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const editIdx = parseInt(editIndexInput.value, 10);
+            const nomorKamar = normalizeRoomNumber(document.getElementById('nomorKamar').value);
+            const namaLengkap = document.getElementById('namaLengkap').value.trim();
+            const hasPhoto = Boolean(selectedPhotoDataUrl || (editIdx >= 0 && existingPhotoUrl));
+
+            if (!hasPhoto) {
+                showToast('Bukti foto timestamp wajib diunggah!', true);
+                fotoInput.focus();
+                return;
+            }
+
+            const folder = detectFolder(nomorKamar) || 'DR-Lainnya';
+            const namaFileFoto = buildFileName(nomorKamar, namaLengkap);
+
+            const entry = {
+                namaLengkap,
+                namaPanggilan: document.getElementById('namaPanggilan').value.trim(),
+                nomorKamar,
+                folder,
+                domisili: document.getElementById('domisili').value.trim(),
+                suku: document.getElementById('suku').value.trim(),
+                agama: document.getElementById('agama').value.trim(),
+                hobi: document.getElementById('hobi').value.trim(),
+                halNyaman: document.getElementById('halNyaman').value.trim(),
+                halTidakNyaman: document.getElementById('halTidakNyaman').value.trim(),
+                namaFileFoto: selectedPhotoDataUrl ? namaFileFoto : (existingPhotoName || namaFileFoto),
+                fotoUrl: editIdx >= 0 ? existingPhotoUrl : '',
+                updatedAt: new Date().toLocaleString('id-ID')
+            };
+
+            const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+            const originalBtnHtml = submitBtn.innerHTML;
+
+            // Jika URL Google Apps Script sudah diatur, kirim data & foto ke Google Drive + Sheets
+            if (gasUrl) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengunggah ke Drive...</span>`;
+                lucide.createIcons();
+
+                try {
+                    const payload = {
+                        ...entry,
+                        photoBase64: selectedPhotoDataUrl ? selectedPhotoDataUrl.split(',')[1] : '',
+                        photoMimeType: selectedPhotoMime
+                    };
+
+                    const res = await fetch(gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await res.json();
+                    if (result.status === 'success') {
+                        entry.fotoUrl = result.fileUrl || entry.fotoUrl || '';
+                        showToast(`Tersimpan di Google Drive (${folder}) & Sheets!`);
+                    } else {
+                        showToast(result.message || 'Gagal kirim ke Drive, disimpan lokal.', true);
+                    }
+                } catch (err) {
+                    console.error('Upload error:', err);
+                    showToast('Koneksi Google Drive gagal. Data disimpan di perangkat ini.', true);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                    lucide.createIcons();
+                }
+            }
+
+            if (editIdx >= 0) {
+                if (!entry.fotoUrl && contacts[editIdx].fotoUrl) {
+                    entry.fotoUrl = contacts[editIdx].fotoUrl;
+                }
+                contacts[editIdx] = entry;
+                if (!gasUrl) showToast(`Data ${entry.namaLengkap} berhasil diperbarui!`);
+                exitEditMode();
+            } else {
+                contacts.unshift(entry);
+                if (!gasUrl) showToast(`Data ${entry.namaLengkap} berhasil ditambahkan!`);
+                form.reset();
+                existingPhotoUrl = '';
+                existingPhotoName = '';
+                clearSelectedPhoto();
+                updateAutoInfo();
+            }
+
+            saveData();
+            renderTable();
+        });
+
+        // Masuk mode Edit
+        window.editEntry = function(index) {
+            const item = contacts[index];
+            if (!item) return;
+
+            editIndexInput.value = index;
+            document.getElementById('namaLengkap').value = item.namaLengkap || '';
+            document.getElementById('namaPanggilan').value = item.namaPanggilan || '';
+            document.getElementById('nomorKamar').value = item.nomorKamar || '';
+            document.getElementById('domisili').value = item.domisili || '';
+            document.getElementById('suku').value = item.suku || '';
+            document.getElementById('agama').value = item.agama || '';
+            document.getElementById('hobi').value = item.hobi || '';
+            document.getElementById('halNyaman').value = item.halNyaman || '';
+            document.getElementById('halTidakNyaman').value = item.halTidakNyaman || '';
+
+            existingPhotoUrl = item.fotoUrl || '';
+            existingPhotoName = item.namaFileFoto || '';
+            selectedPhotoDataUrl = '';
+            fotoInput.value = '';
+            if (existingPhotoUrl) {
+                fotoPreview.src = existingPhotoUrl;
+                fotoPreviewContainer.classList.remove('hidden');
+            } else {
+                fotoPreview.src = '';
+                fotoPreviewContainer.classList.add('hidden');
+            }
+            syncFotoRequiredState();
+            updateAutoInfo();
+
+            formTitle.textContent = `Edit Data: ${item.namaLengkap}`;
+            submitBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Perbarui Data</span>`;
+            submitBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            cancelEditBtn.classList.remove('hidden');
+            lucide.createIcons();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Keluar mode Edit
+        function exitEditMode() {
+            editIndexInput.value = '-1';
+            existingPhotoUrl = '';
+            existingPhotoName = '';
+            form.reset();
+            clearSelectedPhoto();
+            updateAutoInfo();
+            formTitle.textContent = 'Data Teman Baru';
+            submitBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan ke Spreadsheet</span>`;
+            submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+            cancelEditBtn.classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        cancelEditBtn.addEventListener('click', exitEditMode);
+        resetBtn.addEventListener('click', () => {
+            if (parseInt(editIndexInput.value, 10) >= 0) {
+                exitEditMode();
+            } else {
+                existingPhotoUrl = '';
+                existingPhotoName = '';
+                clearSelectedPhoto();
+                updateAutoInfo();
+            }
+        });
+
+        // Hapus 1 Data
+        window.deleteEntry = function(index) {
+            const item = contacts[index];
+            if (!item) return;
+
+            showConfirm(
+                'Hapus Data Teman?',
+                `Yakin ingin menghapus data "${item.namaLengkap}" (Kamar ${item.nomorKamar})?`,
+                () => {
+                    contacts.splice(index, 1);
+                    saveData();
+                    renderTable();
+                    showToast('Data berhasil dihapus.');
+                    if (parseInt(editIndexInput.value, 10) === index) {
+                        exitEditMode();
+                    }
+                }
+            );
+        };
+
+        // Hapus Semua Data
+        clearAllBtn.addEventListener('click', () => {
+            if (contacts.length === 0) {
+                showToast('Data sudah kosong.', true);
+                return;
+            }
+            showConfirm(
+                'Hapus Semua Data?',
+                `Tindakan ini akan menghapus ${contacts.length} data perkenalan secara permanen.`,
+                () => {
+                    contacts = [];
+                    saveData();
+                    renderTable();
+                    exitEditMode();
+                    showToast('Semua data telah dikosongkan.');
+                }
+            );
+        });
+
+        // Pencarian real-time
+        searchInput.addEventListener('input', renderTable);
+
+        // Ekspor ke CSV (Excel / Google Sheets)
+        exportCsvBtn.addEventListener('click', () => {
+            if (contacts.length === 0) {
+                showToast('Belum ada data untuk diekspor!', true);
+                return;
+            }
+
+            const headers = [
+                'No',
+                'Nama Lengkap',
+                'Nama Panggilan',
+                'Nomor Kamar',
+                'Folder Drive',
+                'Domisili',
+                'Suku',
+                'Agama',
+                'Hobi',
+                'Hal Nyaman dalam Berinteraksi',
+                'Hal Tidak Nyaman dalam Berinteraksi',
+                'Link Foto',
+                'Waktu Catat'
+            ];
+
+            const escapeCsv = (val) => {
+                const str = String(val || '').replace(/"/g, '""');
+                return `"${str}"`;
+            };
+
+            const rows = contacts.map((item, i) => [
+                i + 1,
+                escapeCsv(item.namaLengkap),
+                escapeCsv(item.namaPanggilan),
+                escapeCsv(item.nomorKamar),
+                escapeCsv(item.folder || detectFolder(item.nomorKamar)),
+                escapeCsv(item.domisili),
+                escapeCsv(item.suku),
+                escapeCsv(item.agama),
+                escapeCsv(item.hobi),
+                escapeCsv(item.halNyaman),
+                escapeCsv(item.halTidakNyaman),
+                escapeCsv(item.fotoUrl || item.namaFileFoto || ''),
+                escapeCsv(item.updatedAt)
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.setAttribute('download', `Perkenalan_Dana_Rakca_${today}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('File CSV (Spreadsheet) berhasil diunduh!');
+        });
+
+        // Jalankan saat halaman dimuat
+        loadData();
+    </script>
 </body>
 </html>
+```
