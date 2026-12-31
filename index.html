@@ -750,18 +750,53 @@
             reader.readAsArrayBuffer(file);
         });
 
-        // Cek apakah nama sudah tercatat di contacts atau antrean
-        function isNameRecorded(name) {
-            const target = String(name || '').trim().toLowerCase();
+        // Normalisasi nama agar pencocokan toleran terhadap spasi berlebih & tanda baca
+        function normalizeName(name) {
+            return String(name || '')
+                .toLowerCase()
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Prioritas 1: cocokkan Nomor Kamar dulu, lalu Nama
+        // Prioritas 2: jika nomor kamar tidak sama/kosong, cocokkan Nama persis
+        function isNameRecorded(name, kamar = '') {
+            const target = normalizeName(name);
+            const targetRoom = normalizeRoomNumber(kamar);
             if (!target) return false;
-            const inContacts = contacts.some(c => String(c.namaLengkap || '').trim().toLowerCase() === target);
-            const inQueue = pendingQueue.some(q => String(q.namaLengkap || '').trim().toLowerCase() === target);
+
+            const stopWords = new Set(['m', 'muh', 'muhammad', 'moh', 'mohamad', 'ach', 'ahmad', 'abdul', 'nur', 'siti', 'putri', 'putra', 'bin', 'binti']);
+            const getTokens = (str) => str.split(' ').filter(w => w.length >= 2 && !stopWords.has(w));
+
+            const matchItem = (itemName, itemRoom) => {
+                const n = normalizeName(itemName);
+                const r = normalizeRoomNumber(itemRoom);
+                if (!n) return false;
+
+                if (targetRoom && r && r === targetRoom) {
+                    if (n === target || n.includes(target) || target.includes(n)) {
+                        return true;
+                    }
+                    const tTokens = getTokens(target);
+                    const nTokens = getTokens(n);
+                    if (tTokens.some(w => nTokens.includes(w))) {
+                        return true;
+                    }
+                }
+
+                return n === target;
+            };
+
+            const inContacts = contacts.some(c => matchItem(c.namaLengkap, c.nomorKamar));
+            const inQueue = pendingQueue.some(q => matchItem(q.namaLengkap, q.nomorKamar));
             return inContacts || inQueue;
         }
 
         function updateDuplicateBadge() {
             const currentName = namaLengkapInput.value.trim();
-            if (isNameRecorded(currentName)) {
+            const currentRoom = nomorKamarInput.value.trim();
+            if (isNameRecorded(currentName, currentRoom)) {
                 duplicateBadge.classList.remove('hidden');
             } else {
                 duplicateBadge.classList.add('hidden');
@@ -788,7 +823,7 @@
             }
 
             namaSuggestions.innerHTML = matches.map((item) => {
-                const recorded = isNameRecorded(item.nama);
+                const recorded = isNameRecorded(item.nama, item.kamar);
                 return `
                 <button type="button" data-nama="${escapeHtml(item.nama)}" data-kamar="${escapeHtml(item.kamar)}"
                     class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 dark:hover:bg-slate-700 transition flex items-center justify-between gap-2 text-sm ${recorded ? 'bg-emerald-50/50 dark:bg-emerald-950/30' : ''}">
@@ -857,7 +892,7 @@
                 `;
             } else {
                 const unrecorded = residentDirectory
-                    .filter(item => detectFolder(item.kamar) === drFloor && !isNameRecorded(item.nama))
+                    .filter(item => detectFolder(item.kamar) === drFloor && !isNameRecorded(item.nama, item.kamar))
                     .sort((a, b) => a.kamar.localeCompare(b.kamar, 'id', { numeric: true }) || a.nama.localeCompare(b.nama, 'id'));
 
                 unrecordedSubtitle.textContent = `${unrecorded.length} orang belum tercatat di ${drFloor}`;
@@ -1583,7 +1618,7 @@
                 showToast('Bukti foto timestamp wajib dipilih!', true);
                 return;
             }
-            if (isNameRecorded(namaLengkap)) {
+            if (isNameRecorded(namaLengkap, nomorKamar)) {
                 showToast(`"${namaLengkap}" sudah tercatat!`, true);
                 return;
             }
