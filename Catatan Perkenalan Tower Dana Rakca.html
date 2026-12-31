@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Perkenalan - Tower Dana Rakca</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Custom Scrollbar untuk tabel agar rapi */
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar / Header -->
+    <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 p-2 rounded-xl">
+                    <i data-lucide="building-2" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold leading-tight">Perkenalan Tower Dana Rakca</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-blue-800/50 px-3 py-1.5 rounded-full text-sm font-medium border border-blue-500/30">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow space-y-6">
+
+        <!-- Notifikasi Toast (Pengganti alert) -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+            <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
+                <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i>
+                <span id="toastMessage">Berhasil menyimpan data!</span>
+            </div>
+        </div>
+
+        <!-- Modal Konfirmasi Hapus (Pengganti confirm) -->
+        <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+                <div class="flex items-center gap-3 text-red-600 mb-3">
+                    <div class="bg-red-100 p-2 rounded-full">
+                        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900" id="confirmTitle">Hapus Data?</h3>
+                </div>
+                <p class="text-sm text-slate-600 mb-6" id="confirmDesc">Data yang dihapus tidak dapat dikembalikan.</p>
+                <div class="flex justify-end gap-3">
+                    <button id="cancelConfirmBtn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                    <button id="okConfirmBtn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition">Ya, Hapus</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bagian 1: Form Input -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-blue-600"></i>
+                    <span id="formTitle">Data Teman Baru</span>
+                </h2>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button type="button" id="toggleGasBtn" class="text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-blue-200 border-b-2 border-b-blue-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm">
+                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                        <span id="gasStatusText">Hubungkan Google Drive</span>
+                    </button>
+                    <button id="cancelEditBtn" class="hidden text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition">
+                        Batal Edit
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Pengaturan Google Apps Script URL -->
+            <div id="gasConfigPanel" class="hidden bg-blue-50/70 border-b border-blue-100 px-5 py-4">
+                <label for="gasUrlInput" class="block text-xs font-bold text-blue-900 mb-1">
+                    URL Web App Google Apps Script (untuk Auto-Save ke Google Drive & Sheets)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/....../exec"
+                        class="flex-grow px-3 py-2 rounded-xl border border-blue-200 focus:ring-2 focus:ring-blue-500 outline-none text-xs bg-white">
+                    <button type="button" id="saveGasUrlBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition whitespace-nowrap">
+                        Simpan Koneksi
+                    </button>
+                </div>
+                <p class="text-[11px] text-blue-700 mt-1.5">
+                    Tempel URL hasil Deploy dari file <code>google_apps_script.js</code>. Jika dikosongkan, data tetap tersimpan aman di perangkat ini (lokal).
+                </p>
+            </div>
+            
+            <form id="introForm" class="p-5 sm:p-6">
+                <input type="hidden" id="editIndex" value="-1">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Nama Lengkap -->
+                    <div>
+                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <input type="text" id="namaLengkap" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Nama Panggilan -->
+                    <div>
+                        <label for="namaPanggilan" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Panggilan <span class="text-red-500">*</span></label>
+                        <input type="text" id="namaPanggilan" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Nomor Kamar -->
+                    <div>
+                        <label for="nomorKamar" class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor Kamar <span class="text-red-500">*</span></label>
+                        <input type="text" id="nomorKamar" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Domisili -->
+                    <div>
+                        <label for="domisili" class="block text-sm font-semibold text-slate-700 mb-1.5">Domisili <span class="text-red-500">*</span></label>
+                        <input type="text" id="domisili" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Suku -->
+                    <div>
+                        <label for="suku" class="block text-sm font-semibold text-slate-700 mb-1.5">Suku</label>
+                        <input type="text" id="suku"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Agama -->
+                    <div>
+                        <label for="agama" class="block text-sm font-semibold text-slate-700 mb-1.5">Agama</label>
+                        <select id="agama"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm bg-white">
+                            <option value="">-- Pilih Agama --</option>
+                            <option value="Islam">Islam</option>
+                            <option value="Kristen Protestan">Kristen Protestan</option>
+                            <option value="Katolik">Katolik</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Buddha">Buddha</option>
+                            <option value="Konghucu">Konghucu</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+
+                    <!-- Hobi -->
+                    <div class="md:col-span-2 lg:col-span-3">
+                        <label for="hobi" class="block text-sm font-semibold text-slate-700 mb-1.5">Hobi / Minat</label>
+                        <input type="text" id="hobi"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Hal Nyaman & Tidak Nyaman -->
+                    <div class="md:col-span-1 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        <div>
+                            <label for="halNyaman" class="block text-sm font-semibold text-emerald-700 mb-1.5 flex items-center gap-1.5">
+                                <i data-lucide="smile" class="w-4 h-4"></i> Hal yang Nyaman dalam Berinteraksi
+                            </label>
+                            <textarea id="halNyaman" rows="2"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="halTidakNyaman" class="block text-sm font-semibold text-rose-700 mb-1.5 flex items-center gap-1.5">
+                                <i data-lucide="frown" class="w-4 h-4"></i> Hal yang Tidak Nyaman dalam Berinteraksi
+                            </label>
+                            <textarea id="halTidakNyaman" rows="2"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Upload Bukti Foto Timestamp -->
+                    <div class="md:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                            <i data-lucide="camera" class="w-4 h-4 text-blue-600"></i>
+                            Bukti Foto Timestamp
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                            <div>
+                                <input type="file" id="fotoInput" accept="image/*" capture="environment"
+                                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
+                                <!-- Info Deteksi Folder & Nama File Otomatis -->
+                                <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-slate-500">Folder Google Drive:</span>
+                                        <span id="autoFolderPreview" class="font-bold text-blue-700">PERKENALAN DANA RAKCA / -</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-slate-500">Nama File:</span>
+                                        <span id="autoFilenamePreview" class="font-semibold text-slate-800 truncate max-w-[200px]">-</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Preview Foto -->
+                            <div id="fotoPreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-h-48 flex items-center justify-center">
+                                <img id="fotoPreview" src="" alt="Preview Foto Timestamp" class="w-full h-40 object-cover">
+                                <button type="button" id="removeFotoBtn" class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-lg shadow transition" title="Hapus foto">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Submit -->
+                <div class="mt-6 flex flex-col sm:flex-row justify-end gap-3">
+                    <button type="reset" id="resetBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">
+                        Reset Form
+                    </button>
+                    <button type="submit" id="submitBtn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm hover:shadow transition flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan ke Spreadsheet</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Bagian 2: Database / Spreadsheet View -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="table" class="w-5 h-5 text-emerald-600"></i>
+                        Data Perkenalan
+                    </h2>
+                </div>
+
+                <!-- Toolbar: Search & Export -->
+                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-grow md:w-56">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" placeholder="Cari nama, kamar, suku..."
+                            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                    </div>
+
+                    <button id="exportCsvBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-all flex items-center gap-1.5 border border-emerald-700 border-b-2 border-b-emerald-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Export</span>
+                    </button>
+
+                    <button id="clearAllBtn" class="px-3 py-2 rounded-xl bg-white border border-red-200 border-b-2 border-b-red-300 text-red-600 hover:bg-red-50 text-sm font-medium transition-all flex items-center gap-1.5 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm" title="Hapus semua data">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Hapus Semua</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Responsive -->
+            <div class="table-container overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[1000px]">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-4 font-semibold w-12 text-center">No</th>
+                            <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
+                            <th class="py-3 px-4 font-semibold">Panggilan</th>
+                            <th class="py-3 px-4 font-semibold">Kamar</th>
+                            <th class="py-3 px-4 font-semibold">Domisili</th>
+                            <th class="py-3 px-4 font-semibold">Suku</th>
+                            <th class="py-3 px-4 font-semibold">Agama</th>
+                            <th class="py-3 px-4 font-semibold">Hobi</th>
+                            <th class="py-3 px-4 font-semibold">Hal Nyaman</th>
+                            <th class="py-3 px-4 font-semibold">Hal Tidak Nyaman</th>
+                            <th class="py-3 px-4 font-semibold text-center">Foto</th>
+                            <th class="py-3 px-4 font-semibold text-center w-24">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-slate-200 text-sm">
+                        <!-- Data akan dirender di sini oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="py-12 px-4 text-center hidden">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-slate-100 text-slate-400 mb-3">
+                    <i data-lucide="folder-open" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-sm font-bold text-slate-700">Belum ada data perkenalan</h3>
+                <p class="text-xs text-slate-500 mt-1">Silakan isi form di atas untuk mulai mencatat teman satu tower Dana Rakca.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            Dibuat untuk memudahkan tugas perkenalan Tower Dana Rakca &bull; 2026
+        </div>
+    </footer>
+
+    <script>
+        // Inisialisasi ikon Lucide
+        lucide.createIcons();
+
+        // Key untuk LocalStorage
+        const STORAGE_KEY = 'dana_rakca_perkenalan_v1';
+        const GAS_URL_KEY = 'dana_rakca_gas_url_v1';
+
+        // State Data
+        let contacts = [];
+        let confirmCallback = null;
+        let selectedPhotoDataUrl = '';
+        let selectedPhotoMime = 'image/jpeg';
+
+        // Ambil elemen DOM
+        const form = document.getElementById('introForm');
+        const tableBody = document.getElementById('tableBody');
+        const emptyState = document.getElementById('emptyState');
+        const totalCountEl = document.getElementById('totalCount');
+        const searchInput = document.getElementById('searchInput');
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const clearAllBtn = document.getElementById('clearAllBtn');
+        const editIndexInput = document.getElementById('editIndex');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Elemen Google Drive & Foto
+        const toggleGasBtn = document.getElementById('toggleGasBtn');
+        const gasConfigPanel = document.getElementById('gasConfigPanel');
+        const gasUrlInput = document.getElementById('gasUrlInput');
+        const saveGasUrlBtn = document.getElementById('saveGasUrlBtn');
+        const gasStatusText = document.getElementById('gasStatusText');
+        const nomorKamarInput = document.getElementById('nomorKamar');
+        const namaLengkapInput = document.getElementById('namaLengkap');
+        const fotoInput = document.getElementById('fotoInput');
+        const fotoPreviewContainer = document.getElementById('fotoPreviewContainer');
+        const fotoPreview = document.getElementById('fotoPreview');
+        const removeFotoBtn = document.getElementById('removeFotoBtn');
+        const autoFolderPreview = document.getElementById('autoFolderPreview');
+        const autoFilenamePreview = document.getElementById('autoFilenamePreview');
+
+        // Toast Elements
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const toastIcon = document.getElementById('toastIcon');
+
+        // Modal Elements
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmTitle = document.getElementById('confirmTitle');
+        const confirmDesc = document.getElementById('confirmDesc');
+        const cancelConfirmBtn = document.getElementById('cancelConfirmBtn');
+        const okConfirmBtn = document.getElementById('okConfirmBtn');
+
+        // Muat data dari LocalStorage saat halaman dibuka
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                contacts = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+                contacts = [];
+            }
+            const savedGasUrl = localStorage.getItem(GAS_URL_KEY) || '';
+            gasUrlInput.value = savedGasUrl;
+            updateGasStatusUI(savedGasUrl);
+            updateAutoInfo();
+            renderTable();
+        }
+
+        // Update status koneksi Google Drive di UI
+        function updateGasStatusUI(url) {
+            if (url && url.startsWith('http')) {
+                gasStatusText.textContent = 'Google Drive Terhubung';
+                toggleGasBtn.classList.remove('text-blue-700', 'bg-blue-50', 'hover:bg-blue-100', 'border-blue-200', 'border-b-blue-300');
+                toggleGasBtn.classList.add('text-emerald-700', 'bg-emerald-50', 'hover:bg-emerald-100', 'border-emerald-200', 'border-b-emerald-300');
+            } else {
+                gasStatusText.textContent = 'Hubungkan Google Drive';
+                toggleGasBtn.classList.add('text-blue-700', 'bg-blue-50', 'hover:bg-blue-100', 'border-blue-200', 'border-b-blue-300');
+                toggleGasBtn.classList.remove('text-emerald-700', 'bg-emerald-50', 'hover:bg-emerald-100', 'border-emerald-200', 'border-b-emerald-300');
+            }
+        }
+
+        toggleGasBtn.addEventListener('click', () => {
+            gasConfigPanel.classList.toggle('hidden');
+        });
+
+        saveGasUrlBtn.addEventListener('click', () => {
+            const url = gasUrlInput.value.trim();
+            localStorage.setItem(GAS_URL_KEY, url);
+            updateGasStatusUI(url);
+            gasConfigPanel.classList.add('hidden');
+            showToast(url ? 'URL Google Apps Script disimpan!' : 'Koneksi Google Drive dilepas.');
+        });
+
+        // Ambil folder DR-X otomatis dari digit pertama nomor kamar
+        function detectFolder(nomorKamar) {
+            const match = String(nomorKamar || '').match(/\d/);
+            if (match) {
+                const digit = parseInt(match[0], 10);
+                if (digit >= 2 && digit <= 8) {
+                    return `DR-${digit}`;
+                }
+            }
+            return '';
+        }
+
+        // Format nama file otomatis: NoKamar_Nama Lengkap
+        function buildFileName(nomorKamar, namaLengkap) {
+            const cleanKamar = String(nomorKamar || '').trim().replace(/[\\/:*?"<>|]/g, '');
+            const cleanNama = String(namaLengkap || '').trim().replace(/[\\/:*?"<>|]/g, '');
+            if (!cleanKamar && !cleanNama) return '-';
+            return `${cleanKamar}_${cleanNama}`;
+        }
+
+        function updateAutoInfo() {
+            const kamar = nomorKamarInput.value.trim();
+            const nama = namaLengkapInput.value.trim();
+            const folder = detectFolder(kamar);
+            autoFolderPreview.textContent = folder ? `PERKENALAN DANA RAKCA / ${folder}` : 'PERKENALAN DANA RAKCA / (isi kamar 2xx-8xx)';
+            autoFilenamePreview.textContent = buildFileName(kamar, nama);
+        }
+
+        nomorKamarInput.addEventListener('input', updateAutoInfo);
+        namaLengkapInput.addEventListener('input', updateAutoInfo);
+
+        // Tangani pemilihan / pengambilan foto
+        fotoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) {
+                clearSelectedPhoto();
+                return;
+            }
+            selectedPhotoMime = file.type || 'image/jpeg';
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                selectedPhotoDataUrl = ev.target.result;
+                fotoPreview.src = selectedPhotoDataUrl;
+                fotoPreviewContainer.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function clearSelectedPhoto() {
+            selectedPhotoDataUrl = '';
+            fotoInput.value = '';
+            fotoPreview.src = '';
+            fotoPreviewContainer.classList.add('hidden');
+        }
+
+        removeFotoBtn.addEventListener('click', clearSelectedPhoto);
+
+        // Simpan data ke LocalStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+            } catch (e) {
+                showToast('Gagal menyimpan ke memori browser!', true);
+            }
+        }
+
+        // Tampilkan notifikasi Toast
+        let toastTimeout;
+        function showToast(msg, isError = false) {
+            toastMessage.textContent = msg;
+            if (isError) {
+                toastIcon.setAttribute('data-lucide', 'alert-circle');
+                toastIcon.className = 'w-5 h-5 text-red-400';
+            } else {
+                toastIcon.setAttribute('data-lucide', 'check-circle');
+                toastIcon.className = 'w-5 h-5 text-emerald-400';
+            }
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Tampilkan Modal Konfirmasi
+        function showConfirm(title, desc, onConfirm) {
+            confirmTitle.textContent = title;
+            confirmDesc.textContent = desc;
+            confirmCallback = onConfirm;
+            confirmModal.classList.remove('hidden');
+            confirmModal.classList.add('flex');
+        }
+
+        function closeConfirm() {
+            confirmModal.classList.add('hidden');
+            confirmModal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        cancelConfirmBtn.addEventListener('click', closeConfirm);
+        okConfirmBtn.addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') confirmCallback();
+            closeConfirm();
+        });
+
+        // Escape HTML untuk keamanan tampilan tabel
+        function escapeHtml(str) {
+            if (!str) return '-';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Render Tabel
+        function renderTable() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            totalCountEl.textContent = contacts.length;
+
+            const filtered = contacts
+                .map((item, originalIndex) => ({ ...item, originalIndex }))
+                .filter(item => {
+                    if (!keyword) return true;
+                    return (
+                        (item.namaLengkap || '').toLowerCase().includes(keyword) ||
+                        (item.namaPanggilan || '').toLowerCase().includes(keyword) ||
+                        (item.nomorKamar || '').toLowerCase().includes(keyword) ||
+                        (item.domisili || '').toLowerCase().includes(keyword) ||
+                        (item.suku || '').toLowerCase().includes(keyword) ||
+                        (item.agama || '').toLowerCase().includes(keyword) ||
+                        (item.hobi || '').toLowerCase().includes(keyword)
+                    );
+                });
+
+            tableBody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50/40 transition-colors';
+                const folderName = item.folder || detectFolder(item.nomorKamar) || '-';
+                const fotoBadge = item.fotoUrl
+                    ? `<a href="${escapeHtml(item.fotoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition border border-emerald-200">
+                            <i data-lucide="image" class="w-3.5 h-3.5"></i> Lihat
+                       </a>`
+                    : (item.namaFileFoto ? `<span class="text-[11px] text-slate-500 font-medium">${escapeHtml(item.namaFileFoto)}</span>` : `<span class="text-xs text-slate-400">-</span>`);
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(item.namaLengkap)}</td>
+                    <td class="py-3 px-4 text-slate-700">${escapeHtml(item.namaPanggilan)}</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-800">
+                            ${escapeHtml(item.nomorKamar)}
+                        </span>
+                        <div class="text-[10px] text-slate-500 mt-0.5 font-medium">Folder: ${escapeHtml(folderName)}</div>
+                    </td>
+                    <td class="py-3 px-4 text-slate-700">${escapeHtml(item.domisili)}</td>
+                    <td class="py-3 px-4 text-slate-700">${escapeHtml(item.suku)}</td>
+                    <td class="py-3 px-4 text-slate-700">${escapeHtml(item.agama)}</td>
+                    <td class="py-3 px-4 text-slate-700 text-xs max-w-[160px] break-words">${escapeHtml(item.hobi)}</td>
+                    <td class="py-3 px-4 text-emerald-800 text-xs max-w-[180px] break-words bg-emerald-50/20">${escapeHtml(item.halNyaman)}</td>
+                    <td class="py-3 px-4 text-rose-800 text-xs max-w-[180px] break-words bg-rose-50/20">${escapeHtml(item.halTidakNyaman)}</td>
+                    <td class="py-3 px-4 text-center">${fotoBadge}</td>
+                    <td class="py-3 px-4 text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button onclick="editEntry(${item.originalIndex})" class="p-1.5 text-blue-600 hover:bg-blue-100 rounded-lg transition" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteEntry(${item.originalIndex})" class="p-1.5 text-red-600 hover:bg-red-100 rounded-lg transition" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Submit Form (Tambah / Edit + Kirim ke Google Drive jika terhubung)
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nomorKamar = document.getElementById('nomorKamar').value.trim();
+            const namaLengkap = document.getElementById('namaLengkap').value.trim();
+            const folder = detectFolder(nomorKamar) || 'DR-Lainnya';
+            const namaFileFoto = buildFileName(nomorKamar, namaLengkap);
+
+            const entry = {
+                namaLengkap,
+                namaPanggilan: document.getElementById('namaPanggilan').value.trim(),
+                nomorKamar,
+                folder,
+                domisili: document.getElementById('domisili').value.trim(),
+                suku: document.getElementById('suku').value.trim(),
+                agama: document.getElementById('agama').value.trim(),
+                hobi: document.getElementById('hobi').value.trim(),
+                halNyaman: document.getElementById('halNyaman').value.trim(),
+                halTidakNyaman: document.getElementById('halTidakNyaman').value.trim(),
+                namaFileFoto: selectedPhotoDataUrl ? namaFileFoto : '',
+                fotoUrl: '',
+                updatedAt: new Date().toLocaleString('id-ID')
+            };
+
+            const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+            const originalBtnHtml = submitBtn.innerHTML;
+
+            // Jika URL Google Apps Script sudah diatur, kirim data & foto ke Google Drive + Sheets
+            if (gasUrl) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengunggah ke Drive...</span>`;
+                lucide.createIcons();
+
+                try {
+                    const payload = {
+                        ...entry,
+                        photoBase64: selectedPhotoDataUrl ? selectedPhotoDataUrl.split(',')[1] : '',
+                        photoMimeType: selectedPhotoMime
+                    };
+
+                    const res = await fetch(gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await res.json();
+                    if (result.status === 'success') {
+                        entry.fotoUrl = result.fileUrl || '';
+                        showToast(`Tersimpan di Google Drive (${folder}) & Sheets!`);
+                    } else {
+                        showToast(result.message || 'Gagal kirim ke Drive, disimpan lokal.', true);
+                    }
+                } catch (err) {
+                    console.error('Upload error:', err);
+                    showToast('Koneksi Google Drive gagal. Data disimpan di perangkat ini.', true);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                    lucide.createIcons();
+                }
+            }
+
+            const editIdx = parseInt(editIndexInput.value, 10);
+
+            if (editIdx >= 0) {
+                if (!entry.fotoUrl && contacts[editIdx].fotoUrl) {
+                    entry.fotoUrl = contacts[editIdx].fotoUrl;
+                }
+                contacts[editIdx] = entry;
+                if (!gasUrl) showToast(`Data ${entry.namaPanggilan} berhasil diperbarui!`);
+                exitEditMode();
+            } else {
+                contacts.unshift(entry);
+                if (!gasUrl) showToast(`Data ${entry.namaPanggilan} berhasil ditambahkan!`);
+                form.reset();
+                clearSelectedPhoto();
+                updateAutoInfo();
+            }
+
+            saveData();
+            renderTable();
+        });
+
+        // Masuk mode Edit
+        window.editEntry = function(index) {
+            const item = contacts[index];
+            if (!item) return;
+
+            editIndexInput.value = index;
+            document.getElementById('namaLengkap').value = item.namaLengkap || '';
+            document.getElementById('namaPanggilan').value = item.namaPanggilan || '';
+            document.getElementById('nomorKamar').value = item.nomorKamar || '';
+            document.getElementById('domisili').value = item.domisili || '';
+            document.getElementById('suku').value = item.suku || '';
+            document.getElementById('agama').value = item.agama || '';
+            document.getElementById('hobi').value = item.hobi || '';
+            document.getElementById('halNyaman').value = item.halNyaman || '';
+            document.getElementById('halTidakNyaman').value = item.halTidakNyaman || '';
+
+            formTitle.textContent = `Edit Data: ${item.namaPanggilan}`;
+            submitBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Perbarui Data</span>`;
+            submitBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            cancelEditBtn.classList.remove('hidden');
+            lucide.createIcons();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Keluar mode Edit
+        function exitEditMode() {
+            editIndexInput.value = '-1';
+            form.reset();
+            clearSelectedPhoto();
+            updateAutoInfo();
+            formTitle.textContent = 'Data Teman Baru';
+            submitBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan ke Spreadsheet</span>`;
+            submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+            cancelEditBtn.classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        cancelEditBtn.addEventListener('click', exitEditMode);
+        resetBtn.addEventListener('click', () => {
+            if (parseInt(editIndexInput.value, 10) >= 0) {
+                exitEditMode();
+            }
+        });
+
+        // Hapus 1 Data
+        window.deleteEntry = function(index) {
+            const item = contacts[index];
+            if (!item) return;
+
+            showConfirm(
+                'Hapus Data Teman?',
+                `Yakin ingin menghapus data "${item.namaLengkap}" (Kamar ${item.nomorKamar})?`,
+                () => {
+                    contacts.splice(index, 1);
+                    saveData();
+                    renderTable();
+                    showToast('Data berhasil dihapus.');
+                    if (parseInt(editIndexInput.value, 10) === index) {
+                        exitEditMode();
+                    }
+                }
+            );
+        };
+
+        // Hapus Semua Data
+        clearAllBtn.addEventListener('click', () => {
+            if (contacts.length === 0) {
+                showToast('Data sudah kosong.', true);
+                return;
+            }
+            showConfirm(
+                'Hapus Semua Data?',
+                `Tindakan ini akan menghapus ${contacts.length} data perkenalan secara permanen.`,
+                () => {
+                    contacts = [];
+                    saveData();
+                    renderTable();
+                    exitEditMode();
+                    showToast('Semua data telah dikosongkan.');
+                }
+            );
+        });
+
+        // Pencarian real-time
+        searchInput.addEventListener('input', renderTable);
+
+        // Ekspor ke CSV (Excel / Google Sheets)
+        exportCsvBtn.addEventListener('click', () => {
+            if (contacts.length === 0) {
+                showToast('Belum ada data untuk diekspor!', true);
+                return;
+            }
+
+            const headers = [
+                'No',
+                'Nama Lengkap',
+                'Nama Panggilan',
+                'Nomor Kamar',
+                'Folder Drive',
+                'Domisili',
+                'Suku',
+                'Agama',
+                'Hobi',
+                'Hal Nyaman dalam Berinteraksi',
+                'Hal Tidak Nyaman dalam Berinteraksi',
+                'Link Foto',
+                'Waktu Catat'
+            ];
+
+            const escapeCsv = (val) => {
+                const str = String(val || '').replace(/"/g, '""');
+                return `"${str}"`;
+            };
+
+            const rows = contacts.map((item, i) => [
+                i + 1,
+                escapeCsv(item.namaLengkap),
+                escapeCsv(item.namaPanggilan),
+                escapeCsv(item.nomorKamar),
+                escapeCsv(item.folder || detectFolder(item.nomorKamar)),
+                escapeCsv(item.domisili),
+                escapeCsv(item.suku),
+                escapeCsv(item.agama),
+                escapeCsv(item.hobi),
+                escapeCsv(item.halNyaman),
+                escapeCsv(item.halTidakNyaman),
+                escapeCsv(item.fotoUrl || item.namaFileFoto || ''),
+                escapeCsv(item.updatedAt)
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            const today = new Date().toISOString().slice(0, 10);
+            link.href = url;
+            link.setAttribute('download', `Perkenalan_Dana_Rakca_${today}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('File CSV (Spreadsheet) berhasil diunduh!');
+        });
+
+        // Jalankan saat halaman dimuat
+        loadData();
+    </script>
+</body>
+</html>
