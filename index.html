@@ -93,34 +93,34 @@
                             <i data-lucide="building-2" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5 text-xs font-medium">
-                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <button type="button" data-dr="DR-2" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
                                 <span class="text-slate-600 dark:text-slate-300">DR-2</span>
                                 <strong id="count-DR-2" class="text-blue-700 dark:text-blue-400">0</strong>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                            </button>
+                            <button type="button" data-dr="DR-3" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
                                 <span class="text-slate-600 dark:text-slate-300">DR-3</span>
                                 <strong id="count-DR-3" class="text-blue-700 dark:text-blue-400">0</strong>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                            </button>
+                            <button type="button" data-dr="DR-4" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
                                 <span class="text-slate-600 dark:text-slate-300">DR-4</span>
                                 <strong id="count-DR-4" class="text-blue-700 dark:text-blue-400">0</strong>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                            </button>
+                            <button type="button" data-dr="DR-5" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
                                 <span class="text-slate-600 dark:text-slate-300">DR-5</span>
                                 <strong id="count-DR-5" class="text-blue-700 dark:text-blue-400">0</strong>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                            </button>
+                            <button type="button" data-dr="DR-6" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
                                 <span class="text-slate-600 dark:text-slate-300">DR-6</span>
                                 <strong id="count-DR-6" class="text-blue-700 dark:text-blue-400">0</strong>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                            </button>
+                            <button type="button" data-dr="DR-7" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
                                 <span class="text-slate-600 dark:text-slate-300">DR-7</span>
                                 <strong id="count-DR-7" class="text-blue-700 dark:text-blue-400">0</strong>
-                            </div>
-                            <div class="col-span-2 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                            </button>
+                            <button type="button" data-dr="DR-8" class="dr-floor-btn col-span-2 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
                                 <span class="text-slate-600 dark:text-slate-300">DR-8</span>
                                 <strong id="count-DR-8" class="text-blue-700 dark:text-blue-400">0</strong>
-                            </div>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -153,6 +153,25 @@
                     <button id="cancelConfirmBtn" class="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Batal</button>
                     <button id="okConfirmBtn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition">Ya, Hapus</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Modal Daftar Belum Tercatat Per Lantai (DR-X) -->
+        <div id="unrecordedModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+                <div class="flex items-center justify-between px-5 py-4 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <i data-lucide="user-x" class="w-5 h-5 text-amber-500"></i>
+                            <span id="unrecordedTitle">Belum Tercatat — DR-2</span>
+                        </h3>
+                        <p id="unrecordedSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 orang belum tercatat</p>
+                    </div>
+                    <button type="button" id="closeUnrecordedBtn" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700 transition" title="Tutup">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="unrecordedList" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
             </div>
         </div>
 
@@ -255,7 +274,7 @@
                                 <!-- Input tersembunyi untuk pilih file dari internal/galeri -->
                                 <input type="file" id="fotoInput" accept="image/*" class="hidden">
                                 <!-- Input tersembunyi untuk ambil foto langsung dari kamera -->
-                                <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden">
+                                <input type="file" id="cameraInput" accept="image/*" capture="user" class="hidden">
 
                                 <div class="grid grid-cols-2 gap-2">
                                     <button type="button" id="btnPilihFile"
@@ -442,6 +461,9 @@
         const GAS_URL_KEY = 'dana_rakca_gas_url_v1';
         const DIRECTORY_KEY = 'dana_rakca_directory_v1';
         const THEME_KEY = 'dana_rakca_theme_v1';
+        // Konfigurasi IndexedDB untuk menyimpan antrean + foto (tahan refresh)
+        const QUEUE_DB_NAME = 'dana_rakca_queue_db_v1';
+        const QUEUE_STORE_NAME = 'pending_queue';
         // Daftar penghuni bawaan (bisa diisi langsung di sini atau lewat tombol "Impor Daftar Penghuni")
         let residentDirectory = [];
 
@@ -513,7 +535,7 @@
         const wmDate = document.getElementById('wmDate');
 
         let cameraStream = null;
-        let currentFacingMode = 'environment';
+        let currentFacingMode = 'user';
         let wmClockInterval = null;
 
         // Toast Elements
@@ -527,6 +549,11 @@
         const confirmDesc = document.getElementById('confirmDesc');
         const cancelConfirmBtn = document.getElementById('cancelConfirmBtn');
         const okConfirmBtn = document.getElementById('okConfirmBtn');
+        const unrecordedModal = document.getElementById('unrecordedModal');
+        const unrecordedTitle = document.getElementById('unrecordedTitle');
+        const unrecordedSubtitle = document.getElementById('unrecordedSubtitle');
+        const unrecordedList = document.getElementById('unrecordedList');
+        const closeUnrecordedBtn = document.getElementById('closeUnrecordedBtn');
 
         // Pengaturan Mode Gelap / Mode Terang
         function applyTheme(theme) {
@@ -556,6 +583,62 @@
 
         initTheme();
 
+        // Helper IndexedDB agar antrean & foto tidak hilang saat halaman ter-refresh
+        function openQueueDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB tidak didukung'));
+                    return;
+                }
+                const request = indexedDB.open(QUEUE_DB_NAME, 1);
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(QUEUE_STORE_NAME)) {
+                        db.createObjectStore(QUEUE_STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveQueueToDB() {
+            try {
+                const db = await openQueueDB();
+                const tx = db.transaction(QUEUE_STORE_NAME, 'readwrite');
+                const store = tx.objectStore(QUEUE_STORE_NAME);
+                store.clear();
+                pendingQueue.forEach((item, idx) => {
+                    store.put({ id: item.id || `${Date.now()}_${idx}`, ...item });
+                });
+                tx.oncomplete = () => db.close();
+            } catch (e) {
+                console.warn('Gagal menyimpan antrean ke IndexedDB:', e);
+            }
+        }
+
+        async function loadQueueFromDB() {
+            try {
+                const db = await openQueueDB();
+                const items = await new Promise((resolve, reject) => {
+                    const tx = db.transaction(QUEUE_STORE_NAME, 'readonly');
+                    const store = tx.objectStore(QUEUE_STORE_NAME);
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                    tx.oncomplete = () => db.close();
+                });
+                if (items.length > 0) {
+                    pendingQueue = items;
+                    renderQueue();
+                    updateDuplicateBadge();
+                    showToast(`${items.length} foto di antrean berhasil dipulihkan!`);
+                }
+            } catch (e) {
+                console.warn('Gagal memuat antrean dari IndexedDB:', e);
+            }
+        }
+
         // Muat data dari LocalStorage saat halaman dibuka
         function loadData() {
             try {
@@ -569,6 +652,7 @@
             gasUrlInput.value = savedGasUrl;
             updateGasStatusUI(savedGasUrl);
             loadDirectory();
+            loadQueueFromDB();
             updateAutoInfo();
             renderTable();
         }
@@ -757,6 +841,76 @@
             totalCountChevron.classList.toggle('rotate-180', !isHidden);
         });
 
+        // Tampilkan daftar nama yang belum tercatat pada lantai DR-X yang dipilih
+        function openUnrecordedModal(drFloor) {
+            drBreakdown.classList.add('hidden');
+            totalCountChevron.classList.remove('rotate-180');
+
+            unrecordedTitle.textContent = `Belum Tercatat — ${drFloor}`;
+
+            if (residentDirectory.length === 0) {
+                unrecordedSubtitle.textContent = 'Daftar penghuni belum diimpor.';
+                unrecordedList.innerHTML = `
+                    <div class="text-center py-8 px-4 text-sm text-slate-500 dark:text-slate-400">
+                        Silakan impor file Excel <strong>Data Penghuni</strong> terlebih dahulu agar sistem bisa menampilkan siapa saja yang belum tercatat di ${escapeHtml(drFloor)}.
+                    </div>
+                `;
+            } else {
+                const unrecorded = residentDirectory
+                    .filter(item => detectFolder(item.kamar) === drFloor && !isNameRecorded(item.nama))
+                    .sort((a, b) => a.kamar.localeCompare(b.kamar, 'id', { numeric: true }) || a.nama.localeCompare(b.nama, 'id'));
+
+                unrecordedSubtitle.textContent = `${unrecorded.length} orang belum tercatat di ${drFloor}`;
+
+                if (unrecorded.length === 0) {
+                    unrecordedList.innerHTML = `
+                        <div class="text-center py-8 px-4 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
+                            Semua penghuni ${escapeHtml(drFloor)} sudah tercatat! 🎉
+                        </div>
+                    `;
+                } else {
+                    unrecordedList.innerHTML = unrecorded.map(item => `
+                        <button type="button" data-nama="${escapeHtml(item.nama)}" data-kamar="${escapeHtml(item.kamar)}"
+                            class="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                            <span class="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.nama)}</span>
+                            <span class="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/60 px-2.5 py-0.5 rounded-lg shrink-0">${escapeHtml(item.kamar)}</span>
+                        </button>
+                    `).join('');
+
+                    unrecordedList.querySelectorAll('button').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            namaLengkapInput.value = btn.getAttribute('data-nama') || '';
+                            nomorKamarInput.value = normalizeRoomNumber(btn.getAttribute('data-kamar') || '');
+                            updateAutoInfo();
+                            updateDuplicateBadge();
+                            closeUnrecordedModal();
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                    });
+                }
+            }
+
+            unrecordedModal.classList.remove('hidden');
+            unrecordedModal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeUnrecordedModal() {
+            unrecordedModal.classList.add('hidden');
+            unrecordedModal.classList.remove('flex');
+        }
+
+        document.querySelectorAll('.dr-floor-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const floor = btn.getAttribute('data-dr');
+                if (floor) openUnrecordedModal(floor);
+            });
+        });
+        closeUnrecordedBtn.addEventListener('click', closeUnrecordedModal);
+        unrecordedModal.addEventListener('click', (e) => {
+            if (e.target === unrecordedModal) closeUnrecordedModal();
+        });
+
         // Update status koneksi Google Drive di UI
         function updateGasStatusUI(url) {
             if (url && url.startsWith('http')) {
@@ -848,7 +1002,7 @@
             }
         }
 
-        async function startCamera(facingMode = 'environment') {
+        async function startCamera(facingMode = 'user') {
             stopCameraStream();
             currentFacingMode = facingMode;
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -1411,6 +1565,7 @@
 
         window.removeFromQueue = function(idx) {
             pendingQueue.splice(idx, 1);
+            saveQueueToDB();
             renderQueue();
             updateDuplicateBadge();
         };
@@ -1437,6 +1592,7 @@
             const namaFileFoto = buildFileName(nomorKamar, namaLengkap);
 
             pendingQueue.push({
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
                 namaLengkap,
                 namaPanggilan: document.getElementById('namaPanggilan').value.trim(),
                 nomorKamar,
@@ -1453,6 +1609,7 @@
                 updatedAt: new Date().toLocaleString('id-ID')
             });
 
+            saveQueueToDB();
             form.reset();
             existingPhotoUrl = '';
             existingPhotoName = '';
@@ -1525,6 +1682,7 @@
             }
 
             pendingQueue = [];
+            saveQueueToDB();
             saveData();
             renderTable();
             renderQueue();
