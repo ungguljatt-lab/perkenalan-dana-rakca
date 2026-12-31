@@ -1067,47 +1067,68 @@
             const height = canvas.height;
             const { timeStr, dateStr } = formatTimestampParts(new Date());
 
-            const baseRef = Math.min(width, height);
-            const timeFontSize = Math.max(28, Math.round(baseRef * 0.088));
-            const dateFontSize = Math.max(18, Math.round(baseRef * 0.044));
-            const addrFontSize = Math.max(13, Math.round(baseRef * 0.030));
-            const padX = Math.round(baseRef * 0.035);
-            const padBottom = Math.round(baseRef * 0.035);
-            const addrLineHeight = Math.round(addrFontSize * 1.28);
+            // Gunakan sisi terpendek untuk skala dasar, lalu batasi agar saat landscape teks tidak membesar berlebihan
+            const isLandscape = width > height;
+            const shortSide = Math.min(width, height);
+            const scaleRef = isLandscape ? Math.min(shortSide, width * 0.62) : shortSide;
 
-            // Gradient gelap tipis di bawah agar teks putih tetap jelas
-            const gradHeight = timeFontSize + dateFontSize + (addrLineHeight * 3) + (padBottom * 2.5);
+            const timeFontSize = Math.max(24, Math.min(72, Math.round(scaleRef * 0.082)));
+            const dateFontSize = Math.max(15, Math.min(34, Math.round(scaleRef * 0.039)));
+            const addrFontSize = Math.max(11, Math.min(24, Math.round(scaleRef * 0.025)));
+            const padX = Math.max(16, Math.round(scaleRef * 0.032));
+            const padBottom = Math.max(14, Math.round(scaleRef * 0.028));
+            const addrLineHeight = Math.round(addrFontSize * 1.32);
+
+            // Gradient gelap halus di bagian bawah (lebih tipis di landscape)
+            const totalTextHeight = timeFontSize + dateFontSize + (addrLineHeight * WATERMARK_ADDRESS_LINES.length);
+            const gradHeight = totalTextHeight + (padBottom * (isLandscape ? 2.1 : 2.5));
             const gradient = ctx.createLinearGradient(0, height - gradHeight, 0, height);
             gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
+            gradient.addColorStop(0.55, isLandscape ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.45)');
+            gradient.addColorStop(1, isLandscape ? 'rgba(0, 0, 0, 0.68)' : 'rgba(0, 0, 0, 0.72)');
             ctx.fillStyle = gradient;
             ctx.fillRect(0, height - gradHeight, width, gradHeight);
+
+            // Garis aksen vertikal tipis ala kamera timestamp di sisi kiri blok teks
+            const barWidth = Math.max(3, Math.round(addrFontSize * 0.22));
+            const barGap = Math.max(10, Math.round(addrFontSize * 0.65));
+            const barTop = height - padBottom - totalTextHeight - Math.round(dateFontSize * 0.35);
+            const barBottom = height - padBottom;
+            ctx.save();
+            ctx.fillStyle = '#facc15';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+            ctx.shadowBlur = 4;
+            ctx.fillRect(padX, barTop, barWidth, Math.max(24, barBottom - barTop));
+            ctx.restore();
+
+            const textX = padX + barWidth + barGap;
+            const maxTextWidth = Math.max(180, width - textX - padX);
 
             ctx.textAlign = 'left';
             ctx.textBaseline = 'bottom';
             ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
-            ctx.shadowBlur = Math.max(4, Math.round(baseRef * 0.008));
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+            ctx.shadowBlur = Math.max(3, Math.round(addrFontSize * 0.35));
             ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = 2;
+            ctx.shadowOffsetY = 1.5;
 
             // Alamat (3 baris, paling bawah)
             ctx.font = `400 ${addrFontSize}px Poppins, sans-serif`;
             let y = height - padBottom;
             for (let i = WATERMARK_ADDRESS_LINES.length - 1; i >= 0; i--) {
-                ctx.fillText(WATERMARK_ADDRESS_LINES[i], padX, y);
+                ctx.fillText(WATERMARK_ADDRESS_LINES[i], textX, y, maxTextWidth);
                 y -= addrLineHeight;
             }
 
             // Tanggal (contoh: Jum, 01 Januari 2027)
-            y -= Math.round(baseRef * 0.012);
+            y -= Math.round(addrFontSize * 0.45);
             ctx.font = `600 ${dateFontSize}px Poppins, sans-serif`;
-            ctx.fillText(dateStr, padX, y);
+            ctx.fillText(dateStr, textX, y, maxTextWidth);
 
             // Jam besar (contoh: 02:00:22)
-            y -= Math.round(dateFontSize * 1.18);
+            y -= Math.round(dateFontSize * 1.15);
             ctx.font = `700 ${timeFontSize}px Poppins, sans-serif`;
-            ctx.fillText(timeStr, padX, y);
+            ctx.fillText(timeStr, textX, y, maxTextWidth);
         }
 
         function applyTimestampWatermark(file) {
