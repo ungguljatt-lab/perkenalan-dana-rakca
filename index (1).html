@@ -398,10 +398,101 @@
       }
     }
 
+    // =========================================================================
+    // INDEXEDDB DRAFT STORAGE (Kapasitas Besar, Aman dari Refresh)
+    // =========================================================================
+    const DRAFT_DB_NAME = "DanaRakcaDraftDB_v1";
+    const DRAFT_STORE_NAME = "drafts";
+
+    function openDraftDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DRAFT_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DRAFT_STORE_NAME)) {
+            db.createObjectStore(DRAFT_STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function idbSetDraft(rows) {
+      try {
+        const db = await openDraftDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE_NAME, "readwrite");
+          tx.objectStore(DRAFT_STORE_NAME).put(rows, "current_draft");
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (e) {
+        console.warn("Gagal simpan draft ke IndexedDB:", e);
+      }
+    }
+
+    async function idbGetDraft() {
+      try {
+        const db = await openDraftDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE_NAME, "readonly");
+          const req = tx.objectStore(DRAFT_STORE_NAME).get("current_draft");
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = (e) => reject(e.target.error);
+        });
+      } catch (e) {
+        console.warn("Gagal baca draft dari IndexedDB:", e);
+        return [];
+      }
+    }
+
+    async function idbClearDraft() {
+      try {
+        const db = await openDraftDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DRAFT_STORE_NAME, "readwrite");
+          tx.objectStore(DRAFT_STORE_NAME).delete("current_draft");
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (e) {
+        console.warn("Gagal hapus draft dari IndexedDB:", e);
+      }
+    }
+
+    function compressImageDataUrl(dataUrl, maxDim = 1280, quality = 0.8) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     function resetAllForms() {
       document.getElementById("formRowsContainer").innerHTML = "";
       formRowCounter = 0;
       localStorage.removeItem(DRAFT_KEY);
+      idbClearDraft();
       addFormRow();
     }
 
@@ -413,15 +504,20 @@
         fotoBase64: row.dataset.fotoBase64 || "",
         mimeType: row.dataset.mimeType || "image/jpeg"
       }));
-      try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(rows));
-      } catch (e) {
-        console.warn("Draft terlalu besar untuk localStorage:", e);
-      }
+      idbSetDraft(rows);
     }
 
-    function loadDraft() {
-      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]");
+    async function loadDraft() {
+      let saved = await idbGetDraft();
+      if (!Array.isArray(saved) || saved.length === 0) {
+        // Fallback cek localStorage lama jika ada
+        try {
+          saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]");
+        } catch (e) {
+          saved = [];
+        }
+      }
+
       if (!Array.isArray(saved) || saved.length === 0) {
         addFormRow();
         return;
@@ -458,12 +554,13 @@
 
       label.textContent = file.name;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        previewImg.src = e.target.result;
-        row.dataset.fotoBase64 = e.target.result;
-        row.dataset.mimeType = file.type || "image/jpeg";
+      reader.onload = async (e) => {
+        const compressed = await compressImageDataUrl(e.target.result, 1280, 0.8);
+        previewImg.src = compressed;
+        row.dataset.fotoBase64 = compressed;
+        row.dataset.mimeType = "image/jpeg";
         previewWrap.classList.remove("hidden");
-        updateFolderPreview(rowId);
+        updateFolderPreview(rowId, false);
         saveDraft();
       };
       reader.readAsDataURL(file);
