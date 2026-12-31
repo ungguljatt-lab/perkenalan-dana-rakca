@@ -284,11 +284,12 @@
 
     // State aplikasi
     let formRowCounter = 0;
+    const DRAFT_KEY = "dr_draft_v1";
     let records = JSON.parse(localStorage.getItem("dr_records_v1") || "[]");
 
     // Inisialisasi awal
     document.getElementById("penghuniCount").textContent = daftarPenghuni.length;
-    addFormRow();
+    loadDraft();
     renderTable();
     syncFromServer();
 
@@ -391,13 +392,59 @@
 
     function removeFormRow(rowId) {
       const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
-      if (row) row.remove();
+      if (row) {
+        row.remove();
+        saveDraft();
+      }
     }
 
     function resetAllForms() {
       document.getElementById("formRowsContainer").innerHTML = "";
       formRowCounter = 0;
+      localStorage.removeItem(DRAFT_KEY);
       addFormRow();
+    }
+
+    function saveDraft() {
+      const rows = Array.from(document.querySelectorAll(".form-row-item")).map(row => ({
+        nama: row.querySelector(".nama-input").value,
+        kamar: row.querySelector(".kamar-input").value,
+        fileName: row.querySelector(".file-name-label").textContent,
+        fotoBase64: row.dataset.fotoBase64 || "",
+        mimeType: row.dataset.mimeType || "image/jpeg"
+      }));
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(rows));
+      } catch (e) {
+        console.warn("Draft terlalu besar untuk localStorage:", e);
+      }
+    }
+
+    function loadDraft() {
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]");
+      if (!Array.isArray(saved) || saved.length === 0) {
+        addFormRow();
+        return;
+      }
+
+      document.getElementById("formRowsContainer").innerHTML = "";
+      formRowCounter = 0;
+
+      saved.forEach(item => {
+        addFormRow();
+        const row = document.querySelector(`.form-row-item[data-row-id="${formRowCounter}"]`);
+        row.querySelector(".nama-input").value = item.nama || "";
+        row.querySelector(".kamar-input").value = item.kamar || "";
+
+        if (item.fotoBase64) {
+          row.dataset.fotoBase64 = item.fotoBase64;
+          row.dataset.mimeType = item.mimeType || "image/jpeg";
+          row.querySelector(".file-name-label").textContent = item.fileName || "Foto tersimpan (draft)";
+          row.querySelector(".preview-img").src = item.fotoBase64;
+          row.querySelector(".preview-wrap").classList.remove("hidden");
+        }
+        updateFolderPreview(formRowCounter, false);
+      });
     }
 
     function handleFileSelect(input, rowId) {
@@ -417,6 +464,7 @@
         row.dataset.mimeType = file.type || "image/jpeg";
         previewWrap.classList.remove("hidden");
         updateFolderPreview(rowId);
+        saveDraft();
       };
       reader.readAsDataURL(file);
     }
@@ -475,7 +523,7 @@
       updateFolderPreview(rowId);
     }
 
-    function updateFolderPreview(rowId) {
+    function updateFolderPreview(rowId, shouldSave = true) {
       const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
       if (!row) return;
       const nama = row.querySelector(".nama-input").value.trim();
@@ -491,6 +539,7 @@
         folderEl.textContent = "PERKENALAN DANA RAKCA / (isi kamar 2xx-8xx)";
         fileEl.textContent = "-";
       }
+      if (shouldSave) saveDraft();
     }
 
     // Tutup dropdown autocomplete saat klik di luar
@@ -895,6 +944,7 @@
         row.dataset.mimeType = "image/jpeg";
         previewWrap.classList.remove("hidden");
         updateFolderPreview(camTargetRowId);
+        saveDraft();
       }
 
       closeCameraModal();
