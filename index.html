@@ -178,9 +178,8 @@
                     <span id="formTitle">Data Teman Baru</span>
                 </h2>
                 <div class="flex flex-wrap items-center gap-2 justify-end shrink-0">
-                    <button type="button" id="resetBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        <span>Reset Form</span>
+                    <button type="button" id="resetBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 p-2 rounded-lg transition-all flex items-center justify-center border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0" title="Reset Form" aria-label="Reset Form">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     </button>
                     <button id="cancelEditBtn" class="hidden text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 hover:bg-red-100 dark:hover:bg-red-900/60 px-3 py-1.5 rounded-lg transition">
                         Batal Edit
@@ -246,7 +245,7 @@
                                 <i data-lucide="check-circle-2" class="w-3 h-3"></i> Sudah Tercatat
                             </span>
                         </label>
-                        <input type="text" id="namaLengkap" required autocomplete="off" placeholder="Ketik 2-3 huruf nama..."
+                        <input type="text" id="namaLengkap" required autocomplete="off"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
                         <!-- Dropdown hasil pencarian otomatis -->
                         <div id="namaSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700"></div>
@@ -315,14 +314,25 @@
         <!-- Bagian 2: Database / Spreadsheet View -->
         <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-200">
             <div class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-5 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <div>
+                <div class="w-full md:w-auto flex items-center justify-between md:justify-start gap-3">
                     <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
                         <i data-lucide="table" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
                         Data Perkenalan
                     </h2>
+
+                    <!-- Tombol Unduh (ikon saja) & Hapus Semua sejajar dengan judul Data Perkenalan -->
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button id="exportCsvBtnMobile" type="button" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-all flex items-center justify-center border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md hover:shadow-lg active:translate-y-0.5 active:border-b-2" title="Unduh Data" aria-label="Unduh Data">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                        </button>
+                        <button id="clearAllBtnMobile" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5 border border-red-700 border-b-4 border-b-red-800 shadow-md hover:shadow-lg active:translate-y-0.5 active:border-b-2" title="Hapus semua data">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>Hapus Semua</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Toolbar: Search & Export -->
+                <!-- Toolbar: Search (kiri) & Tombol Aksi di Desktop (kanan) -->
                 <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                     <div class="relative flex-grow md:w-56">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -330,12 +340,11 @@
                             class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
                     </div>
 
-                    <button id="exportCsvBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
+                    <button id="exportCsvBtn" type="button" class="hidden md:flex p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-all items-center justify-center border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm" title="Unduh Data" aria-label="Unduh Data">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Unduh Data</span>
                     </button>
 
-                    <button id="clearAllBtn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-red-700 border-b-4 border-b-red-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm" title="Hapus semua data">
+                    <button id="clearAllBtn" type="button" class="hidden md:flex px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all items-center justify-center gap-2 border border-red-700 border-b-4 border-b-red-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm" title="Hapus semua data">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
                         <span>Hapus Semua</span>
                     </button>
@@ -375,7 +384,7 @@
     <!-- Footer -->
     <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 mt-8 transition-colors duration-200">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400">
-            Dibuat untuk memudahkan tugas perkenalan Tower Dana Rakca &bull; 2026
+            Dibuat untuk memudahkan tugas perkenalan Tower Dana Rakca &bull; PKN STAN 2026
         </div>
     </footer>
 
@@ -413,7 +422,9 @@
         const themeText = document.getElementById('themeText');
         const searchInput = document.getElementById('searchInput');
         const exportCsvBtn = document.getElementById('exportCsvBtn');
+        const exportCsvBtnMobile = document.getElementById('exportCsvBtnMobile');
         const clearAllBtn = document.getElementById('clearAllBtn');
+        const clearAllBtnMobile = document.getElementById('clearAllBtnMobile');
         const editIndexInput = document.getElementById('editIndex');
         const formTitle = document.getElementById('formTitle');
         const submitBtn = document.getElementById('submitBtn');
@@ -516,7 +527,7 @@
 
         function updateDirStatusUI() {
             if (residentDirectory.length > 0) {
-                dirStatusText.textContent = `Data Penghuni (${residentDirectory.length})`;
+                dirStatusText.textContent = `${residentDirectory.length}`;
             } else {
                 dirStatusText.textContent = 'Data Penghuni';
             }
@@ -689,13 +700,9 @@
         // Update status koneksi Google Drive di UI
         function updateGasStatusUI(url) {
             if (url && url.startsWith('http')) {
-                gasStatusText.textContent = 'GDrive Terhubung';
-                toggleGasBtn.classList.remove('text-slate-700', 'dark:text-slate-200', 'bg-white', 'dark:bg-slate-800', 'hover:bg-slate-100', 'dark:hover:bg-slate-700', 'border-slate-300', 'dark:border-slate-600', 'border-b-slate-400', 'dark:border-b-slate-950');
-                toggleGasBtn.classList.add('text-emerald-700', 'dark:text-emerald-300', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'hover:bg-emerald-100', 'dark:hover:bg-emerald-900/60', 'border-emerald-200', 'dark:border-emerald-800', 'border-b-emerald-300', 'dark:border-b-emerald-950');
+                gasStatusText.textContent = 'Terhubung';
             } else {
                 gasStatusText.textContent = 'Hubungkan GDrive';
-                toggleGasBtn.classList.add('text-slate-700', 'dark:text-slate-200', 'bg-white', 'dark:bg-slate-800', 'hover:bg-slate-100', 'dark:hover:bg-slate-700', 'border-slate-300', 'dark:border-slate-600', 'border-b-slate-400', 'dark:border-b-slate-950');
-                toggleGasBtn.classList.remove('text-emerald-700', 'dark:text-emerald-300', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'hover:bg-emerald-100', 'dark:hover:bg-emerald-900/60', 'border-emerald-200', 'dark:border-emerald-800', 'border-b-emerald-300', 'dark:border-b-emerald-950');
             }
         }
 
@@ -1272,7 +1279,7 @@
         };
 
         // Hapus Semua Data
-        clearAllBtn.addEventListener('click', () => {
+        function handleClearAll() {
             if (contacts.length === 0) {
                 showToast('Data sudah kosong.', true);
                 return;
@@ -1288,13 +1295,15 @@
                     showToast('Semua data telah dikosongkan.');
                 }
             );
-        });
+        }
+        clearAllBtn.addEventListener('click', handleClearAll);
+        if (clearAllBtnMobile) clearAllBtnMobile.addEventListener('click', handleClearAll);
 
         // Pencarian real-time
         searchInput.addEventListener('input', renderTable);
 
         // Ekspor ke CSV (Excel / Google Sheets)
-        exportCsvBtn.addEventListener('click', () => {
+        function handleExportCsv() {
             if (contacts.length === 0) {
                 showToast('Belum ada data untuk diekspor!', true);
                 return;
@@ -1351,7 +1360,9 @@
             URL.revokeObjectURL(url);
 
             showToast('File CSV (Spreadsheet) berhasil diunduh!');
-        });
+        }
+        exportCsvBtn.addEventListener('click', handleExportCsv);
+        if (exportCsvBtnMobile) exportCsvBtnMobile.addEventListener('click', handleExportCsv);
 
         // Jalankan saat halaman dimuat
         loadData();
