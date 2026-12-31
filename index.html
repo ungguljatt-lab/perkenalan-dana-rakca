@@ -42,12 +42,19 @@
     <header class="bg-blue-700 text-white shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
             <div class="flex items-center gap-3">
-                <div class="bg-white/15 p-2.5 rounded-xl border border-white/20">
-                    <i data-lucide="building-2" class="w-6 h-6 text-white"></i>
+                <div class="bg-white/15 p-2.5 rounded-xl border border-white/20 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-white">
+                        <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+                        <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                        <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+                        <path d="M10 6h4"/>
+                        <path d="M10 10h4"/>
+                        <path d="M10 14h4"/>
+                        <path d="M10 18h4"/>
+                    </svg>
                 </div>
                 <div>
                     <h1 class="text-lg sm:text-xl font-bold tracking-tight">Perkenalan Tower Dana Rakca</h1>
-                    <p class="text-xs text-blue-100">Catatan &amp; Bukti Foto Perkenalan Teman Satu Tower</p>
                 </div>
             </div>
             <div class="flex flex-col items-center sm:items-end gap-1.5">
@@ -153,7 +160,7 @@
                                 <input type="file" id="fotoInput" accept="image/*" class="hidden">
 
                                 <button type="button" id="btnPilihFile"
-                                    class="w-full px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition flex items-center justify-center gap-2">
+                                    class="w-full px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-blue-700 border-b-4 border-b-blue-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                                     <i data-lucide="folder-up" class="w-4 h-4"></i>
                                     <span>Pilih File</span>
                                 </button>
@@ -184,9 +191,12 @@
 
                     <!-- Nama Lengkap -->
                     <div class="relative">
-                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                            Nama Lengkap <span class="text-red-500">*</span>
-                            <span id="dirBadge" class="ml-1.5 text-[10px] font-medium text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md hidden">Autocomplete Aktif</span>
+                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center flex-wrap gap-1.5">
+                            <span>Nama Lengkap <span class="text-red-500">*</span></span>
+                            <span id="dirBadge" class="text-[10px] font-medium text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md hidden">Autocomplete Aktif</span>
+                            <span id="duplicateBadge" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md hidden inline-flex items-center gap-1">
+                                <i data-lucide="check-circle-2" class="w-3 h-3"></i> Sudah Tercatat
+                            </span>
                         </label>
                         <input type="text" id="namaLengkap" required autocomplete="off" placeholder="Ketik 2-3 huruf nama..."
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
@@ -227,10 +237,32 @@
                     <button type="reset" id="resetBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">
                         Reset Form
                     </button>
+                    <button type="button" id="addMoreBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-indigo-700 border-b-4 border-b-indigo-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Add More</span>
+                    </button>
                     <button type="submit" id="submitBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-blue-700 border-b-4 border-b-blue-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                         <i data-lucide="save" class="w-4 h-4"></i>
                         <span>Simpan ke Spreadsheet</span>
                     </button>
+                </div>
+
+                <!-- Antrean Draft (Add More) sebelum Upload ke Spreadsheet -->
+                <div id="queueSection" class="hidden mt-6 pt-5 border-t border-slate-200">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+                                Antrean Upload (<span id="queueCount">0</span> Data)
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Data ini belum diunggah ke Spreadsheet/Drive. Klik tombol di kanan untuk mengunggah semua sekaligus.</p>
+                        </div>
+                        <button type="button" id="uploadQueueBtn" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 border border-emerald-700 border-b-2 border-b-emerald-800 shadow-sm">
+                            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                            <span>Upload Semua ke Spreadsheet</span>
+                        </button>
+                    </div>
+                    <div id="queueList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
                 </div>
             </form>
         </section>
@@ -316,6 +348,7 @@
 
         // State Data
         let contacts = [];
+        let pendingQueue = [];
         let confirmCallback = null;
         let selectedPhotoDataUrl = '';
         let selectedPhotoMime = 'image/jpeg';
@@ -349,6 +382,12 @@
         const importDirInput = document.getElementById('importDirInput');
         const dirStatusText = document.getElementById('dirStatusText');
         const dirBadge = document.getElementById('dirBadge');
+        const duplicateBadge = document.getElementById('duplicateBadge');
+        const addMoreBtn = document.getElementById('addMoreBtn');
+        const queueSection = document.getElementById('queueSection');
+        const queueCount = document.getElementById('queueCount');
+        const queueList = document.getElementById('queueList');
+        const uploadQueueBtn = document.getElementById('uploadQueueBtn');
         const fotoInput = document.getElementById('fotoInput');
         const btnPilihFile = document.getElementById('btnPilihFile');
         const selectedFileInfo = document.getElementById('selectedFileInfo');
@@ -460,34 +499,23 @@
                             }
                         }
                     });
+        // Cek apakah nama sudah tercatat di contacts atau antrean
+        function isNameRecorded(name) {
+            const target = String(name || '').trim().toLowerCase();
+            if (!target) return false;
+            const inContacts = contacts.some(c => String(c.namaLengkap || '').trim().toLowerCase() === target);
+            const inQueue = pendingQueue.some(q => String(q.namaLengkap || '').trim().toLowerCase() === target);
+            return inContacts || inQueue;
+        }
 
-                    // Hapus duplikat berdasarkan nama + kamar
-                    const seen = new Set();
-                    const unique = parsed.filter((item) => {
-                        const key = `${item.nama.toLowerCase()}|${item.kamar.toLowerCase()}`;
-                        if (seen.has(key)) return false;
-                        seen.add(key);
-                        return true;
-                    });
-
-                    if (unique.length === 0) {
-                        showToast('Tidak ditemukan kolom Nama & Nomor Kamar di file tersebut.', true);
-                        return;
-                    }
-
-                    residentDirectory = unique;
-                    localStorage.setItem(DIRECTORY_KEY, JSON.stringify(residentDirectory));
-                    updateDirStatusUI();
-                    showToast(`Berhasil memuat ${unique.length} data penghuni Dana Rakca!`);
-                } catch (err) {
-                    console.error('Error membaca Excel:', err);
-                    showToast('Gagal membaca file Excel. Pastikan formatnya .xlsx / .xls / .csv', true);
-                } finally {
-                    importDirInput.value = '';
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        });
+        function updateDuplicateBadge() {
+            const currentName = namaLengkapInput.value.trim();
+            if (isNameRecorded(currentName)) {
+                duplicateBadge.classList.remove('hidden');
+            } else {
+                duplicateBadge.classList.add('hidden');
+            }
+        }
 
         // Autocomplete Nama Lengkap -> otomatis isi Nomor Kamar
         function showNamaSuggestions() {
@@ -508,13 +536,22 @@
                 return;
             }
 
-            namaSuggestions.innerHTML = matches.map((item) => `
+            namaSuggestions.innerHTML = matches.map((item) => {
+                const recorded = isNameRecorded(item.nama);
+                return `
                 <button type="button" data-nama="${escapeHtml(item.nama)}" data-kamar="${escapeHtml(item.kamar)}"
-                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 transition flex items-center justify-between gap-2 text-sm">
-                    <span class="font-medium text-slate-800 truncate">${escapeHtml(item.nama)}</span>
-                    <span class="shrink-0 text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-lg">${escapeHtml(item.kamar)}</span>
+                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 transition flex items-center justify-between gap-2 text-sm ${recorded ? 'bg-emerald-50/50' : ''}">
+                    <span class="font-medium text-slate-800 truncate flex items-center gap-1.5">
+                        ${recorded ? '<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0" title="Sudah Tercatat">✓</span>' : ''}
+                        <span class="truncate">${escapeHtml(item.nama)}</span>
+                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        ${recorded ? '<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Tercatat</span>' : ''}
+                        <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-lg">${escapeHtml(item.kamar)}</span>
+                    </div>
                 </button>
-            `).join('');
+            `;
+            }).join('');
 
             namaSuggestions.querySelectorAll('button').forEach((btn) => {
                 btn.addEventListener('click', () => {
@@ -523,6 +560,7 @@
                     namaSuggestions.classList.add('hidden');
                     namaSuggestions.innerHTML = '';
                     updateAutoInfo();
+                    updateDuplicateBadge();
                 });
             });
 
@@ -531,6 +569,7 @@
 
         namaLengkapInput.addEventListener('input', () => {
             updateAutoInfo();
+            updateDuplicateBadge();
             showNamaSuggestions();
         });
 
@@ -926,6 +965,7 @@
             submitBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
             submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
             cancelEditBtn.classList.remove('hidden');
+            addMoreBtn.classList.add('hidden');
             lucide.createIcons();
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -939,24 +979,170 @@
             form.reset();
             clearSelectedPhoto();
             updateAutoInfo();
+            updateDuplicateBadge();
             formTitle.textContent = 'Data Teman Baru';
             submitBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Simpan ke Spreadsheet</span>`;
             submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
             submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
             cancelEditBtn.classList.add('hidden');
+            addMoreBtn.classList.remove('hidden');
             lucide.createIcons();
         }
 
-        cancelEditBtn.addEventListener('click', exitEditMode);
-        resetBtn.addEventListener('click', () => {
-            if (parseInt(editIndexInput.value, 10) >= 0) {
-                exitEditMode();
-            } else {
-                existingPhotoUrl = '';
-                existingPhotoName = '';
-                clearSelectedPhoto();
-                updateAutoInfo();
+        // Render daftar antrean Add More
+        function renderQueue() {
+            queueCount.textContent = pendingQueue.length;
+            if (pendingQueue.length === 0) {
+                queueSection.classList.add('hidden');
+                queueList.innerHTML = '';
+                return;
             }
+            queueSection.classList.remove('hidden');
+            queueList.innerHTML = pendingQueue.map((item, idx) => `
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <img src="${item.photoDataUrl}" alt="${escapeHtml(item.namaLengkap)}" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0">
+                    <div class="min-w-0 flex-grow">
+                        <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.namaLengkap)}</div>
+                        <div class="text-[11px] text-slate-500">Kamar <strong class="text-blue-700">${escapeHtml(item.nomorKamar)}</strong> &bull; ${escapeHtml(item.folder)}</div>
+                    </div>
+                    <button type="button" onclick="removeFromQueue(${idx})" class="p-1.5 text-red-500 hover:bg-red-100 rounded-lg transition shrink-0" title="Hapus dari antrean">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.removeFromQueue = function(idx) {
+            pendingQueue.splice(idx, 1);
+            renderQueue();
+            updateDuplicateBadge();
+        };
+
+        // Tambah data saat ini ke antrean (Add More)
+        addMoreBtn.addEventListener('click', () => {
+            const namaLengkap = namaLengkapInput.value.trim();
+            const nomorKamar = normalizeRoomNumber(nomorKamarInput.value);
+
+            if (!namaLengkap || !nomorKamar) {
+                showToast('Nama Lengkap dan Nomor Kamar wajib diisi!', true);
+                return;
+            }
+            if (!selectedPhotoDataUrl) {
+                showToast('Bukti foto timestamp wajib dipilih!', true);
+                return;
+            }
+            if (isNameRecorded(namaLengkap)) {
+                showToast(`"${namaLengkap}" sudah tercatat!`, true);
+                return;
+            }
+
+            const folder = detectFolder(nomorKamar) || 'DR-Lainnya';
+            const namaFileFoto = buildFileName(nomorKamar, namaLengkap);
+
+            pendingQueue.push({
+                namaLengkap,
+                namaPanggilan: document.getElementById('namaPanggilan').value.trim(),
+                nomorKamar,
+                folder,
+                domisili: document.getElementById('domisili').value.trim(),
+                suku: document.getElementById('suku').value.trim(),
+                agama: document.getElementById('agama').value.trim(),
+                hobi: document.getElementById('hobi').value.trim(),
+                halNyaman: document.getElementById('halNyaman').value.trim(),
+                halTidakNyaman: document.getElementById('halTidakNyaman').value.trim(),
+                namaFileFoto,
+                photoDataUrl: selectedPhotoDataUrl,
+                photoMimeType: selectedPhotoMime,
+                updatedAt: new Date().toLocaleString('id-ID')
+            });
+
+            form.reset();
+            existingPhotoUrl = '';
+            existingPhotoName = '';
+            clearSelectedPhoto();
+            updateAutoInfo();
+            updateDuplicateBadge();
+            renderQueue();
+            showToast(`${namaLengkap} masuk antrean! Silakan tambah lagi atau klik Upload Semua.`);
+        });
+
+        // Upload semua data di antrean ke Google Drive & Sheets sekaligus
+        uploadQueueBtn.addEventListener('click', async () => {
+            if (pendingQueue.length === 0) return;
+
+            const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+            const originalHtml = uploadQueueBtn.innerHTML;
+            uploadQueueBtn.disabled = true;
+            addMoreBtn.disabled = true;
+            submitBtn.disabled = true;
+
+            let successCount = 0;
+            const total = pendingQueue.length;
+
+            for (let i = 0; i < pendingQueue.length; i++) {
+                const q = pendingQueue[i];
+                uploadQueueBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengunggah ${i + 1}/${total}...</span>`;
+                lucide.createIcons();
+
+                const entry = {
+                    namaLengkap: q.namaLengkap,
+                    namaPanggilan: q.namaPanggilan,
+                    nomorKamar: q.nomorKamar,
+                    folder: q.folder,
+                    domisili: q.domisili,
+                    suku: q.suku,
+                    agama: q.agama,
+                    hobi: q.hobi,
+                    halNyaman: q.halNyaman,
+                    halTidakNyaman: q.halTidakNyaman,
+                    namaFileFoto: q.namaFileFoto,
+                    fotoUrl: '',
+                    updatedAt: q.updatedAt
+                };
+
+                if (gasUrl) {
+                    try {
+                        const payload = {
+                            ...entry,
+                            photoBase64: q.photoDataUrl ? q.photoDataUrl.split(',')[1] : '',
+                            photoMimeType: q.photoMimeType
+                        };
+                        const res = await fetch(gasUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(payload)
+                        });
+                        const result = await res.json();
+                        if (result.status === 'success') {
+                            entry.fotoUrl = result.fileUrl || '';
+                            successCount++;
+                        }
+                    } catch (err) {
+                        console.error('Upload queue error:', err);
+                    }
+                } else {
+                    successCount++;
+                }
+
+                contacts.unshift(entry);
+            }
+
+            pendingQueue = [];
+            saveData();
+            renderTable();
+            renderQueue();
+            updateDuplicateBadge();
+
+            uploadQueueBtn.disabled = false;
+            addMoreBtn.disabled = false;
+            submitBtn.disabled = false;
+            uploadQueueBtn.innerHTML = originalHtml;
+            lucide.createIcons();
+
+            showToast(gasUrl
+                ? `${successCount}/${total} data berhasil diunggah ke Google Drive & Sheets!`
+                : `${total} data berhasil disimpan secara lokal!`);
         });
 
         // Hapus 1 Data
