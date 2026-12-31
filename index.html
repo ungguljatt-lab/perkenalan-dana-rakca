@@ -537,6 +537,8 @@
         let cameraStream = null;
         let currentFacingMode = 'user';
         let wmClockInterval = null;
+        // Sudut rotasi watermark saat HP dimiringkan (0 = portrait, 90 = miring kiri, -90 = miring kanan)
+        let watermarkAngleDeg = 0;
 
         // Toast Elements
         const toast = document.getElementById('toast');
@@ -1023,6 +1025,186 @@
             const { timeStr, dateStr } = formatTimestampParts(new Date());
             wmTime.textContent = timeStr;
             wmDate.textContent = dateStr;
+            applyLiveWatermarkOrientation();
+        }
+
+        function detectOrientationAngle() {
+            const screenAngle = (screen.orientation && typeof screen.orientation.angle === 'number')
+                ? screen.orientation.angle
+                : (typeof window.orientation === 'number' ? window.orientation : 0);
+
+            if (screenAngle === 90 || screenAngle === -90) {
+                return 0;
+            }
+            if (window.innerWidth > window.innerHeight) {
+                return 0;
+            }
+            return 0;
+        }
+
+        function handleDeviceOrientation(event) {
+            if (cameraModal.classList.contains('hidden')) return;
+            const beta = typeof event.beta === 'number' ? event.beta : 0;
+            const gamma = typeof event.gamma === 'number' ? event.gamma : 0;
+
+            // Deteksi HP dimiringkan ke kiri/kanan meski Auto-Rotate bawaan HP dimatikan
+            if (Math.abs(gamma) > 45 && Math.abs(beta) < 55) {
+                watermarkAngleDeg = gamma > 0 ? -90 : 90;
+            } else if (Math.abs(gamma) < 25) {
+                watermarkAngleDeg = detectOrientationAngle();
+            }
+            applyLiveWatermarkOrientation();
+        }
+
+        function applyLiveWatermarkOrientation() {
+            const overlay = document.getElementById('liveWatermarkOverlay');
+            if (!overlay) return;
+
+            if (watermarkAngleDeg === 90 || watermarkAngleDeg === -90) {
+                overlay.style.transformOrigin = 'bottom left';
+                overlay.style.transform = `rotate(${watermarkAngleDeg}deg) translateY(-100%)`;
+            } else {
+                overlay.style.transformOrigin = 'bottom left';
+                overlay.style.transform = 'none';
+            }
+        }
+
+        function stopCameraStream() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            cameraVideo.srcObject = null;
+            if (wmClockInterval) {
+                clearInterval(wmClockInterval);
+                wmClockInterval = null;
+            }
+            watermarkAngleDeg = 0;
+            applyLiveWatermarkOrientation();
+            window.removeEventListener('deviceorientation', handleDeviceOrientation);
+        }
+
+        async function startCamera(facingMode = 'user') {
+            stopCameraStream();
+            currentFacingMode = facingMode;
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: { ideal: facingMode },
+                    width: { ideal: 1920 },
+                    height: { ideal: 1080 }
+                },
+                audio: false
+            });
+            cameraStream = stream;
+            cameraVideo.srcObject = stream;
+            cameraVideo.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'none';
+            await cameraVideo.play();
+            updateLiveWatermarkClock();
+            wmClockInterval = setInterval(updateLiveWatermarkClock, 1000);
+
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                try {
+                    const perm = await DeviceOrientationEvent.requestPermission();
+                    if (perm === 'granted') {
+                        window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+                    }
+                } catch (_) {
+                    // Abaikan jika ditolak
+                }
+            } else {
+                window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+            }
+        }
+
+        function closeCameraModal() {
+            stopCameraStream();
+            cameraModal.classList.add('hidden');
+            cameraModal.classList.remove('flex');
+        }
+
+        function drawWatermarkOnCanvas(canvas, ctx, angleDeg = watermarkAngleDeg) {
+            const width = canvas.width;
+            const height = canvas.height;
+            const { timeStr, dateStr } = formatTimestampParts(new Date());
+
+            ctx.save();
+            let drawWidth = width;
+            let drawHeight = height;
+
+            // Jika HP dimiringkan saat auto-rotate mati, putar kanvas watermark agar tegak sesuai orientasi subjek
+            if (angleDeg === 90) {
+                ctx.translate(width, 0);
+                ctx.rotate(Math.PI / 2);
+                drawWidth = height;
+                drawHeight = width;
+            } else if (angleDeg === -90) {
+                ctx.translate(0, height);
+                ctx.rotate(-Math.PI / 2);
+                drawWidth = height;
+                drawHeight = width;
+            }
+
+            const isLandscape = drawWidth > drawHeight;
+            const shortSide = Math.min(drawWidth, drawHeight);
+            const scaleRef = isLandscape ? Math.min(shortSide, drawWidth * 0.62) : shortSide;
+
+            const timeFontSize = Math.max(24, Math.min(72, Math.round(scaleRef * 0.082)));
+            const dateFontSize = Math.max(15, Math.min(34, Math.round(scaleRef * 0.039)));
+            const addrFontSize = Math.max(11, Math.min(24, Math.round(scaleRef * 0.025)));
+            const padX = Math.max(16, Math.round(scaleRef * 0.032));
+            const padBottom = Math.max(14, Math.round(scaleRef * 0.028));
+            const addrLineHeight = Math.round(addrFontSize * 1.32);
+
+            // Gradient gelap halus di bagian bawah
+            const totalTextHeight = timeFontSize + dateFontSize + (addrLineHeight * WATERMARK_ADDRESS_LINES.length);
+            const gradHeight = totalTextHeight + (padBottom * (isLandscape ? 2.1 : 2.5));
+            const gradient = ctx.createLinearGradient(0, drawHeight - gradHeight, 0, drawHeight);
+            gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+            gradient.addColorStop(0.55, isLandscape ? 'rgba(0, 0, 0, 0.35)' : 'rgba(0, 0, 0, 0.45)');
+            gradient.addColorStop(1, isLandscape ? 'rgba(0, 0, 0, 0.68)' : 'rgba(0, 0, 0, 0.72)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, drawHeight - gradHeight, drawWidth, gradHeight);
+
+            // Garis aksen vertikal tipis ala kamera timestamp di sisi kiri blok teks
+            const barWidth = Math.max(3, Math.round(addrFontSize * 0.22));
+            const barGap = Math.max(10, Math.round(addrFontSize * 0.65));
+            const barTop = drawHeight - padBottom - totalTextHeight - Math.round(dateFontSize * 0.35);
+            const barBottom = drawHeight - padBottom;
+            ctx.fillStyle = '#facc15';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+            ctx.shadowBlur = 4;
+            ctx.fillRect(padX, barTop, barWidth, Math.max(24, barBottom - barTop));
+
+            const textX = padX + barWidth + barGap;
+            const maxTextWidth = Math.max(180, drawWidth - textX - padX);
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+            ctx.shadowBlur = Math.max(3, Math.round(addrFontSize * 0.35));
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 1.5;
+
+            // Alamat (3 baris, paling bawah)
+            ctx.font = `400 ${addrFontSize}px Poppins, sans-serif`;
+            let y = drawHeight - padBottom;
+            for (let i = WATERMARK_ADDRESS_LINES.length - 1; i >= 0; i--) {
+                ctx.fillText(WATERMARK_ADDRESS_LINES[i], textX, y, maxTextWidth);
+                y -= addrLineHeight;
+            }
+
+            // Tanggal (contoh: Jum, 01 Januari 2027)
+            y -= Math.round(addrFontSize * 0.45);
+            ctx.font = `600 ${dateFontSize}px Poppins, sans-serif`;
+            ctx.fillText(dateStr, textX, y, maxTextWidth);
+
+            // Jam besar (contoh: 02:00:22)
+            y -= Math.round(dateFontSize * 1.15);
+            ctx.font = `700 ${timeFontSize}px Poppins, sans-serif`;
+            ctx.fillText(timeStr, textX, y, maxTextWidth);
+
+            ctx.restore();
         }
 
         function stopCameraStream() {
@@ -1220,7 +1402,7 @@
             ctx.drawImage(cameraVideo, 0, 0, width, height);
             ctx.setTransform(1, 0, 0, 1, 0, 0);
 
-            drawWatermarkOnCanvas(canvas, ctx);
+            drawWatermarkOnCanvas(canvas, ctx, watermarkAngleDeg);
 
             selectedPhotoMime = 'image/jpeg';
             selectedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.88);
