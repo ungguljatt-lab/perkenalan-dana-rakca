@@ -516,30 +516,39 @@
         mimeType: row.dataset.mimeType || "image/jpeg"
       }));
 
-      // 1. Simpan teks saja ke localStorage (cepat, sinkron, kecil)
-      try {
-        const textOnly = rows.map(r => ({ nama: r.nama, kamar: r.kamar, fileName: r.fileName }));
-        localStorage.setItem(DRAFT_KEY + "_meta", JSON.stringify(textOnly));
-      } catch (e) {}
-
-      // 2. Simpan lengkap termasuk foto ke IndexedDB
       const totalFoto = rows.filter(r => r.fotoBase64).length;
-      idbSetDraft(rows).then(() => {
+      try {
+        // Simpan teks + foto langsung ke localStorage secara sinkron (paling stabil di Huawei Chrome)
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(rows));
+        localStorage.setItem(DRAFT_KEY + "_meta", JSON.stringify(rows.map(r => ({ nama: r.nama, kamar: r.kamar, fileName: r.fileName }))));
         if (totalFoto > 0) {
           setDraftStatus(`Draft tersimpan (${rows.length} baris, ${totalFoto} foto)`, "text-emerald-600 font-medium");
         } else {
           setDraftStatus(`Draft teks tersimpan (${rows.length} baris)`, "text-slate-500");
         }
-      }).catch(() => {
-        setDraftStatus("Gagal menyimpan draft ke IndexedDB", "text-rose-500");
-      });
+      } catch (e) {
+        // Jika benar-benar penuh, simpan teks di localStorage & foto ke IndexedDB sebagai cadangan
+        try {
+          localStorage.setItem(DRAFT_KEY + "_meta", JSON.stringify(rows.map(r => ({ nama: r.nama, kamar: r.kamar, fileName: r.fileName }))));
+        } catch (err) {}
+        idbSetDraft(rows);
+        setDraftStatus(`Draft tersimpan (${rows.length} baris, mode besar)`, "text-amber-600 font-medium");
+      }
     }
 
     async function loadDraft() {
-      let saved = await idbGetDraft();
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "[]");
+      } catch (e) {
+        saved = [];
+      }
+      if (!Array.isArray(saved) || saved.length === 0) {
+        saved = await idbGetDraft();
+      }
       if (!Array.isArray(saved) || saved.length === 0) {
         try {
-          saved = JSON.parse(localStorage.getItem(DRAFT_KEY + "_meta") || localStorage.getItem(DRAFT_KEY) || "[]");
+          saved = JSON.parse(localStorage.getItem(DRAFT_KEY + "_meta") || "[]");
         } catch (e) {
           saved = [];
         }
@@ -582,7 +591,7 @@
       label.textContent = file.name;
       const reader = new FileReader();
       reader.onload = async (e) => {
-        const compressed = await compressImageDataUrl(e.target.result, 1280, 0.8);
+        const compressed = await compressImageDataUrl(e.target.result, 800, 0.65);
         previewImg.src = compressed;
         row.dataset.fotoBase64 = compressed;
         row.dataset.mimeType = "image/jpeg";
@@ -1063,12 +1072,14 @@
         const previewImg = row.querySelector(".preview-img");
         const nowName = `timestamp_${Date.now()}.jpg`;
         label.textContent = nowName + " (watermark otomatis)";
-        previewImg.src = dataUrl;
-        row.dataset.fotoBase64 = dataUrl;
-        row.dataset.mimeType = "image/jpeg";
-        previewWrap.classList.remove("hidden");
-        updateFolderPreview(camTargetRowId);
-        saveDraft();
+        compressImageDataUrl(dataUrl, 800, 0.65).then(compressed => {
+          previewImg.src = compressed;
+          row.dataset.fotoBase64 = compressed;
+          row.dataset.mimeType = "image/jpeg";
+          previewWrap.classList.remove("hidden");
+          updateFolderPreview(camTargetRowId, false);
+          saveDraft();
+        });
       }
 
       closeCameraModal();
