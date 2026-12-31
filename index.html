@@ -36,21 +36,33 @@
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
-
-    <!-- Navbar / Header -->
-    <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
+    <!-- Header / Navbar -->
+    <header class="bg-blue-700 text-white shadow-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
             <div class="flex items-center gap-3">
-                <div class="bg-white/20 p-2 rounded-xl">
+                <div class="bg-white/15 p-2.5 rounded-xl border border-white/20">
                     <i data-lucide="building-2" class="w-6 h-6 text-white"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold leading-tight">Perkenalan Tower Dana Rakca</h1>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">Perkenalan Tower Dana Rakca</h1>
+                    <p class="text-xs text-blue-100">Catatan &amp; Bukti Foto Perkenalan Teman Satu Tower</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 bg-blue-800/50 px-3 py-1.5 rounded-full text-sm font-medium border border-blue-500/30">
-                <i data-lucide="users" class="w-4 h-4"></i>
-                <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
+            <div class="flex flex-col items-center sm:items-end gap-1.5">
+                <div class="flex items-center gap-2 bg-blue-800/50 px-3 py-1.5 rounded-full text-sm font-medium border border-blue-500/30">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
+                </div>
+                <!-- Rincian jumlah teman per DR-2 s.d. DR-8 -->
+                <div id="drBreakdown" class="flex flex-wrap justify-center sm:justify-end gap-1.5 text-[11px] font-medium">
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-2: <strong id="count-DR-2">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-3: <strong id="count-DR-3">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-4: <strong id="count-DR-4">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-5: <strong id="count-DR-5">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-6: <strong id="count-DR-6">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-7: <strong id="count-DR-7">0</strong></span>
+                    <span class="bg-blue-800/60 px-2 py-0.5 rounded-lg border border-blue-400/30">DR-8: <strong id="count-DR-8">0</strong></span>
+                </div>
             </div>
         </div>
     </header>
@@ -121,94 +133,25 @@
             <form id="introForm" class="p-5 sm:p-6">
                 <input type="hidden" id="editIndex" value="-1">
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    <!-- Nama Lengkap -->
-                    <div>
-                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
-                        <input type="text" id="namaLengkap" required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
-                    </div>
-
-                    <!-- Nama Panggilan -->
-                    <div>
-                        <label for="namaPanggilan" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Panggilan</label>
-                        <input type="text" id="namaPanggilan"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
-                    </div>
-
-                    <!-- Nomor Kamar -->
-                    <div>
-                        <label for="nomorKamar" class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor Kamar <span class="text-red-500">*</span></label>
-                        <input type="text" id="nomorKamar" required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
-                    </div>
-
-                    <!-- Domisili -->
-                    <div>
-                        <label for="domisili" class="block text-sm font-semibold text-slate-700 mb-1.5">Domisili</label>
-                        <input type="text" id="domisili"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
-                    </div>
-
-                    <!-- Suku -->
-                    <div>
-                        <label for="suku" class="block text-sm font-semibold text-slate-700 mb-1.5">Suku</label>
-                        <input type="text" id="suku"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
-                    </div>
-
-                    <!-- Agama -->
-                    <div>
-                        <label for="agama" class="block text-sm font-semibold text-slate-700 mb-1.5">Agama</label>
-                        <select id="agama"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm bg-white">
-                            <option value="">-- Pilih Agama --</option>
-                            <option value="Islam">Islam</option>
-                            <option value="Kristen Protestan">Kristen Protestan</option>
-                            <option value="Katolik">Katolik</option>
-                            <option value="Hindu">Hindu</option>
-                            <option value="Buddha">Buddha</option>
-                            <option value="Konghucu">Konghucu</option>
-                            <option value="Lainnya">Lainnya</option>
-                        </select>
-                    </div>
-
-                    <!-- Hobi -->
-                    <div class="md:col-span-2 lg:col-span-3">
-                        <label for="hobi" class="block text-sm font-semibold text-slate-700 mb-1.5">Hobi / Minat</label>
-                        <input type="text" id="hobi"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
-                    </div>
-
-                    <!-- Hal Nyaman & Tidak Nyaman -->
-                    <div class="md:col-span-1 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                        <div>
-                            <label for="halNyaman" class="block text-sm font-semibold text-emerald-700 mb-1.5 flex items-center gap-1.5">
-                                <i data-lucide="smile" class="w-4 h-4"></i> Hal yang Nyaman dalam Berinteraksi
-                            </label>
-                            <textarea id="halNyaman" rows="2"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm"></textarea>
-                        </div>
-
-                        <div>
-                            <label for="halTidakNyaman" class="block text-sm font-semibold text-rose-700 mb-1.5 flex items-center gap-1.5">
-                                <i data-lucide="frown" class="w-4 h-4"></i> Hal yang Tidak Nyaman dalam Berinteraksi
-                            </label>
-                            <textarea id="halTidakNyaman" rows="2"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm"></textarea>
-                        </div>
-                    </div>
-
-                    <!-- Upload Bukti Foto Timestamp -->
-                    <div class="md:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    <!-- Upload Bukti Foto Timestamp (Paling Atas) -->
+                    <div class="md:col-span-2 pb-4 border-b border-slate-100">
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                             <i data-lucide="camera" class="w-4 h-4 text-blue-600"></i>
                             Bukti Foto Timestamp <span class="text-red-500">*</span>
                         </label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                             <div>
-                                <input type="file" id="fotoInput" accept="image/*" required
-                                    class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
+                                <!-- Input tersembunyi untuk pilih file dari internal/galeri -->
+                                <input type="file" id="fotoInput" accept="image/*" class="hidden">
+
+                                <button type="button" id="btnPilihFile"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition flex items-center justify-center gap-2">
+                                    <i data-lucide="folder-up" class="w-4 h-4"></i>
+                                    <span>Pilih File</span>
+                                </button>
+                                <p id="selectedFileInfo" class="text-[11px] text-slate-500 mt-1.5">Belum ada foto dipilih.</p>
+
                                 <!-- Info Deteksi Folder & Nama File Otomatis -->
                                 <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
                                     <div class="flex items-center justify-between gap-2">
@@ -230,6 +173,40 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Nama Lengkap -->
+                    <div>
+                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <input type="text" id="namaLengkap" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Nomor Kamar -->
+                    <div>
+                        <label for="nomorKamar" class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor Kamar <span class="text-red-500">*</span></label>
+                        <input type="text" id="nomorKamar" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                    </div>
+
+                    <!-- Field Tambahan (Disembunyikan) -->
+                    <div class="hidden">
+                        <input type="text" id="namaPanggilan">
+                        <input type="text" id="domisili">
+                        <input type="text" id="suku">
+                        <select id="agama">
+                            <option value="">-- Pilih Agama --</option>
+                            <option value="Islam">Islam</option>
+                            <option value="Kristen Protestan">Kristen Protestan</option>
+                            <option value="Katolik">Katolik</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Buddha">Buddha</option>
+                            <option value="Konghucu">Konghucu</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                        <input type="text" id="hobi">
+                        <textarea id="halNyaman" rows="2"></textarea>
+                        <textarea id="halTidakNyaman" rows="2"></textarea>
                     </div>
                 </div>
 
@@ -260,7 +237,7 @@
                 <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                     <div class="relative flex-grow md:w-56">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" placeholder="Cari nama, kamar, suku..."
+                        <input type="text" id="searchInput" placeholder="Cari nama atau kamar..."
                             class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                     </div>
 
@@ -278,20 +255,13 @@
 
             <!-- Tabel Responsive -->
             <div class="table-container overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[1000px]">
+                <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
                             <th class="py-3 px-4 font-semibold w-12 text-center">No</th>
                             <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
-                            <th class="py-3 px-4 font-semibold">Panggilan</th>
-                            <th class="py-3 px-4 font-semibold">Kamar</th>
-                            <th class="py-3 px-4 font-semibold">Domisili</th>
-                            <th class="py-3 px-4 font-semibold">Suku</th>
-                            <th class="py-3 px-4 font-semibold">Agama</th>
-                            <th class="py-3 px-4 font-semibold">Hobi</th>
-                            <th class="py-3 px-4 font-semibold">Hal Nyaman</th>
-                            <th class="py-3 px-4 font-semibold">Hal Tidak Nyaman</th>
-                            <th class="py-3 px-4 font-semibold text-center">Foto</th>
+                            <th class="py-3 px-4 font-semibold">Nomor Kamar</th>
+                            <th class="py-3 px-4 font-semibold text-center">Bukti Foto</th>
                             <th class="py-3 px-4 font-semibold text-center w-24">Aksi</th>
                         </tr>
                     </thead>
@@ -359,6 +329,8 @@
         const nomorKamarInput = document.getElementById('nomorKamar');
         const namaLengkapInput = document.getElementById('namaLengkap');
         const fotoInput = document.getElementById('fotoInput');
+        const btnPilihFile = document.getElementById('btnPilihFile');
+        const selectedFileInfo = document.getElementById('selectedFileInfo');
         const fotoPreviewContainer = document.getElementById('fotoPreviewContainer');
         const fotoPreview = document.getElementById('fotoPreview');
         const removeFotoBtn = document.getElementById('removeFotoBtn');
@@ -452,17 +424,27 @@
         function syncFotoRequiredState() {
             const isEditing = parseInt(editIndexInput.value, 10) >= 0;
             const hasPhoto = Boolean(selectedPhotoDataUrl || (isEditing && existingPhotoUrl));
-            fotoInput.required = !hasPhoto;
+            if (hasPhoto) {
+                selectedFileInfo.classList.remove('text-red-500');
+                selectedFileInfo.classList.add('text-emerald-700');
+            } else {
+                selectedFileInfo.textContent = 'Belum ada foto dipilih.';
+                selectedFileInfo.classList.remove('text-emerald-700');
+                selectedFileInfo.classList.add('text-slate-500');
+            }
         }
 
-        // Tangani pemilihan / pengambilan foto
-        fotoInput.addEventListener('change', (e) => {
+        // Hubungkan tombol Pilih File ke input file internal
+        btnPilihFile.addEventListener('click', () => fotoInput.click());
+
+        // Tangani pemilihan foto dari file internal / galeri
+        function handlePhotoSelection(e) {
             const file = e.target.files[0];
             if (!file) {
-                clearSelectedPhoto();
                 return;
             }
             selectedPhotoMime = file.type || 'image/jpeg';
+            selectedFileInfo.textContent = `File: ${file.name}`;
             const reader = new FileReader();
             reader.onload = (ev) => {
                 selectedPhotoDataUrl = ev.target.result;
@@ -471,7 +453,9 @@
                 syncFotoRequiredState();
             };
             reader.readAsDataURL(file);
-        });
+        }
+
+        fotoInput.addEventListener('change', handlePhotoSelection);
 
         function clearSelectedPhoto() {
             selectedPhotoDataUrl = '';
@@ -479,6 +463,7 @@
             if (parseInt(editIndexInput.value, 10) >= 0 && existingPhotoUrl) {
                 fotoPreview.src = existingPhotoUrl;
                 fotoPreviewContainer.classList.remove('hidden');
+                selectedFileInfo.textContent = 'Menggunakan foto tersimpan.';
             } else {
                 existingPhotoUrl = '';
                 existingPhotoName = '';
@@ -544,24 +529,44 @@
 
         cancelConfirmBtn.addEventListener('click', closeConfirm);
         okConfirmBtn.addEventListener('click', () => {
-            if (typeof confirmCallback === 'function') confirmCallback();
+            if (typeof confirmCallback === 'function') {
+                confirmCallback();
+            }
             closeConfirm();
         });
 
-        // Escape HTML untuk keamanan tampilan tabel
-        function escapeHtml(str) {
-            if (!str) return '-';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+        // Helper Escape HTML untuk mencegah XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
         }
 
-        // Render Tabel
+        // Render Tabel & Hitung Rincian DR-2 s.d. DR-8
         function renderTable() {
             const keyword = searchInput.value.trim().toLowerCase();
             totalCountEl.textContent = contacts.length;
+
+            // Hitung total teman per masing-masing DR-X
+            const drCounts = {
+                'DR-2': 0,
+                'DR-3': 0,
+                'DR-4': 0,
+                'DR-5': 0,
+                'DR-6': 0,
+                'DR-7': 0,
+                'DR-8': 0
+            };
+            contacts.forEach(item => {
+                const folder = item.folder || detectFolder(item.nomorKamar);
+                if (Object.prototype.hasOwnProperty.call(drCounts, folder)) {
+                    drCounts[folder]++;
+                }
+            });
+            Object.keys(drCounts).forEach(key => {
+                const el = document.getElementById(`count-${key}`);
+                if (el) el.textContent = drCounts[key];
+            });
 
             const filtered = contacts
                 .map((item, originalIndex) => ({ ...item, originalIndex }))
@@ -599,19 +604,12 @@
                 tr.innerHTML = `
                     <td class="py-3 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
                     <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(item.namaLengkap)}</td>
-                    <td class="py-3 px-4 text-slate-700">${escapeHtml(item.namaPanggilan)}</td>
                     <td class="py-3 px-4">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-800">
                             ${escapeHtml(item.nomorKamar)}
                         </span>
                         <div class="text-[10px] text-slate-500 mt-0.5 font-medium">Folder: ${escapeHtml(folderName)}</div>
                     </td>
-                    <td class="py-3 px-4 text-slate-700">${escapeHtml(item.domisili)}</td>
-                    <td class="py-3 px-4 text-slate-700">${escapeHtml(item.suku)}</td>
-                    <td class="py-3 px-4 text-slate-700">${escapeHtml(item.agama)}</td>
-                    <td class="py-3 px-4 text-slate-700 text-xs max-w-[160px] break-words">${escapeHtml(item.hobi)}</td>
-                    <td class="py-3 px-4 text-emerald-800 text-xs max-w-[180px] break-words bg-emerald-50/20">${escapeHtml(item.halNyaman)}</td>
-                    <td class="py-3 px-4 text-rose-800 text-xs max-w-[180px] break-words bg-rose-50/20">${escapeHtml(item.halTidakNyaman)}</td>
                     <td class="py-3 px-4 text-center">${fotoBadge}</td>
                     <td class="py-3 px-4 text-center">
                         <div class="flex items-center justify-center gap-1.5">
