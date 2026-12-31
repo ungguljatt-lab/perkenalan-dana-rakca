@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -131,8 +132,8 @@
 
                     <!-- Nama Panggilan -->
                     <div>
-                        <label for="namaPanggilan" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Panggilan <span class="text-red-500">*</span></label>
-                        <input type="text" id="namaPanggilan" required
+                        <label for="namaPanggilan" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Panggilan</label>
+                        <input type="text" id="namaPanggilan"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
                     </div>
 
@@ -145,8 +146,8 @@
 
                     <!-- Domisili -->
                     <div>
-                        <label for="domisili" class="block text-sm font-semibold text-slate-700 mb-1.5">Domisili <span class="text-red-500">*</span></label>
-                        <input type="text" id="domisili" required
+                        <label for="domisili" class="block text-sm font-semibold text-slate-700 mb-1.5">Domisili</label>
+                        <input type="text" id="domisili"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
                     </div>
 
@@ -203,11 +204,11 @@
                     <div class="md:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100">
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
                             <i data-lucide="camera" class="w-4 h-4 text-blue-600"></i>
-                            Bukti Foto Timestamp
+                            Bukti Foto Timestamp <span class="text-red-500">*</span>
                         </label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                             <div>
-                                <input type="file" id="fotoInput" accept="image/*" capture="environment"
+                                <input type="file" id="fotoInput" accept="image/*" capture="environment" required
                                     class="block w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1 bg-white cursor-pointer">
                                 <!-- Info Deteksi Folder & Nama File Otomatis -->
                                 <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
@@ -238,7 +239,7 @@
                     <button type="reset" id="resetBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">
                         Reset Form
                     </button>
-                    <button type="submit" id="submitBtn" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm hover:shadow transition flex items-center justify-center gap-2">
+                    <button type="submit" id="submitBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-blue-700 border-b-4 border-b-blue-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                         <i data-lucide="save" class="w-4 h-4"></i>
                         <span>Simpan ke Spreadsheet</span>
                     </button>
@@ -264,14 +265,14 @@
                             class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
                     </div>
 
-                    <button id="exportCsvBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-all flex items-center gap-1.5 border border-emerald-700 border-b-2 border-b-emerald-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm">
+                    <button id="exportCsvBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span>Export</span>
                     </button>
 
-                    <button id="clearAllBtn" class="px-3 py-2 rounded-xl bg-white border border-red-200 border-b-2 border-b-red-300 text-red-600 hover:bg-red-50 text-sm font-medium transition-all flex items-center gap-1.5 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm" title="Hapus semua data">
+                    <button id="clearAllBtn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-red-700 border-b-4 border-b-red-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm" title="Hapus semua data">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Hapus Semua</span>
+                        <span>Hapus Semua</span>
                     </button>
                 </div>
             </div>
@@ -333,6 +334,8 @@
         let confirmCallback = null;
         let selectedPhotoDataUrl = '';
         let selectedPhotoMime = 'image/jpeg';
+        let existingPhotoUrl = '';
+        let existingPhotoName = '';
 
         // Ambil elemen DOM
         const form = document.getElementById('introForm');
@@ -447,6 +450,12 @@
         nomorKamarInput.addEventListener('input', updateAutoInfo);
         namaLengkapInput.addEventListener('input', updateAutoInfo);
 
+        function syncFotoRequiredState() {
+            const isEditing = parseInt(editIndexInput.value, 10) >= 0;
+            const hasPhoto = Boolean(selectedPhotoDataUrl || (isEditing && existingPhotoUrl));
+            fotoInput.required = !hasPhoto;
+        }
+
         // Tangani pemilihan / pengambilan foto
         fotoInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
@@ -460,6 +469,7 @@
                 selectedPhotoDataUrl = ev.target.result;
                 fotoPreview.src = selectedPhotoDataUrl;
                 fotoPreviewContainer.classList.remove('hidden');
+                syncFotoRequiredState();
             };
             reader.readAsDataURL(file);
         });
@@ -467,11 +477,27 @@
         function clearSelectedPhoto() {
             selectedPhotoDataUrl = '';
             fotoInput.value = '';
-            fotoPreview.src = '';
-            fotoPreviewContainer.classList.add('hidden');
+            if (parseInt(editIndexInput.value, 10) >= 0 && existingPhotoUrl) {
+                fotoPreview.src = existingPhotoUrl;
+                fotoPreviewContainer.classList.remove('hidden');
+            } else {
+                existingPhotoUrl = '';
+                existingPhotoName = '';
+                fotoPreview.src = '';
+                fotoPreviewContainer.classList.add('hidden');
+            }
+            syncFotoRequiredState();
         }
 
-        removeFotoBtn.addEventListener('click', clearSelectedPhoto);
+        removeFotoBtn.addEventListener('click', () => {
+            existingPhotoUrl = '';
+            existingPhotoName = '';
+            selectedPhotoDataUrl = '';
+            fotoInput.value = '';
+            fotoPreview.src = '';
+            fotoPreviewContainer.classList.add('hidden');
+            syncFotoRequiredState();
+        });
 
         // Simpan data ke LocalStorage
         function saveData() {
@@ -609,8 +635,17 @@
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
 
+            const editIdx = parseInt(editIndexInput.value, 10);
             const nomorKamar = document.getElementById('nomorKamar').value.trim();
             const namaLengkap = document.getElementById('namaLengkap').value.trim();
+            const hasPhoto = Boolean(selectedPhotoDataUrl || (editIdx >= 0 && existingPhotoUrl));
+
+            if (!hasPhoto) {
+                showToast('Bukti foto timestamp wajib diunggah!', true);
+                fotoInput.focus();
+                return;
+            }
+
             const folder = detectFolder(nomorKamar) || 'DR-Lainnya';
             const namaFileFoto = buildFileName(nomorKamar, namaLengkap);
 
@@ -625,8 +660,8 @@
                 hobi: document.getElementById('hobi').value.trim(),
                 halNyaman: document.getElementById('halNyaman').value.trim(),
                 halTidakNyaman: document.getElementById('halTidakNyaman').value.trim(),
-                namaFileFoto: selectedPhotoDataUrl ? namaFileFoto : '',
-                fotoUrl: '',
+                namaFileFoto: selectedPhotoDataUrl ? namaFileFoto : (existingPhotoName || namaFileFoto),
+                fotoUrl: editIdx >= 0 ? existingPhotoUrl : '',
                 updatedAt: new Date().toLocaleString('id-ID')
             };
 
@@ -653,7 +688,7 @@
                     });
                     const result = await res.json();
                     if (result.status === 'success') {
-                        entry.fotoUrl = result.fileUrl || '';
+                        entry.fotoUrl = result.fileUrl || entry.fotoUrl || '';
                         showToast(`Tersimpan di Google Drive (${folder}) & Sheets!`);
                     } else {
                         showToast(result.message || 'Gagal kirim ke Drive, disimpan lokal.', true);
@@ -668,19 +703,19 @@
                 }
             }
 
-            const editIdx = parseInt(editIndexInput.value, 10);
-
             if (editIdx >= 0) {
                 if (!entry.fotoUrl && contacts[editIdx].fotoUrl) {
                     entry.fotoUrl = contacts[editIdx].fotoUrl;
                 }
                 contacts[editIdx] = entry;
-                if (!gasUrl) showToast(`Data ${entry.namaPanggilan} berhasil diperbarui!`);
+                if (!gasUrl) showToast(`Data ${entry.namaLengkap} berhasil diperbarui!`);
                 exitEditMode();
             } else {
                 contacts.unshift(entry);
-                if (!gasUrl) showToast(`Data ${entry.namaPanggilan} berhasil ditambahkan!`);
+                if (!gasUrl) showToast(`Data ${entry.namaLengkap} berhasil ditambahkan!`);
                 form.reset();
+                existingPhotoUrl = '';
+                existingPhotoName = '';
                 clearSelectedPhoto();
                 updateAutoInfo();
             }
@@ -705,7 +740,21 @@
             document.getElementById('halNyaman').value = item.halNyaman || '';
             document.getElementById('halTidakNyaman').value = item.halTidakNyaman || '';
 
-            formTitle.textContent = `Edit Data: ${item.namaPanggilan}`;
+            existingPhotoUrl = item.fotoUrl || '';
+            existingPhotoName = item.namaFileFoto || '';
+            selectedPhotoDataUrl = '';
+            fotoInput.value = '';
+            if (existingPhotoUrl) {
+                fotoPreview.src = existingPhotoUrl;
+                fotoPreviewContainer.classList.remove('hidden');
+            } else {
+                fotoPreview.src = '';
+                fotoPreviewContainer.classList.add('hidden');
+            }
+            syncFotoRequiredState();
+            updateAutoInfo();
+
+            formTitle.textContent = `Edit Data: ${item.namaLengkap}`;
             submitBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Perbarui Data</span>`;
             submitBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
             submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
@@ -718,6 +767,8 @@
         // Keluar mode Edit
         function exitEditMode() {
             editIndexInput.value = '-1';
+            existingPhotoUrl = '';
+            existingPhotoName = '';
             form.reset();
             clearSelectedPhoto();
             updateAutoInfo();
@@ -733,6 +784,11 @@
         resetBtn.addEventListener('click', () => {
             if (parseInt(editIndexInput.value, 10) >= 0) {
                 exitEditMode();
+            } else {
+                existingPhotoUrl = '';
+                existingPhotoName = '';
+                clearSelectedPhoto();
+                updateAutoInfo();
             }
         });
 
@@ -843,3 +899,4 @@
     </script>
 </body>
 </html>
+```
