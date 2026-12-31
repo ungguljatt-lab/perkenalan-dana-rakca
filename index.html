@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS untuk membaca file Excel (.xlsx) daftar penghuni -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,7 +104,12 @@
                     <i data-lucide="user-plus" class="w-5 h-5 text-blue-600"></i>
                     <span id="formTitle">Data Teman Baru</span>
                 </h2>
-                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+                    <input type="file" id="importDirInput" accept=".xlsx,.xls,.csv" class="hidden">
+                    <button type="button" id="importDirBtn" class="text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-indigo-200 border-b-2 border-b-indigo-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm" title="Impor daftar nama & nomor kamar dari Excel">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                        <span id="dirStatusText">Impor Daftar Penghuni</span>
+                    </button>
                     <button type="button" id="toggleGasBtn" class="text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-blue-200 border-b-2 border-b-blue-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm">
                         <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
                         <span id="gasStatusText">Hubungkan Google Drive</span>
@@ -176,10 +183,15 @@
                     </div>
 
                     <!-- Nama Lengkap -->
-                    <div>
-                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
-                        <input type="text" id="namaLengkap" required
+                    <div class="relative">
+                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Nama Lengkap <span class="text-red-500">*</span>
+                            <span id="dirBadge" class="ml-1.5 text-[10px] font-medium text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded-md hidden">Autocomplete Aktif</span>
+                        </label>
+                        <input type="text" id="namaLengkap" required autocomplete="off" placeholder="Ketik 2-3 huruf nama..."
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                        <!-- Dropdown hasil pencarian otomatis -->
+                        <div id="namaSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
                     </div>
 
                     <!-- Nomor Kamar -->
@@ -297,6 +309,10 @@
         // Key untuk LocalStorage
         const STORAGE_KEY = 'dana_rakca_perkenalan_v1';
         const GAS_URL_KEY = 'dana_rakca_gas_url_v1';
+        const DIRECTORY_KEY = 'dana_rakca_directory_v1';
+
+        // Daftar penghuni bawaan (bisa diisi langsung di sini atau lewat tombol "Impor Daftar Penghuni")
+        let residentDirectory = [];
 
         // State Data
         let contacts = [];
@@ -328,6 +344,11 @@
         const gasStatusText = document.getElementById('gasStatusText');
         const nomorKamarInput = document.getElementById('nomorKamar');
         const namaLengkapInput = document.getElementById('namaLengkap');
+        const namaSuggestions = document.getElementById('namaSuggestions');
+        const importDirBtn = document.getElementById('importDirBtn');
+        const importDirInput = document.getElementById('importDirInput');
+        const dirStatusText = document.getElementById('dirStatusText');
+        const dirBadge = document.getElementById('dirBadge');
         const fotoInput = document.getElementById('fotoInput');
         const btnPilihFile = document.getElementById('btnPilihFile');
         const selectedFileInfo = document.getElementById('selectedFileInfo');
@@ -361,9 +382,164 @@
             const savedGasUrl = localStorage.getItem(GAS_URL_KEY) || '';
             gasUrlInput.value = savedGasUrl;
             updateGasStatusUI(savedGasUrl);
+            loadDirectory();
             updateAutoInfo();
             renderTable();
         }
+
+        // Muat daftar penghuni dari LocalStorage
+        function loadDirectory() {
+            try {
+                const rawDir = localStorage.getItem(DIRECTORY_KEY);
+                residentDirectory = rawDir ? JSON.parse(rawDir) : [];
+            } catch (e) {
+                console.error('Gagal memuat daftar penghuni:', e);
+                residentDirectory = [];
+            }
+            updateDirStatusUI();
+        }
+
+        function updateDirStatusUI() {
+            if (residentDirectory.length > 0) {
+                dirStatusText.textContent = `Daftar Penghuni (${residentDirectory.length})`;
+                dirBadge.classList.remove('hidden');
+            } else {
+                dirStatusText.textContent = 'Impor Daftar Penghuni';
+                dirBadge.classList.add('hidden');
+            }
+        }
+
+        // Impor file Excel (.xlsx / .xls / .csv) berisi Nama Lengkap & Nomor Kamar
+        importDirBtn.addEventListener('click', () => importDirInput.click());
+        importDirInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = new Uint8Array(ev.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const parsed = [];
+
+                    workbook.SheetNames.forEach((sheetName) => {
+                        const sheet = workbook.Sheets[sheetName];
+                        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+                        if (rows.length === 0) return;
+
+                        // Cari baris header & indeks kolom Nama dan Kamar secara otomatis
+                        let nameCol = -1;
+                        let roomCol = -1;
+                        let headerRowIdx = -1;
+
+                        for (let r = 0; r < Math.min(rows.length, 15); r++) {
+                            const row = rows[r].map((c) => String(c || '').toLowerCase().trim());
+                            const nIdx = row.findIndex((c) => c.includes('nama'));
+                            const kIdx = row.findIndex((c) => c.includes('kamar') || c.includes('room') || c.includes('no. kamar') || c.includes('nomor'));
+                            if (nIdx !== -1 && kIdx !== -1) {
+                                nameCol = nIdx;
+                                roomCol = kIdx;
+                                headerRowIdx = r;
+                                break;
+                            }
+                        }
+
+                        // Fallback jika tidak ada header jelas (kolom 0 = nama, kolom 1 = kamar)
+                        if (nameCol === -1 || roomCol === -1) {
+                            nameCol = 0;
+                            roomCol = 1;
+                            headerRowIdx = -1;
+                        }
+
+                        for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                            const row = rows[r];
+                            const nama = String(row[nameCol] || '').trim();
+                            const kamar = normalizeRoomNumber(row[roomCol]);
+                            if (nama && kamar && !nama.toLowerCase().includes('nama lengkap')) {
+                                parsed.push({ nama, kamar });
+                            }
+                        }
+                    });
+
+                    // Hapus duplikat berdasarkan nama + kamar
+                    const seen = new Set();
+                    const unique = parsed.filter((item) => {
+                        const key = `${item.nama.toLowerCase()}|${item.kamar.toLowerCase()}`;
+                        if (seen.has(key)) return false;
+                        seen.add(key);
+                        return true;
+                    });
+
+                    if (unique.length === 0) {
+                        showToast('Tidak ditemukan kolom Nama & Nomor Kamar di file tersebut.', true);
+                        return;
+                    }
+
+                    residentDirectory = unique;
+                    localStorage.setItem(DIRECTORY_KEY, JSON.stringify(residentDirectory));
+                    updateDirStatusUI();
+                    showToast(`Berhasil memuat ${unique.length} data penghuni Dana Rakca!`);
+                } catch (err) {
+                    console.error('Error membaca Excel:', err);
+                    showToast('Gagal membaca file Excel. Pastikan formatnya .xlsx / .xls / .csv', true);
+                } finally {
+                    importDirInput.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        });
+
+        // Autocomplete Nama Lengkap -> otomatis isi Nomor Kamar
+        function showNamaSuggestions() {
+            const query = namaLengkapInput.value.trim().toLowerCase();
+            if (query.length < 2 || residentDirectory.length === 0) {
+                namaSuggestions.classList.add('hidden');
+                namaSuggestions.innerHTML = '';
+                return;
+            }
+
+            const matches = residentDirectory
+                .filter((item) => item.nama.toLowerCase().includes(query))
+                .slice(0, 10);
+
+            if (matches.length === 0) {
+                namaSuggestions.classList.add('hidden');
+                namaSuggestions.innerHTML = '';
+                return;
+            }
+
+            namaSuggestions.innerHTML = matches.map((item) => `
+                <button type="button" data-nama="${escapeHtml(item.nama)}" data-kamar="${escapeHtml(item.kamar)}"
+                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 transition flex items-center justify-between gap-2 text-sm">
+                    <span class="font-medium text-slate-800 truncate">${escapeHtml(item.nama)}</span>
+                    <span class="shrink-0 text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-lg">${escapeHtml(item.kamar)}</span>
+                </button>
+            `).join('');
+
+            namaSuggestions.querySelectorAll('button').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    namaLengkapInput.value = btn.getAttribute('data-nama') || '';
+                    nomorKamarInput.value = normalizeRoomNumber(btn.getAttribute('data-kamar') || '');
+                    namaSuggestions.classList.add('hidden');
+                    namaSuggestions.innerHTML = '';
+                    updateAutoInfo();
+                });
+            });
+
+            namaSuggestions.classList.remove('hidden');
+        }
+
+        namaLengkapInput.addEventListener('input', () => {
+            updateAutoInfo();
+            showNamaSuggestions();
+        });
+
+        // Tutup dropdown jika klik di luar kolom input
+        document.addEventListener('click', (e) => {
+            if (!namaLengkapInput.contains(e.target) && !namaSuggestions.contains(e.target)) {
+                namaSuggestions.classList.add('hidden');
+            }
+        });
 
         // Update status koneksi Google Drive di UI
         function updateGasStatusUI(url) {
@@ -387,8 +563,62 @@
             localStorage.setItem(GAS_URL_KEY, url);
             updateGasStatusUI(url);
             gasConfigPanel.classList.add('hidden');
-            showToast(url ? 'URL Google Apps Script disimpan!' : 'Koneksi Google Drive dilepas.');
+            if (url) {
+                showToast('Koneksi Google Drive disimpan!');
+            } else {
+                showToast('Koneksi Google Drive diputus (mode lokal).');
+            }
         });
+
+        // Handler Pilih Foto Timestamp
+        function syncFotoRequiredState() {
+            if (selectedPhotoDataUrl) {
+                selectedFileInfo.textContent = 'Foto siap diunggah.';
+            } else if (existingPhotoUrl) {
+                selectedFileInfo.textContent = 'Menggunakan foto tersimpan.';
+            } else {
+                selectedFileInfo.textContent = 'Belum ada foto dipilih.';
+            }
+        }
+
+        function clearSelectedPhoto() {
+            selectedPhotoDataUrl = '';
+            selectedPhotoMime = 'image/jpeg';
+            fotoInput.value = '';
+            fotoPreview.src = '';
+            fotoPreviewContainer.classList.add('hidden');
+            syncFotoRequiredState();
+        }
+
+        btnPilihFile.addEventListener('click', () => fotoInput.click());
+
+        fotoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            selectedPhotoMime = file.type || 'image/jpeg';
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                selectedPhotoDataUrl = ev.target.result;
+                fotoPreview.src = selectedPhotoDataUrl;
+                fotoPreviewContainer.classList.remove('hidden');
+                syncFotoRequiredState();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        removeFotoBtn.addEventListener('click', () => {
+            existingPhotoUrl = '';
+            existingPhotoName = '';
+            clearSelectedPhoto();
+        });
+
+        // Ambil hanya nomor kamar (hapus awalan DR- / DR / spasi)
+        function normalizeRoomNumber(value) {
+            return String(value || '')
+                .replace(/^DR\s*[-–—]?\s*/i, '')
+                .replace(/[^\d]/g, '')
+                .trim();
+        }
 
         // Ambil folder DR-X otomatis dari digit pertama nomor kamar
         function detectFolder(nomorKamar) {
@@ -411,76 +641,16 @@
         }
 
         function updateAutoInfo() {
-            const kamar = nomorKamarInput.value.trim();
+            const kamar = normalizeRoomNumber(nomorKamarInput.value);
             const nama = namaLengkapInput.value.trim();
             const folder = detectFolder(kamar);
             autoFolderPreview.textContent = folder ? `PERKENALAN DANA RAKCA / ${folder}` : 'PERKENALAN DANA RAKCA / (isi kamar 2xx-8xx)';
             autoFilenamePreview.textContent = buildFileName(kamar, nama);
         }
 
-        nomorKamarInput.addEventListener('input', updateAutoInfo);
-        namaLengkapInput.addEventListener('input', updateAutoInfo);
-
-        function syncFotoRequiredState() {
-            const isEditing = parseInt(editIndexInput.value, 10) >= 0;
-            const hasPhoto = Boolean(selectedPhotoDataUrl || (isEditing && existingPhotoUrl));
-            if (hasPhoto) {
-                selectedFileInfo.classList.remove('text-red-500');
-                selectedFileInfo.classList.add('text-emerald-700');
-            } else {
-                selectedFileInfo.textContent = 'Belum ada foto dipilih.';
-                selectedFileInfo.classList.remove('text-emerald-700');
-                selectedFileInfo.classList.add('text-slate-500');
-            }
-        }
-
-        // Hubungkan tombol Pilih File ke input file internal
-        btnPilihFile.addEventListener('click', () => fotoInput.click());
-
-        // Tangani pemilihan foto dari file internal / galeri
-        function handlePhotoSelection(e) {
-            const file = e.target.files[0];
-            if (!file) {
-                return;
-            }
-            selectedPhotoMime = file.type || 'image/jpeg';
-            selectedFileInfo.textContent = `File: ${file.name}`;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                selectedPhotoDataUrl = ev.target.result;
-                fotoPreview.src = selectedPhotoDataUrl;
-                fotoPreviewContainer.classList.remove('hidden');
-                syncFotoRequiredState();
-            };
-            reader.readAsDataURL(file);
-        }
-
-        fotoInput.addEventListener('change', handlePhotoSelection);
-
-        function clearSelectedPhoto() {
-            selectedPhotoDataUrl = '';
-            fotoInput.value = '';
-            if (parseInt(editIndexInput.value, 10) >= 0 && existingPhotoUrl) {
-                fotoPreview.src = existingPhotoUrl;
-                fotoPreviewContainer.classList.remove('hidden');
-                selectedFileInfo.textContent = 'Menggunakan foto tersimpan.';
-            } else {
-                existingPhotoUrl = '';
-                existingPhotoName = '';
-                fotoPreview.src = '';
-                fotoPreviewContainer.classList.add('hidden');
-            }
-            syncFotoRequiredState();
-        }
-
-        removeFotoBtn.addEventListener('click', () => {
-            existingPhotoUrl = '';
-            existingPhotoName = '';
-            selectedPhotoDataUrl = '';
-            fotoInput.value = '';
-            fotoPreview.src = '';
-            fotoPreviewContainer.classList.add('hidden');
-            syncFotoRequiredState();
+        nomorKamarInput.addEventListener('input', () => {
+            nomorKamarInput.value = normalizeRoomNumber(nomorKamarInput.value);
+            updateAutoInfo();
         });
 
         // Simpan data ke LocalStorage
@@ -633,7 +803,7 @@
             e.preventDefault();
 
             const editIdx = parseInt(editIndexInput.value, 10);
-            const nomorKamar = document.getElementById('nomorKamar').value.trim();
+            const nomorKamar = normalizeRoomNumber(document.getElementById('nomorKamar').value);
             const namaLengkap = document.getElementById('namaLengkap').value.trim();
             const hasPhoto = Boolean(selectedPhotoDataUrl || (editIdx >= 0 && existingPhotoUrl));
 
