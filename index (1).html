@@ -166,7 +166,7 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span id="btnSyncLabel">Sync</span>
+            <span id="btnSyncLabel">Refresh</span>
           </button>
 
           <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition">
@@ -336,12 +336,7 @@
                 <span>Buka Kamera</span>
               </button>
 
-              <button type="button" onclick="openTimestampCameraApp()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-sm font-medium transition" title="Buka aplikasi Timestamp Camera (Android)">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>App Timestamp Camera</span>
-              </button>
+    
             </div>
             <p class="mt-1.5 file-name-label text-xs text-slate-500">Belum ada foto dipilih.</p>
             <div class="mt-2 hidden preview-wrap flex items-center gap-3">
@@ -386,10 +381,7 @@
       container.appendChild(rowEl);
     }
 
-    function openTimestampCameraApp() {
-      // Langsung jalankan Android intent tanpa blokir user-agent (aman untuk HarmonyOS & mode desktop)
-      window.location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.jeyluta.timestampcamerafree;end";
-    }
+    
 
     function removeFormRow(rowId) {
       const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
