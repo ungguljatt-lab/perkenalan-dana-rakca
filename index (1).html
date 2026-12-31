@@ -928,15 +928,6 @@ function removeFormRow(rowId) {
           barEl.style.width = `${pct}%`;
         }
       }
-      for (let f = 2; f <= 8; f++) {
-        const pillEl = document.getElementById(`pill-${f}`);
-        if (pillEl) pillEl.textContent = floorCounts[f];
-        const barEl = document.getElementById(`bar-${f}`);
-        if (barEl) {
-          const pct = records.length > 0 ? Math.round((floorCounts[f] / maxFloor) * 100) : 0;
-          barEl.style.width = `${pct}%`;
-        }
-      }
 
       const filtered = records.filter(r =>
         r.nama.toLowerCase().includes(search) || String(r.kamar).includes(search)
