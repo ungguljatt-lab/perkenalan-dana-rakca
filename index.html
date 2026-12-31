@@ -6,6 +6,11 @@
     <title>Data Perkenalan - Tower Dana Rakca</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- SheetJS untuk membaca file Excel (.xlsx) daftar penghuni -->
@@ -32,6 +37,12 @@
             background: #cbd5e1;
             border-radius: 4px;
         }
+        .dark .table-container::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .dark .table-container::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
         /* Header menggunakan foto Tower Asrama Dana Rakca dengan overlay gelap transparan */
         .hero-header {
             background-image:
@@ -43,7 +54,7 @@
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
     <!-- Header -->
     <header class="hero-header text-white shadow-md">
@@ -62,46 +73,54 @@
                     <span>Perkenalan Tower Dana Rakca</span>
                 </h1>
             </div>
-            <div class="relative flex flex-col items-center sm:items-end">
-                <button type="button" id="totalCountBtn" class="flex items-center gap-2 bg-slate-900/50 backdrop-blur-sm hover:bg-slate-900/70 px-3.5 py-1.5 rounded-full text-sm font-medium border border-white/30 transition-all shadow-sm active:scale-95 cursor-pointer" title="Klik untuk melihat rincian per lantai">
-                    <i data-lucide="users" class="w-4 h-4"></i>
-                    <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
-                    <i data-lucide="chevron-down" id="totalCountChevron" class="w-4 h-4 transition-transform duration-200"></i>
+            <div class="relative flex items-center gap-2">
+                <!-- Tombol Toggle Mode Gelap / Terang -->
+                <button type="button" id="themeToggleBtn" class="flex items-center gap-1.5 bg-slate-900/50 backdrop-blur-sm hover:bg-slate-900/70 px-3 py-1.5 rounded-full text-sm font-medium border border-white/30 transition-all shadow-sm active:scale-95 cursor-pointer" title="Ganti Mode Gelap / Terang">
+                    <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+                    <span id="themeText" class="hidden md:inline text-xs">Gelap</span>
                 </button>
-                <!-- Dropdown rincian jumlah teman per DR-2 s.d. DR-8 -->
-                <div id="drBreakdown" class="hidden absolute top-full right-0 mt-2 z-50 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-3 w-52">
-                    <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-1 mb-2 flex items-center justify-between">
-                        <span>Rincian Per Lantai</span>
-                        <i data-lucide="building-2" class="w-3.5 h-3.5 text-blue-600"></i>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 text-xs font-medium">
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                            <span class="text-slate-600">DR-2</span>
-                            <strong id="count-DR-2" class="text-blue-700">0</strong>
+
+                <div class="relative flex flex-col items-center sm:items-end">
+                    <button type="button" id="totalCountBtn" class="flex items-center gap-2 bg-slate-900/50 backdrop-blur-sm hover:bg-slate-900/70 px-3.5 py-1.5 rounded-full text-sm font-medium border border-white/30 transition-all shadow-sm active:scale-95 cursor-pointer" title="Klik untuk melihat rincian per lantai">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
+                        <i data-lucide="chevron-down" id="totalCountChevron" class="w-4 h-4 transition-transform duration-200"></i>
+                    </button>
+                    <!-- Dropdown rincian jumlah teman per DR-2 s.d. DR-8 -->
+                    <div id="drBreakdown" class="hidden absolute top-full right-0 mt-2 z-50 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-3 w-52">
+                        <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1 mb-2 flex items-center justify-between">
+                            <span>Rincian Per Lantai</span>
+                            <i data-lucide="building-2" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
                         </div>
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                            <span class="text-slate-600">DR-3</span>
-                            <strong id="count-DR-3" class="text-blue-700">0</strong>
-                        </div>
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                            <span class="text-slate-600">DR-4</span>
-                            <strong id="count-DR-4" class="text-blue-700">0</strong>
-                        </div>
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                            <span class="text-slate-600">DR-5</span>
-                            <strong id="count-DR-5" class="text-blue-700">0</strong>
-                        </div>
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                            <span class="text-slate-600">DR-6</span>
-                            <strong id="count-DR-6" class="text-blue-700">0</strong>
-                        </div>
-                        <div class="flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                            <span class="text-slate-600">DR-7</span>
-                            <strong id="count-DR-7" class="text-blue-700">0</strong>
-                        </div>
-                        <div class="col-span-2 flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                            <span class="text-slate-600">DR-8</span>
-                            <strong id="count-DR-8" class="text-blue-700">0</strong>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-medium">
+                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-slate-600 dark:text-slate-300">DR-2</span>
+                                <strong id="count-DR-2" class="text-blue-700 dark:text-blue-400">0</strong>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-slate-600 dark:text-slate-300">DR-3</span>
+                                <strong id="count-DR-3" class="text-blue-700 dark:text-blue-400">0</strong>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-slate-600 dark:text-slate-300">DR-4</span>
+                                <strong id="count-DR-4" class="text-blue-700 dark:text-blue-400">0</strong>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-slate-600 dark:text-slate-300">DR-5</span>
+                                <strong id="count-DR-5" class="text-blue-700 dark:text-blue-400">0</strong>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-slate-600 dark:text-slate-300">DR-6</span>
+                                <strong id="count-DR-6" class="text-blue-700 dark:text-blue-400">0</strong>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-slate-600 dark:text-slate-300">DR-7</span>
+                                <strong id="count-DR-7" class="text-blue-700 dark:text-blue-400">0</strong>
+                            </div>
+                            <div class="col-span-2 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <span class="text-slate-600 dark:text-slate-300">DR-8</span>
+                                <strong id="count-DR-8" class="text-blue-700 dark:text-blue-400">0</strong>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -121,67 +140,67 @@
         </div>
 
         <!-- Modal Konfirmasi Hapus (Pengganti confirm) -->
-        <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-            <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
-                <div class="flex items-center gap-3 text-red-600 mb-3">
-                    <div class="bg-red-100 p-2 rounded-full">
+        <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl">
+                <div class="flex items-center gap-3 text-red-600 dark:text-red-400 mb-3">
+                    <div class="bg-red-100 dark:bg-red-950/60 p-2 rounded-full">
                         <i data-lucide="alert-triangle" class="w-6 h-6"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-slate-900" id="confirmTitle">Hapus Data?</h3>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white" id="confirmTitle">Hapus Data?</h3>
                 </div>
-                <p class="text-sm text-slate-600 mb-6" id="confirmDesc">Data yang dihapus tidak dapat dikembalikan.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300 mb-6" id="confirmDesc">Data yang dihapus tidak dapat dikembalikan.</p>
                 <div class="flex justify-end gap-3">
-                    <button id="cancelConfirmBtn" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+                    <button id="cancelConfirmBtn" class="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">Batal</button>
                     <button id="okConfirmBtn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-xl transition">Ya, Hapus</button>
                 </div>
             </div>
         </div>
 
         <!-- Bagian 1: Form Input -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <!-- Baris Atas: Tombol Data Penghuni & Hubungkan GDrive di pojok kanan atas -->
-            <div class="bg-slate-50 px-5 pt-4 pb-2 flex justify-end">
-                <div class="flex flex-col items-end gap-2">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-200">
+            <!-- Baris Atas: Tombol Hubungkan GDrive (kiri) sejajar dengan Data Penghuni (kanan) -->
+            <div class="bg-slate-50 dark:bg-slate-800/60 px-5 pt-4 pb-2 flex justify-between items-center gap-2">
+                <button type="button" id="toggleGasBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0">
+                    <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                    <span id="gasStatusText">Hubungkan GDrive</span>
+                </button>
+                <div>
                     <input type="file" id="importDirInput" accept=".xlsx,.xls,.csv" class="hidden">
-                    <button type="button" id="importDirBtn" class="text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-indigo-200 border-b-2 border-b-indigo-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm" title="Impor daftar nama & nomor kamar dari Excel">
+                    <button type="button" id="importDirBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0" title="Impor daftar nama & nomor kamar dari Excel">
                         <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                         <span id="dirStatusText">Data Penghuni</span>
                     </button>
-                    <button type="button" id="toggleGasBtn" class="text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-blue-200 border-b-2 border-b-blue-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm">
-                        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-                        <span id="gasStatusText">Hubungkan GDrive</span>
-                    </button>
                 </div>
             </div>
-            <div class="bg-slate-50 border-b border-slate-200 px-5 pb-4 pt-1 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <i data-lucide="user-plus" class="w-5 h-5 text-blue-600"></i>
+            <div class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-5 pb-4 pt-1 flex flex-row justify-between items-center gap-3">
+                <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
                     <span id="formTitle">Data Teman Baru</span>
                 </h2>
-                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-                    <button type="button" id="resetBtn" class="text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-slate-300 border-b-2 border-b-slate-400 shadow-sm hover:shadow active:translate-y-0">
+                <div class="flex flex-wrap items-center gap-2 justify-end shrink-0">
+                    <button type="button" id="resetBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0">
                         <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                         <span>Reset Form</span>
                     </button>
-                    <button id="cancelEditBtn" class="hidden text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition">
+                    <button id="cancelEditBtn" class="hidden text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 hover:bg-red-100 dark:hover:bg-red-900/60 px-3 py-1.5 rounded-lg transition">
                         Batal Edit
                     </button>
                 </div>
             </div>
 
             <!-- Panel Pengaturan Google Apps Script URL -->
-            <div id="gasConfigPanel" class="hidden bg-blue-50/70 border-b border-blue-100 px-5 py-4">
-                <label for="gasUrlInput" class="block text-xs font-bold text-blue-900 mb-1">
+            <div id="gasConfigPanel" class="hidden bg-blue-50/70 dark:bg-blue-950/40 border-b border-blue-100 dark:border-blue-900/60 px-5 py-4">
+                <label for="gasUrlInput" class="block text-xs font-bold text-blue-900 dark:text-blue-300 mb-1">
                     URL Web App Google Apps Script (untuk Auto-Save ke Google Drive & Sheets)
                 </label>
                 <div class="flex flex-col sm:flex-row gap-2">
                     <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/....../exec"
-                        class="flex-grow px-3 py-2 rounded-xl border border-blue-200 focus:ring-2 focus:ring-blue-500 outline-none text-xs bg-white">
+                        class="flex-grow px-3 py-2 rounded-xl border border-blue-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
                     <button type="button" id="saveGasUrlBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition whitespace-nowrap">
                         Simpan Koneksi
                     </button>
                 </div>
-                <p class="text-[11px] text-blue-700 mt-1.5">
+                <p class="text-[11px] text-blue-700 dark:text-blue-300 mt-1.5">
                     Tempel URL hasil Deploy dari file <code>google_apps_script.js</code>. Jika dikosongkan, data tetap tersimpan aman di perangkat ini (lokal).
                 </p>
             </div>
@@ -191,9 +210,9 @@
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                     <!-- Upload Bukti Foto Timestamp (Paling Atas) -->
-                    <div class="md:col-span-2 pb-4 border-b border-slate-100">
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                            <i data-lucide="camera" class="w-4 h-4 text-blue-600"></i>
+                    <div class="md:col-span-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+                            <i data-lucide="camera" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
                             Bukti Foto Timestamp
                         </label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
@@ -206,23 +225,11 @@
                                     <i data-lucide="folder-up" class="w-4 h-4"></i>
                                     <span>Pilih File</span>
                                 </button>
-                                <p id="selectedFileInfo" class="text-[11px] text-slate-500 mt-1.5">Belum ada foto dipilih.</p>
-
-                                <!-- Info Deteksi Folder & Nama File Otomatis -->
-                                <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-slate-500">Folder Google Drive:</span>
-                                <!-- Info Deteksi Nama File Otomatis -->
-                                <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-slate-500">Nama File:</span>
-                                        <span id="autoFilenamePreview" class="font-semibold text-slate-800 truncate max-w-[200px]">-</span>
-                                    </div>
-                                </div>
+                                <p id="selectedFileInfo" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Belum ada foto dipilih.</p>
                             </div>
 
                             <!-- Preview Foto -->
-                            <div id="fotoPreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-h-48 flex items-center justify-center">
+                            <div id="fotoPreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 max-h-48 flex items-center justify-center">
                                 <img id="fotoPreview" src="" alt="Preview Foto Timestamp" class="w-full h-40 object-cover">
                                 <button type="button" id="removeFotoBtn" class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-lg shadow transition" title="Hapus foto">
                                     <i data-lucide="x" class="w-4 h-4"></i>
@@ -233,23 +240,23 @@
 
                     <!-- Nama Lengkap -->
                     <div class="relative">
-                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center flex-wrap gap-1.5">
+                        <label for="namaLengkap" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center flex-wrap gap-1.5">
                             <span>Nama Lengkap</span>
-                            <span id="duplicateBadge" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md hidden inline-flex items-center gap-1">
+                            <span id="duplicateBadge" class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 px-1.5 py-0.5 rounded-md hidden inline-flex items-center gap-1">
                                 <i data-lucide="check-circle-2" class="w-3 h-3"></i> Sudah Tercatat
                             </span>
                         </label>
                         <input type="text" id="namaLengkap" required autocomplete="off" placeholder="Ketik 2-3 huruf nama..."
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
                         <!-- Dropdown hasil pencarian otomatis -->
-                        <div id="namaSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                        <div id="namaSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700"></div>
                     </div>
 
                     <!-- Nomor Kamar -->
                     <div>
-                        <label for="nomorKamar" class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor Kamar</label>
+                        <label for="nomorKamar" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Nomor Kamar</label>
                         <input type="text" id="nomorKamar" required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition text-sm">
                     </div>
 
                     <!-- Field Tambahan (Disembunyikan) -->
@@ -286,14 +293,14 @@
                 </div>
 
                 <!-- Antrean Draft (Add More) sebelum Upload ke Spreadsheet -->
-                <div id="queueSection" class="hidden mt-6 pt-5 border-t border-slate-200">
+                <div id="queueSection" class="hidden mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-3">
                         <div>
-                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
-                                <i data-lucide="layers" class="w-4 h-4 text-indigo-600"></i>
+                            <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                                <i data-lucide="layers" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
                                 Antrean Upload (<span id="queueCount">0</span> Data)
                             </h3>
-                            <p class="text-[11px] text-slate-500">Data ini belum diunggah ke Spreadsheet/Drive. Klik tombol di kanan untuk mengunggah semua sekaligus.</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Data ini belum diunggah ke Spreadsheet/Drive. Klik tombol di kanan untuk mengunggah semua sekaligus.</p>
                         </div>
                         <button type="button" id="uploadQueueBtn" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 border border-emerald-700 border-b-2 border-b-emerald-800 shadow-sm">
                             <i data-lucide="cloud-upload" class="w-4 h-4"></i>
@@ -306,11 +313,11 @@
         </section>
 
         <!-- Bagian 2: Database / Spreadsheet View -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-200">
+            <div class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-5 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <i data-lucide="table" class="w-5 h-5 text-emerald-600"></i>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <i data-lucide="table" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
                         Data Perkenalan
                     </h2>
                 </div>
@@ -320,12 +327,12 @@
                     <div class="relative flex-grow md:w-56">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                         <input type="text" id="searchInput" placeholder="Cari nama atau kamar..."
-                            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
                     </div>
 
                     <button id="exportCsvBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                         <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Export</span>
+                        <span>Unduh Data</span>
                     </button>
 
                     <button id="clearAllBtn" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-red-700 border-b-4 border-b-red-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm" title="Hapus semua data">
@@ -339,7 +346,7 @@
             <div class="table-container overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                        <tr class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
                             <th class="py-3 px-4 font-semibold w-12 text-center">No</th>
                             <th class="py-3 px-4 font-semibold">Nama Lengkap</th>
                             <th class="py-3 px-4 font-semibold">Nomor Kamar</th>
@@ -347,7 +354,7 @@
                             <th class="py-3 px-4 font-semibold text-center w-24">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody id="tableBody" class="divide-y divide-slate-200 text-sm">
+                    <tbody id="tableBody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
                         <!-- Data akan dirender di sini oleh JavaScript -->
                     </tbody>
                 </table>
@@ -355,19 +362,19 @@
 
             <!-- Empty State -->
             <div id="emptyState" class="py-12 px-4 text-center hidden">
-                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-slate-100 text-slate-400 mb-3">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mb-3">
                     <i data-lucide="folder-open" class="w-7 h-7"></i>
                 </div>
-                <h3 class="text-sm font-bold text-slate-700">Belum ada data perkenalan</h3>
-                <p class="text-xs text-slate-500 mt-1">Silakan isi form di atas untuk mulai mencatat teman satu tower Dana Rakca.</p>
+                <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">Belum ada data perkenalan</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Silakan isi form di atas untuk mulai mencatat teman satu tower Dana Rakca.</p>
             </div>
         </section>
 
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 mt-8 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 dark:text-slate-400">
             Dibuat untuk memudahkan tugas perkenalan Tower Dana Rakca &bull; 2026
         </div>
     </footer>
@@ -380,7 +387,7 @@
         const STORAGE_KEY = 'dana_rakca_perkenalan_v1';
         const GAS_URL_KEY = 'dana_rakca_gas_url_v1';
         const DIRECTORY_KEY = 'dana_rakca_directory_v1';
-
+        const THEME_KEY = 'dana_rakca_theme_v1';
         // Daftar penghuni bawaan (bisa diisi langsung di sini atau lewat tombol "Impor Daftar Penghuni")
         let residentDirectory = [];
 
@@ -401,6 +408,9 @@
         const totalCountBtn = document.getElementById('totalCountBtn');
         const totalCountChevron = document.getElementById('totalCountChevron');
         const drBreakdown = document.getElementById('drBreakdown');
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
         const searchInput = document.getElementById('searchInput');
         const exportCsvBtn = document.getElementById('exportCsvBtn');
         const clearAllBtn = document.getElementById('clearAllBtn');
@@ -434,7 +444,6 @@
         const fotoPreviewContainer = document.getElementById('fotoPreviewContainer');
         const fotoPreview = document.getElementById('fotoPreview');
         const removeFotoBtn = document.getElementById('removeFotoBtn');
-        const autoFilenamePreview = document.getElementById('autoFilenamePreview');
 
         // Toast Elements
         const toast = document.getElementById('toast');
@@ -447,6 +456,34 @@
         const confirmDesc = document.getElementById('confirmDesc');
         const cancelConfirmBtn = document.getElementById('cancelConfirmBtn');
         const okConfirmBtn = document.getElementById('okConfirmBtn');
+
+        // Pengaturan Mode Gelap / Mode Terang
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            themeText.textContent = isDark ? 'Terang' : 'Gelap';
+            lucide.createIcons();
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            if (savedTheme === 'dark' || savedTheme === 'light') {
+                applyTheme(savedTheme);
+            } else {
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                applyTheme(prefersDark ? 'dark' : 'light');
+            }
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            const nextTheme = isCurrentlyDark ? 'light' : 'dark';
+            localStorage.setItem(THEME_KEY, nextTheme);
+            applyTheme(nextTheme);
+        });
+
+        initTheme();
 
         // Muat data dari LocalStorage saat halaman dibuka
         function loadData() {
@@ -599,14 +636,14 @@
                 const recorded = isNameRecorded(item.nama);
                 return `
                 <button type="button" data-nama="${escapeHtml(item.nama)}" data-kamar="${escapeHtml(item.kamar)}"
-                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 transition flex items-center justify-between gap-2 text-sm ${recorded ? 'bg-emerald-50/50' : ''}">
-                    <span class="font-medium text-slate-800 truncate flex items-center gap-1.5">
+                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 dark:hover:bg-slate-700 transition flex items-center justify-between gap-2 text-sm ${recorded ? 'bg-emerald-50/50 dark:bg-emerald-950/30' : ''}">
+                    <span class="font-medium text-slate-800 dark:text-slate-100 truncate flex items-center gap-1.5">
                         ${recorded ? '<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-bold shrink-0" title="Sudah Tercatat">✓</span>' : ''}
                         <span class="truncate">${escapeHtml(item.nama)}</span>
                     </span>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        ${recorded ? '<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Tercatat</span>' : ''}
-                        <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-lg">${escapeHtml(item.kamar)}</span>
+                        ${recorded ? '<span class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 rounded">Tercatat</span>' : ''}
+                        <span class="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/60 px-2 py-0.5 rounded-lg">${escapeHtml(item.kamar)}</span>
                     </div>
                 </button>
             `;
@@ -653,12 +690,12 @@
         function updateGasStatusUI(url) {
             if (url && url.startsWith('http')) {
                 gasStatusText.textContent = 'GDrive Terhubung';
-                toggleGasBtn.classList.remove('text-blue-700', 'bg-blue-50', 'hover:bg-blue-100', 'border-blue-200', 'border-b-blue-300');
-                toggleGasBtn.classList.add('text-emerald-700', 'bg-emerald-50', 'hover:bg-emerald-100', 'border-emerald-200', 'border-b-emerald-300');
+                toggleGasBtn.classList.remove('text-slate-700', 'dark:text-slate-200', 'bg-white', 'dark:bg-slate-800', 'hover:bg-slate-100', 'dark:hover:bg-slate-700', 'border-slate-300', 'dark:border-slate-600', 'border-b-slate-400', 'dark:border-b-slate-950');
+                toggleGasBtn.classList.add('text-emerald-700', 'dark:text-emerald-300', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'hover:bg-emerald-100', 'dark:hover:bg-emerald-900/60', 'border-emerald-200', 'dark:border-emerald-800', 'border-b-emerald-300', 'dark:border-b-emerald-950');
             } else {
                 gasStatusText.textContent = 'Hubungkan GDrive';
-                toggleGasBtn.classList.add('text-blue-700', 'bg-blue-50', 'hover:bg-blue-100', 'border-blue-200', 'border-b-blue-300');
-                toggleGasBtn.classList.remove('text-emerald-700', 'bg-emerald-50', 'hover:bg-emerald-100', 'border-emerald-200', 'border-b-emerald-300');
+                toggleGasBtn.classList.add('text-slate-700', 'dark:text-slate-200', 'bg-white', 'dark:bg-slate-800', 'hover:bg-slate-100', 'dark:hover:bg-slate-700', 'border-slate-300', 'dark:border-slate-600', 'border-b-slate-400', 'dark:border-b-slate-950');
+                toggleGasBtn.classList.remove('text-emerald-700', 'dark:text-emerald-300', 'bg-emerald-50', 'dark:bg-emerald-950/60', 'hover:bg-emerald-100', 'dark:hover:bg-emerald-900/60', 'border-emerald-200', 'dark:border-emerald-800', 'border-b-emerald-300', 'dark:border-b-emerald-950');
             }
         }
 
@@ -749,9 +786,7 @@
         }
 
         function updateAutoInfo() {
-            const kamar = normalizeRoomNumber(nomorKamarInput.value);
-            const nama = namaLengkapInput.value.trim();
-            autoFilenamePreview.textContent = buildFileName(kamar, nama);
+            // Preview nama file & folder disembunyikan agar tampilan lebih simpel
         }
 
         // Karena tombol Reset Form dipindah ke luar <form>, hubungkan event click-nya manual
@@ -875,30 +910,28 @@
 
             filtered.forEach((item, idx) => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-blue-50/40 transition-colors';
-                const folderName = item.folder || detectFolder(item.nomorKamar) || '-';
+                tr.className = 'hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors';
                 const fotoBadge = item.fotoUrl
-                    ? `<a href="${escapeHtml(item.fotoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition border border-emerald-200">
+                    ? `<a href="${escapeHtml(item.fotoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold transition border border-emerald-200 dark:border-emerald-800">
                             <i data-lucide="image" class="w-3.5 h-3.5"></i> Lihat
                        </a>`
-                    : (item.namaFileFoto ? `<span class="text-[11px] text-slate-500 font-medium">${escapeHtml(item.namaFileFoto)}</span>` : `<span class="text-xs text-slate-400">-</span>`);
+                    : (item.namaFileFoto ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(item.namaFileFoto)}</span>` : `<span class="text-xs text-slate-400">-</span>`);
 
                 tr.innerHTML = `
-                    <td class="py-3 px-4 text-center font-medium text-slate-500">${idx + 1}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(item.namaLengkap)}</td>
+                    <td class="py-3 px-4 text-center font-medium text-slate-500 dark:text-slate-400">${idx + 1}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(item.namaLengkap)}</td>
                     <td class="py-3 px-4">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-100 text-blue-800">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">
                             ${escapeHtml(item.nomorKamar)}
                         </span>
-                        <div class="text-[10px] text-slate-500 mt-0.5 font-medium">Folder: ${escapeHtml(folderName)}</div>
                     </td>
                     <td class="py-3 px-4 text-center">${fotoBadge}</td>
                     <td class="py-3 px-4 text-center">
                         <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="editEntry(${item.originalIndex})" class="p-1.5 text-blue-600 hover:bg-blue-100 rounded-lg transition" title="Edit">
+                            <button onclick="editEntry(${item.originalIndex})" class="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950 rounded-lg transition" title="Edit">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="deleteEntry(${item.originalIndex})" class="p-1.5 text-red-600 hover:bg-red-100 rounded-lg transition" title="Hapus">
+                            <button onclick="deleteEntry(${item.originalIndex})" class="p-1.5 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950 rounded-lg transition" title="Hapus">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -1072,13 +1105,13 @@
             }
             queueSection.classList.remove('hidden');
             queueList.innerHTML = pendingQueue.map((item, idx) => `
-                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <img src="${item.photoDataUrl}" alt="${escapeHtml(item.namaLengkap)}" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0">
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <img src="${item.photoDataUrl}" alt="${escapeHtml(item.namaLengkap)}" class="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0">
                     <div class="min-w-0 flex-grow">
-                        <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.namaLengkap)}</div>
-                        <div class="text-[11px] text-slate-500">Kamar <strong class="text-blue-700">${escapeHtml(item.nomorKamar)}</strong> &bull; ${escapeHtml(item.folder)}</div>
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.namaLengkap)}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Kamar <strong class="text-blue-700 dark:text-blue-400">${escapeHtml(item.nomorKamar)}</strong> &bull; ${escapeHtml(item.folder)}</div>
                     </div>
-                    <button type="button" onclick="removeFromQueue(${idx})" class="p-1.5 text-red-500 hover:bg-red-100 rounded-lg transition shrink-0" title="Hapus dari antrean">
+                    <button type="button" onclick="removeFromQueue(${idx})" class="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950 rounded-lg transition shrink-0" title="Hapus dari antrean">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
