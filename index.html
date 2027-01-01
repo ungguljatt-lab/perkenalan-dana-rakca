@@ -70,7 +70,7 @@
                         <path d="M10 14h4"/>
                         <path d="M10 18h4"/>
                     </svg>
-                    <span>Jatt Stamp</span>
+                    <span>Perkenalan Tower Dana Rakca</span>
                 </h1>
             </div>
             <div class="relative flex items-center gap-2">
@@ -774,19 +774,33 @@
             const stopWords = new Set(['m', 'muh', 'muhammad', 'moh', 'mohamad', 'ach', 'ahmad', 'abdul', 'nur', 'siti', 'putri', 'putra', 'bin', 'binti']);
             const allRecorded = [...contacts, ...pendingQueue];
 
+            const getTokens = (str) => str.split(' ').filter((w) => w.length > 2 && !stopWords.has(w));
+            const tTokens = getTokens(target);
+
             return allRecorded.some((item) => {
                 const recordedName = normalizeName(item.namaLengkap);
                 const recordedRoom = normalizeRoomNumber(item.nomorKamar);
                 if (!recordedName) return false;
 
+                // 1. Sama persis setelah dinormalisasi
                 if (recordedName === target) return true;
-                if (targetRoom && recordedRoom && targetRoom === recordedRoom) {
+
+                // 2. Salah satu memuat nama lainnya (cukup panjang agar tidak salah cocok nama pendek)
+                if (recordedName.length >= 6 && target.length >= 6) {
                     if (recordedName.includes(target) || target.includes(recordedName)) return true;
-                    const tTokens = target.split(' ').filter((w) => w.length > 2 && !stopWords.has(w));
-                    const rTokens = recordedName.split(' ').filter((w) => w.length > 2 && !stopWords.has(w));
-                    const overlap = tTokens.filter((w) => rTokens.includes(w));
-                    if (overlap.length >= 2) return true;
                 }
+
+                const rTokens = getTokens(recordedName);
+                const overlap = tTokens.filter((w) => rTokens.includes(w));
+
+                // 3. Jika nomor kamar sama, cukup 1 kata unik yang cocok (atau 2 kata umum)
+                if (targetRoom && recordedRoom && targetRoom === recordedRoom) {
+                    if (overlap.length >= 1) return true;
+                }
+
+                // 4. Meskipun nomor kamar kosong/berbeda (misal typo 1 digit), anggap sama jika >= 2 kata penting cocok
+                if (overlap.length >= 2) return true;
+
                 return false;
             });
         }
