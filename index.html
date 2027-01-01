@@ -206,16 +206,16 @@
             </div>
 
             <!-- Panel Kontrol Bawah: Simpan Galeri & Tombol Ambil Gambar -->
-            <div class="relative z-10 flex items-center justify-between px-5 py-4 bg-black/95 border-t border-white/10 shrink-0 gap-3">
-                <button type="button" id="saveGalleryToggleBtn" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition" title="Simpan salinan foto ke galeri perangkat">
-                    <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
-                    <span id="saveGalleryLabel">Simpan Galeri: ON</span>
+            <div class="relative z-10 flex items-center justify-between px-6 py-4 bg-black/95 border-t border-white/10 shrink-0 gap-3">
+                <button type="button" id="saveGalleryToggleBtn" class="w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white border border-emerald-400/60 transition" title="Simpan Galeri: ON" aria-label="Simpan Galeri">
+                    <i data-lucide="download" id="saveGalleryIcon" class="w-5 h-5 text-emerald-400"></i>
                 </button>
 
-                <button type="button" id="capturePhotoBtn" class="px-5 py-2.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm active:scale-95 transition shadow-lg flex items-center gap-2" title="Ambil Gambar">
-                    <span class="w-4 h-4 rounded-full bg-blue-600 inline-block"></span>
-                    <span>Ambil Gambar</span>
+                <button type="button" id="capturePhotoBtn" class="w-16 h-16 rounded-full bg-white hover:bg-slate-100 border-4 border-slate-400 active:scale-95 transition shadow-lg flex items-center justify-center" title="Ambil Gambar" aria-label="Ambil Gambar">
+                    <span class="w-12 h-12 rounded-full bg-blue-600 inline-block"></span>
                 </button>
+
+                <div class="w-12 h-12 shrink-0" aria-hidden="true"></div>
             </div>
         </div>
 
@@ -539,7 +539,6 @@
         const closeCameraBtn = document.getElementById('closeCameraBtn');
         const switchCameraBtn = document.getElementById('switchCameraBtn');
         const saveGalleryToggleBtn = document.getElementById('saveGalleryToggleBtn');
-        const saveGalleryLabel = document.getElementById('saveGalleryLabel');
         const capturePhotoBtn = document.getElementById('capturePhotoBtn');
         const wmTime = document.getElementById('wmTime');
         const wmDate = document.getElementById('wmDate');
@@ -1384,13 +1383,26 @@
             cameraModal.classList.remove('hidden');
             cameraModal.classList.add('flex');
             lucide.createIcons();
-            await enterCameraFullscreen();
             try {
                 await startCamera(currentFacingMode);
             } catch (err) {
                 console.warn('Akses kamera live gagal, fallback ke input kamera bawaan:', err);
                 closeCameraModal();
                 cameraInput.click();
+            }
+        });
+
+        closeCameraBtn.addEventListener('click', closeCameraModal);
+
+        saveGalleryToggleBtn.addEventListener('click', () => {
+            saveToGalleryEnabled = !saveToGalleryEnabled;
+            saveGalleryToggleBtn.title = `Simpan Galeri: ${saveToGalleryEnabled ? 'ON' : 'OFF'}`;
+            saveGalleryToggleBtn.classList.toggle('border-emerald-400/60', saveToGalleryEnabled);
+            saveGalleryToggleBtn.classList.toggle('border-white/20', !saveToGalleryEnabled);
+            const iconEl = document.getElementById('saveGalleryIcon');
+            if (iconEl) {
+                iconEl.classList.toggle('text-emerald-400', saveToGalleryEnabled);
+                iconEl.classList.toggle('text-slate-400', !saveToGalleryEnabled);
             }
         });
 
