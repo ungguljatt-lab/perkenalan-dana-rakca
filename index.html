@@ -70,7 +70,7 @@
                         <path d="M10 14h4"/>
                         <path d="M10 18h4"/>
                     </svg>
-                    <span>JATT STAMP</span>
+                    <span>Jatt Stamp</span>
                 </h1>
             </div>
             <div class="relative flex items-center gap-2">
@@ -182,7 +182,7 @@
                 <button type="button" id="closeCameraBtn" class="text-white bg-white/15 hover:bg-white/25 backdrop-blur-sm p-2 rounded-full transition" title="Tutup Kamera">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
-                <span class="text-white/90 text-xs font-medium tracking-wide">Kamera Timestamp</span>
+                <span class="text-white/90 text-xs font-medium tracking-wide">Kamera Timestamp (3:4)</span>
                 <button type="button" id="switchCameraBtn" class="text-white bg-white/15 hover:bg-white/25 backdrop-blur-sm p-2 rounded-full transition" title="Ganti Kamera Depan/Belakang">
                     <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                 </button>
@@ -916,38 +916,86 @@
                     </div>
                 `;
             } else {
-                const unrecorded = residentDirectory
-                    .filter(item => detectFolder(item.kamar) === drFloor && !isNameRecorded(item.nama, item.kamar))
+                const floorResidents = residentDirectory
+                    .filter(item => detectFolder(item.kamar) === drFloor);
+                const recordedFromDir = floorResidents
+                    .filter(item => isNameRecorded(item.nama, item.kamar));
+                const unrecorded = floorResidents
+                    .filter(item => !isNameRecorded(item.nama, item.kamar))
                     .sort((a, b) => a.kamar.localeCompare(b.kamar, 'id', { numeric: true }) || a.nama.localeCompare(b.nama, 'id'));
 
-                unrecordedSubtitle.textContent = `${unrecorded.length} orang belum tercatat di ${drFloor}`;
+                // Cek data di tabel/antrean pada lantai ini yang ejaan namanya tidak cocok 100% dengan Excel
+                const dirNameSet = new Set(floorResidents.map(item => normalizeName(item.nama)));
+                const unmatchedRecorded = [...contacts, ...pendingQueue]
+                    .filter(item => {
+                        const folder = item.folder || detectFolder(item.nomorKamar);
+                        return folder === drFloor && !dirNameSet.has(normalizeName(item.namaLengkap));
+                    });
+
+                const totalFloor = floorResidents.length;
+                const recordedCount = recordedFromDir.length;
+                const unrecordedCount = unrecorded.length;
+
+                unrecordedSubtitle.textContent = `Total ${totalFloor} = ${recordedCount} Tercatat + ${unrecordedCount} Belum Tercatat`;
+
+                let html = `
+                    <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+                        <div class="rounded-xl bg-slate-100 dark:bg-slate-800 px-2 py-2 border border-slate-200 dark:border-slate-700">
+                            <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Total</div>
+                            <div class="text-sm font-bold text-slate-900 dark:text-white">${totalFloor}</div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 px-2 py-2 border border-emerald-200 dark:border-emerald-800">
+                            <div class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 uppercase">Tercatat</div>
+                            <div class="text-sm font-bold text-emerald-700 dark:text-emerald-300">${recordedCount}</div>
+                        </div>
+                        <div class="rounded-xl bg-amber-50 dark:bg-amber-950/50 px-2 py-2 border border-amber-200 dark:border-amber-800">
+                            <div class="text-[10px] font-semibold text-amber-700 dark:text-amber-300 uppercase">Belum</div>
+                            <div class="text-sm font-bold text-amber-700 dark:text-amber-300">${unrecordedCount}</div>
+                        </div>
+                    </div>
+                `;
+
+                if (unmatchedRecorded.length > 0) {
+                    html += `
+                        <div class="mb-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/70 p-3">
+                            <div class="text-[11px] font-bold text-red-700 dark:text-red-300 mb-1">
+                                Selisih Ejaan (${unmatchedRecorded.length} data di tabel/antrean tidak cocok 100% dengan Excel):
+                            </div>
+                            <ul class="space-y-0.5 text-xs text-red-700/90 dark:text-red-200/90 list-disc list-inside">
+                                ${unmatchedRecorded.map(item => `<li>${escapeHtml(item.namaLengkap)} (${escapeHtml(item.nomorKamar)})</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
 
                 if (unrecorded.length === 0) {
-                    unrecordedList.innerHTML = `
-                        <div class="text-center py-8 px-4 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
+                    html += `
+                        <div class="text-center py-6 px-4 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
                             Semua penghuni ${escapeHtml(drFloor)} sudah tercatat! 🎉
                         </div>
                     `;
                 } else {
-                    unrecordedList.innerHTML = unrecorded.map(item => `
+                    html += unrecorded.map(item => `
                         <button type="button" data-nama="${escapeHtml(item.nama)}" data-kamar="${escapeHtml(item.kamar)}"
                             class="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
                             <span class="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.nama)}</span>
                             <span class="text-xs font-bold text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-900/60 px-2.5 py-0.5 rounded-lg shrink-0">${escapeHtml(item.kamar)}</span>
                         </button>
                     `).join('');
-
-                    unrecordedList.querySelectorAll('button').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            namaLengkapInput.value = btn.getAttribute('data-nama') || '';
-                            nomorKamarInput.value = normalizeRoomNumber(btn.getAttribute('data-kamar') || '');
-                            updateAutoInfo();
-                            updateDuplicateBadge();
-                            closeUnrecordedModal();
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        });
-                    });
                 }
+
+                unrecordedList.innerHTML = html;
+
+                unrecordedList.querySelectorAll('button').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        namaLengkapInput.value = btn.getAttribute('data-nama') || '';
+                        nomorKamarInput.value = normalizeRoomNumber(btn.getAttribute('data-kamar') || '');
+                        updateAutoInfo();
+                        updateDuplicateBadge();
+                        closeUnrecordedModal();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    });
+                });
             }
 
             unrecordedModal.classList.remove('hidden');
