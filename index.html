@@ -178,35 +178,43 @@
         <!-- Modal Kamera Live dengan Watermark Timestamp -->
         <div id="cameraModal" class="fixed inset-0 w-screen h-dvh bg-black z-[60] hidden flex-col justify-between overflow-hidden">
             <!-- Header Kamera -->
-            <div class="relative z-10 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-black/70 to-transparent shrink-0">
+            <div class="relative z-10 flex items-center justify-between px-4 py-3 bg-black/90 border-b border-white/10 shrink-0">
                 <button type="button" id="closeCameraBtn" class="text-white bg-white/15 hover:bg-white/25 backdrop-blur-sm p-2 rounded-full transition" title="Tutup Kamera">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
-                <span class="text-white/90 text-xs font-medium tracking-wide">Kamera Timestamp</span>
+                <span class="text-white/90 text-xs font-medium tracking-wide">Kamera Timestamp (3:4)</span>
                 <button type="button" id="switchCameraBtn" class="text-white bg-white/15 hover:bg-white/25 backdrop-blur-sm p-2 rounded-full transition" title="Ganti Kamera Depan/Belakang">
                     <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Area Live Video + Overlay Watermark -->
-            <div class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden bg-black">
-                <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-                <!-- Overlay Watermark Real-time (Format sesuai contoh) -->
-                <div id="liveWatermarkOverlay" class="pointer-events-none absolute inset-x-0 bottom-0 p-4 sm:p-6 bg-gradient-to-t from-black/70 via-black/30 to-transparent text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] transition-transform duration-200">
-                    <div id="wmTime" class="text-3xl sm:text-4xl font-bold leading-tight tracking-wide tabular-nums">00:00:00</div>
-                    <div id="wmDate" class="text-base sm:text-lg font-semibold leading-snug mt-0.5">Jum, 01 Januari 2027</div>
-                    <div class="text-[11px] sm:text-xs font-normal leading-snug mt-1 text-white/95">
-                        <div>Jl. Kampus STAN No.5, RT.1/RW.2, Jurang</div>
-                        <div>Manggu Tim., Kec. Pd. Aren, Kota Tangerang</div>
-                        <div>Selatan, Banten 15222, Indonesia</div>
+            <!-- Area Tengah: Frame Kamera Rasio 3:4 -->
+            <div class="flex-1 w-full flex items-center justify-center px-3 py-2 overflow-hidden bg-black">
+                <div class="relative w-full max-w-[460px] aspect-[3/4] max-h-full rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl">
+                    <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                    <!-- Overlay Watermark Real-time -->
+                    <div id="liveWatermarkOverlay" class="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 sm:p-4 bg-gradient-to-t from-black/75 via-black/35 to-transparent text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] transition-transform duration-200 border-l-4 border-yellow-400">
+                        <div id="wmTime" class="text-2xl sm:text-3xl font-bold leading-tight tracking-wide tabular-nums">00:00:00</div>
+                        <div id="wmDate" class="text-sm sm:text-base font-semibold leading-snug mt-0.5">Jum, 01 Januari 2027</div>
+                        <div class="text-[10px] sm:text-xs font-normal leading-snug mt-1 text-white/95">
+                            <div>Jl. Kampus STAN No.5, RT.1/RW.2, Jurang</div>
+                            <div>Manggu Tim., Kec. Pd. Aren, Kota Tangerang</div>
+                            <div>Selatan, Banten 15222, Indonesia</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Kontrol Bawah (Tombol Jepret) -->
-            <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-end px-6 pb-6 pt-12 bg-gradient-to-t from-black/75 to-transparent">
-                <button type="button" id="capturePhotoBtn" class="pointer-events-auto w-16 h-16 rounded-full bg-white border-4 border-slate-400 active:scale-95 transition shadow-lg flex items-center justify-center" title="Ambil Foto">
-                    <span class="w-12 h-12 rounded-full bg-white border-2 border-slate-800/20"></span>
+            <!-- Panel Kontrol Bawah: Simpan Galeri & Tombol Ambil Gambar -->
+            <div class="relative z-10 flex items-center justify-between px-5 py-4 bg-black/95 border-t border-white/10 shrink-0 gap-3">
+                <button type="button" id="saveGalleryToggleBtn" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition" title="Simpan salinan foto ke galeri perangkat">
+                    <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                    <span id="saveGalleryLabel">Simpan Galeri: ON</span>
+                </button>
+
+                <button type="button" id="capturePhotoBtn" class="px-5 py-2.5 rounded-full bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm active:scale-95 transition shadow-lg flex items-center gap-2" title="Ambil Gambar">
+                    <span class="w-4 h-4 rounded-full bg-blue-600 inline-block"></span>
+                    <span>Ambil Gambar</span>
                 </button>
             </div>
         </div>
@@ -530,6 +538,8 @@
         const cameraVideo = document.getElementById('cameraVideo');
         const closeCameraBtn = document.getElementById('closeCameraBtn');
         const switchCameraBtn = document.getElementById('switchCameraBtn');
+        const saveGalleryToggleBtn = document.getElementById('saveGalleryToggleBtn');
+        const saveGalleryLabel = document.getElementById('saveGalleryLabel');
         const capturePhotoBtn = document.getElementById('capturePhotoBtn');
         const wmTime = document.getElementById('wmTime');
         const wmDate = document.getElementById('wmDate');
@@ -539,9 +549,7 @@
         let wmClockInterval = null;
         // Sudut rotasi watermark saat HP dimiringkan (0 = portrait, 90 = miring kiri, -90 = miring kanan)
         let watermarkAngleDeg = 0;
-
-        // Toast Elements
-        const toast = document.getElementById('toast');
+        let saveToGalleryEnabled = true;
         const toastMessage = document.getElementById('toastMessage');
         const toastIcon = document.getElementById('toastIcon');
 
@@ -1388,6 +1396,12 @@
 
         closeCameraBtn.addEventListener('click', closeCameraModal);
 
+        saveGalleryToggleBtn.addEventListener('click', () => {
+            saveToGalleryEnabled = !saveToGalleryEnabled;
+            saveGalleryLabel.textContent = `Simpan Galeri: ${saveToGalleryEnabled ? 'ON' : 'OFF'}`;
+            saveGalleryToggleBtn.classList.toggle('border-emerald-400/60', saveToGalleryEnabled);
+        });
+
         switchCameraBtn.addEventListener('click', async () => {
             const nextMode = currentFacingMode === 'environment' ? 'user' : 'environment';
             try {
@@ -1402,25 +1416,34 @@
             const videoHeight = cameraVideo.videoHeight;
             if (!videoWidth || !videoHeight) return;
 
-            const canvas = document.createElement('canvas');
-            const maxDim = 1600;
-            let width = videoWidth;
-            let height = videoHeight;
-            if (width > maxDim || height > maxDim) {
-                const scale = maxDim / Math.max(width, height);
-                width = Math.round(width * scale);
-                height = Math.round(height * scale);
+            // Crop hasil jepretan agar tepat rasio 3:4 (lebar:tinggi = 3:4)
+            const targetRatio = 3 / 4;
+            const videoRatio = videoWidth / videoHeight;
+            let cropW = videoWidth;
+            let cropH = videoHeight;
+            let cropX = 0;
+            let cropY = 0;
+
+            if (videoRatio > targetRatio) {
+                cropW = Math.round(videoHeight * targetRatio);
+                cropX = Math.round((videoWidth - cropW) / 2);
+            } else {
+                cropH = Math.round(videoWidth / targetRatio);
+                cropY = Math.round((videoHeight - cropH) / 2);
             }
 
-            canvas.width = width;
-            canvas.height = height;
+            const canvas = document.createElement('canvas');
+            const outWidth = 1080;
+            const outHeight = 1440;
+            canvas.width = outWidth;
+            canvas.height = outHeight;
             const ctx = canvas.getContext('2d');
 
             if (currentFacingMode === 'user') {
-                ctx.translate(width, 0);
+                ctx.translate(outWidth, 0);
                 ctx.scale(-1, 1);
             }
-            ctx.drawImage(cameraVideo, 0, 0, width, height);
+            ctx.drawImage(cameraVideo, cropX, cropY, cropW, cropH, 0, 0, outWidth, outHeight);
             ctx.setTransform(1, 0, 0, 1, 0, 0);
 
             drawWatermarkOnCanvas(canvas, ctx, watermarkAngleDeg);
@@ -1429,9 +1452,20 @@
             selectedPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.88);
             fotoPreview.src = selectedPhotoDataUrl;
             fotoPreviewContainer.classList.remove('hidden');
-            selectedFileInfo.textContent = 'Foto kamera dengan watermark timestamp siap diunggah.';
+            selectedFileInfo.textContent = 'Foto 3:4 dengan watermark timestamp siap diunggah.';
+
+            if (saveToGalleryEnabled) {
+                const link = document.createElement('a');
+                const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                link.href = selectedPhotoDataUrl;
+                link.download = `Timestamp_3x4_${stamp}.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
             closeCameraModal();
-            showToast('Foto berhasil diambil dengan watermark!');
+            showToast(saveToGalleryEnabled ? 'Foto 3:4 diambil & disimpan ke galeri!' : 'Foto 3:4 berhasil diambil!');
         });
 
         fotoInput.addEventListener('change', (e) => {
