@@ -70,7 +70,7 @@
                         <path d="M10 14h4"/>
                         <path d="M10 18h4"/>
                     </svg>
-                    <span>Perkenalan Tower Dana Rakca</span>
+                    <span>JATT STAMP</span>
                 </h1>
             </div>
             <div class="relative flex items-center gap-2">
@@ -182,7 +182,7 @@
                 <button type="button" id="closeCameraBtn" class="text-white bg-white/15 hover:bg-white/25 backdrop-blur-sm p-2 rounded-full transition" title="Tutup Kamera">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
-                <span class="text-white/90 text-xs font-medium tracking-wide">Kamera Timestamp (3:4)</span>
+                <span class="text-white/90 text-xs font-medium tracking-wide">Kamera Timestamp</span>
                 <button type="button" id="switchCameraBtn" class="text-white bg-white/15 hover:bg-white/25 backdrop-blur-sm p-2 rounded-full transition" title="Ganti Kamera Depan/Belakang">
                     <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                 </button>
@@ -768,44 +768,16 @@
 
         function isNameRecorded(name, kamar = '') {
             const target = normalizeName(name);
-            const targetRoom = normalizeRoomNumber(kamar);
             if (!target) return false;
 
-            const stopWords = new Set(['m', 'muh', 'muhammad', 'moh', 'mohamad', 'ach', 'ahmad', 'abdul', 'nur', 'siti', 'putri', 'putra', 'bin', 'binti']);
             const allRecorded = [...contacts, ...pendingQueue];
-
-            const getTokens = (str) => str.split(' ').filter((w) => w.length > 2 && !stopWords.has(w));
-            const tTokens = getTokens(target);
 
             return allRecorded.some((item) => {
                 const recordedName = normalizeName(item.namaLengkap);
-                const recordedRoom = normalizeRoomNumber(item.nomorKamar);
                 if (!recordedName) return false;
 
-                // 1. Nama bersih sama persis
-                if (recordedName === target) return true;
-
-                // 2. Pencocokan fleksibel HANYA jika nomor kamar sama (atau salah satu kosong)
-                const sameRoom = !targetRoom || !recordedRoom || targetRoom === recordedRoom;
-                if (!sameRoom) return false;
-
-                // Salah satu memuat nama utuh lainnya
-                if (recordedName.length >= 6 && target.length >= 6) {
-                    if (recordedName.includes(target) || target.includes(recordedName)) return true;
-                }
-
-                // Seluruh token penting dari nama yang lebih pendek harus ada di nama yang lebih panjang
-                // (mencegah "Joshua Setia Imanuel" cocok dengan "Joshua Imanuel Handlee Maradika Tampai")
-                const rTokens = getTokens(recordedName);
-                if (tTokens.length === 0 || rTokens.length === 0) return false;
-
-                const shorter = tTokens.length <= rTokens.length ? tTokens : rTokens;
-                const longer = tTokens.length <= rTokens.length ? rTokens : tTokens;
-                if (shorter.length >= 2 && shorter.every((w) => longer.includes(w))) {
-                    return true;
-                }
-
-                return false;
+                // Hanya anggap sudah tercatat jika nama bersih (huruf kecil, tanpa tanda baca/spasi ganda) persis sama
+                return recordedName === target;
             });
         }
 
