@@ -552,6 +552,182 @@
       transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, fill 0.35s ease, stroke 0.35s ease !important;
     }
 
+    /* =====================================================================
+       MODE SWITCHER BAR (INDIVIDU / KELILING KAMAR)
+    ===================================================================== */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 1rem;
+    }
+    .mode-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 0.72rem;
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #475569;
+      border: 1px solid transparent;
+      transition: all 0.22s cubic-bezier(.22,1,.36,1);
+      cursor: pointer;
+    }
+    .dark .mode-btn { color: #94a3b8; }
+    .mode-btn:hover:not(.is-active) {
+      color: #0f172a;
+      background: rgba(148, 163, 184, 0.14);
+    }
+    .dark .mode-btn:hover:not(.is-active) {
+      color: #e2e8f0;
+      background: rgba(34, 211, 238, 0.08);
+    }
+    .mode-btn.is-active {
+      color: #ffffff;
+      background: linear-gradient(110deg, #0284c7 0%, #2563eb 52%, #7c3aed 100%);
+      box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.65);
+    }
+    .dark .mode-btn.is-active {
+      color: #ecfeff;
+      background: linear-gradient(110deg, rgba(6, 182, 212, 0.32) 0%, rgba(59, 130, 246, 0.32) 52%, rgba(168, 85, 247, 0.34) 100%);
+      border-color: rgba(34, 211, 238, 0.52);
+      box-shadow: 0 0 22px -6px rgba(34, 211, 238, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .mode-btn:active { transform: scale(0.98); }
+
+    /* =====================================================================
+       KELILING KAMAR: ROOM TILES & PHOTO SLOTS
+    ===================================================================== */
+    .room-tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 62px;
+      border-radius: 0.95rem;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.8);
+      color: #0f172a;
+      transition: transform 0.18s cubic-bezier(.22,1,.36,1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      cursor: pointer;
+    }
+    .dark .room-tile {
+      border-color: rgba(56, 189, 248, 0.2);
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.8);
+    }
+    .room-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: 0 12px 24px -12px rgba(34, 211, 238, 0.35);
+    }
+    .room-tile:active { transform: scale(0.95); }
+
+    .room-tile.has-draft {
+      border-color: rgba(245, 158, 11, 0.68);
+      background: rgba(245, 158, 11, 0.1);
+      color: #b45309;
+    }
+    .dark .room-tile.has-draft {
+      border-color: rgba(251, 191, 36, 0.58);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      box-shadow: 0 0 18px -6px rgba(245, 158, 11, 0.38);
+    }
+    .room-tile.has-full-draft {
+      border-color: rgba(6, 182, 212, 0.72);
+      background: rgba(6, 182, 212, 0.11);
+      color: #0e7490;
+    }
+    .dark .room-tile.has-full-draft {
+      border-color: rgba(34, 211, 238, 0.68);
+      background: rgba(6, 182, 212, 0.16);
+      color: #67e8f9;
+      box-shadow: 0 0 20px -6px rgba(34, 211, 238, 0.45);
+    }
+
+    .room-tile-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      line-height: 1;
+      border: 1.5px solid #0b1122;
+    }
+    .room-tile.has-draft .room-tile-badge {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #fef3c7;
+    }
+    .dark .room-tile.has-draft .room-tile-badge { border-color: #040712; }
+    .room-tile.has-full-draft .room-tile-badge {
+      background: #22d3ee;
+      color: #082f49;
+      border-color: #cffafe;
+    }
+    .dark .room-tile.has-full-draft .room-tile-badge { border-color: #040712; }
+
+    /* Mobile bottom-sheet style on narrow viewports for room modal */
+    @media (max-width: 639px) {
+      #roomDetailModal, #draftManagerModal {
+        align-items: flex-end;
+        padding: 0;
+      }
+      #roomDetailModal .modal-panel, #draftManagerModal .modal-panel {
+        max-width: 100%;
+        width: 100%;
+        max-height: 90vh;
+        border-radius: 1.4rem 1.4rem 0 0;
+        border-bottom: none;
+        transform: translateY(28px);
+      }
+      #roomDetailModal.is-open .modal-panel, #draftManagerModal.is-open .modal-panel {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes floatingBarUp {
+      from { opacity: 0; transform: translate(-50%, 18px) scale(0.96); }
+      to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .floating-draft-bar {
+      animation: floatingBarUp 0.28s cubic-bezier(.22,1,.36,1) backwards;
+    }
+
+    /* Keliling floor pill counter */
+    #kelilingFloorBar .filter-pill .k-count {
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    #kelilingFloorBar .filter-pill.is-active .k-count {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .dark #kelilingFloorBar .filter-pill.is-active .k-count {
+      background-color: rgba(34, 211, 238, 0.18);
+      color: #cffafe;
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -672,7 +848,29 @@
     <div class="neon-divider"></div>
   </header>
 
-  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 mt-5 space-y-5">
+
+    <!-- MODE SWITCHER BAR (2 TOMBOL) -->
+    <div class="sticky top-2.5 z-20 animate-fade-up" role="tablist" aria-label="Pilih mode pencatatan">
+      <div class="mode-bar glass-card shadow-xl">
+        <button type="button" id="modeBtnIndividu" role="tab" aria-selected="true" aria-controls="modeIndividuView" onclick="setAppMode('individu')" class="mode-btn is-active">
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span>Individu</span>
+        </button>
+        <button type="button" id="modeBtnKeliling" role="tab" aria-selected="false" aria-controls="modeKelilingView" onclick="setAppMode('keliling')" class="mode-btn">
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span>Keliling Kamar</span>
+          <span id="modeKelilingDraftBadge" class="hidden inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-mono font-bold bg-amber-500 text-slate-950 shadow-sm">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODE 1: INDIVIDU (FITUR EXISTING) -->
+    <div id="modeIndividuView" role="tabpanel" aria-labelledby="modeBtnIndividu" class="space-y-6">
 
     <!-- 3 ANIMATED STAT CARDS -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Ringkasan progres">
@@ -904,6 +1102,89 @@
       </div>
     </section>
 
+    </div><!-- /#modeIndividuView -->
+
+    <!-- MODE 2: KELILING KAMAR -->
+    <div id="modeKelilingView" role="tabpanel" aria-labelledby="modeBtnKeliling" class="hidden space-y-5 pb-24">
+      <section class="glass-card spotlight-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="p-2 rounded-xl bg-cyan-500/12 border border-cyan-500/25 text-cyan-600 dark:text-cyan-300">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V20a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V9.5" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display font-semibold text-base text-slate-900 dark:text-white leading-tight">Keliling Kamar</h2>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Hanya kamar &amp; penghuni yang belum masuk Drive</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="kelilingRoomCountBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-cyan-200 border border-slate-200 dark:border-slate-700">
+              0 kamar tersisa
+            </span>
+            <button type="button" id="btnKelilingSync" onclick="syncFromServer(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs font-medium transition active:scale-[0.97]" title="Sinkronkan status Drive terbaru">
+              <svg id="btnKelilingSyncIcon" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Floor Filter + Search -->
+        <div class="space-y-3">
+          <div id="kelilingFloorBar" class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Filter lantai keliling kamar">
+            <button type="button" data-floor="all" onclick="setKelilingFloor('all')" class="filter-pill is-active shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50">
+              <span>Semua</span>
+              <span id="k-count-all" class="k-count inline-flex items-center justify-center min-w-[20px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">0</span>
+            </button>
+            <button type="button" data-floor="2" onclick="setKelilingFloor('2')" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-2</span><span id="k-count-2" class="k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">0</span></button>
+            <button type="button" data-floor="3" onclick="setKelilingFloor('3')" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-3</span><span id="k-count-3" class="k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">0</span></button>
+            <button type="button" data-floor="4" onclick="setKelilingFloor('4')" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-4</span><span id="k-count-4" class="k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">0</span></button>
+            <button type="button" data-floor="5" onclick="setKelilingFloor('5')" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-5</span><span id="k-count-5" class="k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">0</span></button>
+            <button type="button" data-floor="6" onclick="setKelilingFloor('6')" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-6</span><span id="k-count-6" class="k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">0</span></button>
+            <button type="button" data-floor="7" onclick="setKelilingFloor('7')" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-7</span><span id="k-count-7" class="k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">0</span></button>
+            <button type="button" data-floor="8" onclick="setKelilingFloor('8')" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-8</span><span id="k-count-8" class="k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300">0</span></button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 min-w-[180px]">
+              <svg class="h-4 w-4 text-slate-400 dark:text-cyan-400/70 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input type="text" id="kelilingSearchInput" oninput="renderKelilingView()" placeholder="Cari nomor kamar..."
+                class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-950/70 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-400 transition" />
+            </div>
+
+            <button type="button" id="btnFilterDraftRooms" onclick="toggleOnlyDraftRoomsFilter()" class="hidden shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition active:scale-[0.97]">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="btnFilterDraftRoomsLabel">Ada Draft (0)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle legend (only visible when drafts exist) -->
+        <div id="kelilingDraftLegend" class="hidden flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            Sebagian ada draft
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+            Semua penghuni sudah difoto (belum upload)
+          </span>
+        </div>
+
+        <!-- Room Grid: ONLY Room Numbers -->
+        <div id="kelilingRoomGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-3 pt-1"></div>
+      </section>
+    </div><!-- /#modeKelilingView -->
+
+    <!-- Hidden reusable file input for Keliling Kamar resident photo slots -->
+    <input type="file" id="globalResidentFileInput" accept="image/*" class="hidden" onchange="handleResidentFileSelected(this)" />
+
     <footer class="text-center text-[11px] text-slate-500 dark:text-slate-500 pt-2">
       Tower Dana Rakca &middot; Draft tersimpan otomatis di perangkat ini
     </footer>
@@ -911,7 +1192,7 @@
   </main>
 
   <!-- MODAL PREVIEW FOTO -->
-  <div id="photoModal" class="modal-backdrop fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4" onclick="closePhotoModal()" aria-hidden="true">
+  <div id="photoModal" class="modal-backdrop fixed inset-0 z-[62] bg-slate-950/78 flex items-center justify-center p-4" onclick="closePhotoModal()" aria-hidden="true">
     <div class="modal-panel glass-card rounded-2xl max-w-lg w-full overflow-hidden border border-cyan-500/30" onclick="event.stopPropagation()">
       <div class="px-4 py-3 border-b border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-2">
         <h3 id="photoModalTitle" class="font-display font-semibold text-sm text-slate-900 dark:text-white truncate">Bukti Foto</h3>
@@ -952,6 +1233,124 @@
           class="w-full px-3.5 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/70 text-slate-800 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-400 transition" />
       </div>
       <div id="missingListContainer" class="px-5 pb-4 pt-1 overflow-y-auto flex-1 space-y-1.5"></div>
+    </div>
+  </div>
+
+  <!-- FLOATING DRAFT BAR (LINTAS KAMAR) -->
+  <div id="floatingDraftBar" class="hidden floating-draft-bar fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-xl">
+    <div class="glass-card rounded-2xl border border-amber-400/45 dark:border-cyan-400/45 shadow-2xl px-3.5 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="shrink-0 w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-600 dark:text-amber-300 grid place-items-center font-mono font-bold text-sm" id="floatingDraftCount">0</div>
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">Foto draft siap upload</div>
+            <div id="floatingDraftMeta" class="text-[11px] text-slate-500 dark:text-slate-300 truncate">0 kamar</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnOpenDraftManager" onclick="openDraftManagerModal()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.97]">
+            Lihat
+          </button>
+          <button type="button" id="btnUploadAllDrafts" onclick="uploadAllDrafts()" class="btn-neon-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-white text-xs font-semibold disabled:opacity-60 disabled:cursor-not-allowed">
+            <svg id="btnUploadAllDraftsIcon" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span id="btnUploadAllDraftsLabel">Upload Semua</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="globalDraftProgressWrap" class="hidden pt-1 border-t border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-medium text-cyan-800 dark:text-cyan-200">
+          <span id="globalDraftProgressText" class="truncate pr-2">Mengunggah...</span>
+          <span id="globalDraftProgressPct" class="font-mono font-semibold tabular-nums shrink-0">0%</span>
+        </div>
+        <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="globalDraftProgressBar" class="bar-neon h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL KAMAR (SLOT FOTO PER PENGHUNI) -->
+  <div id="roomDetailModal" class="modal-backdrop fixed inset-0 z-[55] bg-slate-950/75 flex items-center justify-center p-4" onclick="closeRoomDetailModal()" aria-hidden="true">
+    <div class="modal-panel glass-card rounded-2xl max-w-lg w-full overflow-hidden border border-cyan-500/35 flex flex-col max-h-[88vh]" onclick="event.stopPropagation()">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-200/70 dark:border-slate-700/70 shrink-0 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 font-mono text-lg font-bold text-cyan-700 dark:text-cyan-200" id="roomModalNumber">223</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="roomModalFloorBadge" class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-cyan-300 border border-slate-200 dark:border-slate-700">DR-2</span>
+            </div>
+            <p id="roomModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">0 penghuni belum foto</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="btnPrevRoom" onclick="navigateOpenRoom(-1)" class="grid place-items-center h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 hover:bg-cyan-500/15 hover:border-cyan-400/40 disabled:opacity-35 disabled:pointer-events-none transition" title="Kamar belum selesai sebelumnya" aria-label="Kamar sebelumnya">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <button type="button" id="btnNextRoom" onclick="navigateOpenRoom(1)" class="grid place-items-center h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-200 hover:bg-cyan-500/15 hover:border-cyan-400/40 disabled:opacity-35 disabled:pointer-events-none transition" title="Kamar belum selesai berikutnya" aria-label="Kamar berikutnya">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <button type="button" onclick="closeRoomDetailModal()" class="ml-1 grid place-items-center h-8 w-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/50 text-xl leading-none transition" aria-label="Tutup">&times;</button>
+        </div>
+      </div>
+
+      <!-- Body: Resident Photo Slots -->
+      <div id="roomModalSlotsContainer" class="px-4 sm:px-5 py-4 overflow-y-auto flex-1 space-y-3"></div>
+
+      <!-- Progress bar inside room modal -->
+      <div id="roomUploadProgressWrap" class="hidden px-5 py-2.5 bg-cyan-500/10 border-t border-cyan-500/25 shrink-0">
+        <div class="flex items-center justify-between text-[11px] font-medium text-cyan-800 dark:text-cyan-200 mb-1.5">
+          <span id="roomUploadProgressText" class="truncate pr-2">Mengunggah...</span>
+          <span id="roomUploadProgressPct" class="font-mono font-semibold tabular-nums shrink-0">0%</span>
+        </div>
+        <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+          <div id="roomUploadProgressBar" class="bar-neon h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-4 sm:px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-700/70 bg-white/50 dark:bg-slate-950/55 shrink-0 flex items-center justify-between gap-2.5">
+        <button type="button" onclick="closeRoomDetailModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-[0.97]">
+          Tutup
+        </button>
+        <button type="button" id="btnUploadRoomDrafts" onclick="uploadCurrentRoomDrafts()" class="btn-neon-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
+          <svg id="btnUploadRoomDraftsIcon" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span id="btnUploadRoomDraftsLabel">Upload Kamar Ini (0)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KELOLA DRAFT LINTAS KAMAR -->
+  <div id="draftManagerModal" class="modal-backdrop fixed inset-0 z-[58] bg-slate-950/75 flex items-center justify-center p-4" onclick="closeDraftManagerModal()" aria-hidden="true">
+    <div class="modal-panel glass-card rounded-2xl max-w-lg w-full overflow-hidden border border-amber-400/35 flex flex-col max-h-[86vh]" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 border-b border-slate-200/70 dark:border-slate-700/70 shrink-0 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display font-semibold text-base text-slate-900 dark:text-white">Draft Foto Lintas Kamar</h3>
+          <p id="draftManagerSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Otomatis terhapus dari draft setelah sukses masuk Drive</p>
+        </div>
+        <button type="button" onclick="closeDraftManagerModal()" class="grid place-items-center h-8 w-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/50 text-xl leading-none transition" aria-label="Tutup">&times;</button>
+      </div>
+
+      <div id="draftManagerList" class="px-4 sm:px-5 py-3 overflow-y-auto flex-1 space-y-2.5"></div>
+
+      <div class="px-4 sm:px-5 py-3.5 border-t border-slate-200/70 dark:border-slate-700/70 bg-white/50 dark:bg-slate-950/55 shrink-0 flex items-center justify-between gap-2">
+        <button type="button" id="btnClearAllRoomDrafts" onclick="confirmClearAllRoomDrafts()" class="px-3.5 py-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs sm:text-sm font-semibold transition active:scale-[0.97]">
+          Hapus Semua
+        </button>
+        <button type="button" id="btnDraftModalUploadAll" onclick="uploadAllDrafts()" class="btn-neon-primary inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span id="btnDraftModalUploadAllLabel">Upload Semua (0)</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1077,6 +1476,61 @@
     } catch (e) {}
     let activeMissingFloor = null;
     let isSyncing = false;
+
+    // Mode Bar & Keliling Kamar state
+    const APP_MODE_KEY = "dr_active_mode_v1";
+    const KELILING_FLOOR_KEY = "dr_keliling_floor_v1";
+    const ROOM_DRAFT_LS_KEY = "dr_room_drafts_v1";
+    const ROOM_DRAFT_DB_NAME = "DanaRakcaRoomDraftDB_v1";
+    const ROOM_DRAFT_STORE_NAME = "room_drafts";
+    let activeAppMode = "individu";
+    try {
+      if (localStorage.getItem(APP_MODE_KEY) === "keliling") activeAppMode = "keliling";
+    } catch (e) {}
+    let activeKelilingFloor = "all";
+    try {
+      const savedKF = localStorage.getItem(KELILING_FLOOR_KEY);
+      if (savedKF && (savedKF === "all" || /^[2-8]$/.test(savedKF))) activeKelilingFloor = savedKF;
+    } catch (e) {}
+    let onlyDraftRoomsFilter = false;
+    let openRoomNumber = null;
+    let roomDrafts = {}; // key: residentKey -> { nama, kamar, folder, fotoBase64, mimeType, fileName, updatedAt }
+    let fileInputTargetResident = null; // { key, nama, kamar }
+    let isUploadingDrafts = false;
+    let camTargetResident = null; // { key, nama, kamar } when camera opened from Keliling Kamar
+
+    function getResidentKey(nama, kamar) {
+      return `${String(nama || "").trim().toLowerCase()}__${String(kamar || "").trim().replace(/^DR-/i, "")}`;
+    }
+
+    function hasValidDriveLink(link) {
+      const s = String(link || "").trim();
+      if (!s || s === "-") return false;
+      const low = s.toLowerCase();
+      return low !== "null" && low !== "undefined";
+    }
+
+    function getDriveUploadedSet() {
+      const uploaded = new Set();
+      records.forEach(r => {
+        if (hasValidDriveLink(r.linkFoto) || r._uploadedToDrive === true) {
+          uploaded.add(getResidentKey(r.nama, r.kamar));
+        }
+      });
+      return uploaded;
+    }
+
+    function syncBodyScrollLock() {
+      const anyOpen = [
+        document.getElementById("missingModal")?.classList.contains("is-open"),
+        document.getElementById("roomDetailModal")?.classList.contains("is-open"),
+        document.getElementById("draftManagerModal")?.classList.contains("is-open"),
+        document.getElementById("photoModal")?.classList.contains("is-open"),
+        document.getElementById("confirmModal")?.classList.contains("is-open"),
+        !document.getElementById("cameraModal")?.classList.contains("hidden")
+      ].some(Boolean);
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
     const prevStats = { total: 0, pct: 0, remaining: daftarPenghuni.length };
 
     function escapeHtml(str) {
@@ -1220,7 +1674,13 @@
     loadDraft();
     updateAddBelumFloorBtn();
     renderTable();
-    syncFromServer(false);
+    applyKelilingFloorButtons();
+    setAppMode(activeAppMode, false);
+    loadRoomDrafts().then(() => {
+      pruneUploadedFromDrafts(false);
+      renderKelilingView();
+      syncFromServer(false);
+    });
 
     // =========================================================================
     // FORM DINAMIS (BATCH INPUT)
@@ -1662,7 +2122,7 @@
     // =========================================================================
     async function submitAllRows() {
       const rows = Array.from(document.querySelectorAll(".form-row-item"));
-      const itemsToSave = [];
+      const entries = [];
 
       for (const row of rows) {
         const nama = row.querySelector(".nama-input").value.trim();
@@ -1679,14 +2139,18 @@
           return;
         }
 
-        itemsToSave.push({
-          id: Date.now() + Math.floor(Math.random() * 10000),
-          nama,
-          kamar,
-          folder: "DR-" + kamar.charAt(0),
-          fotoBase64,
-          mimeType,
-          linkFoto: ""
+        entries.push({
+          row,
+          item: {
+            id: Date.now() + Math.floor(Math.random() * 10000),
+            nama,
+            kamar,
+            folder: "DR-" + kamar.charAt(0),
+            fotoBase64,
+            mimeType,
+            linkFoto: "",
+            _uploadedToDrive: false
+          }
         });
       }
 
@@ -1704,6 +2168,8 @@
 
       let uploadSuccess = 0;
       let uploadFailed = 0;
+      const succeededItems = [];
+      const failedEntries = [];
 
       if (SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com")) {
         progressWrap.classList.remove("hidden");
@@ -1711,8 +2177,9 @@
         progressPct.textContent = "0%";
         let done = 0;
 
-        for (const item of itemsToSave) {
-          progressText.textContent = `Mengunggah ${item.nama} (${done + 1}/${itemsToSave.length})...`;
+        for (const entry of entries) {
+          const item = entry.item;
+          progressText.textContent = `Mengunggah ${item.nama} (${done + 1}/${entries.length})...`;
           try {
             const res = await fetch(SCRIPT_URL, {
               method: "POST",
@@ -1723,37 +2190,61 @@
               if (json.data && json.data[0]) {
                 item.linkFoto = json.data[0].linkFoto || "";
               }
+              item._uploadedToDrive = hasValidDriveLink(item.linkFoto) || Boolean(item.fotoBase64);
+              succeededItems.push(item);
+              // Hapus otomatis dari draft lintas kamar bila orang yang sama ada di draft Keliling Kamar
+              removeRoomDraftKeySilent(getResidentKey(item.nama, item.kamar));
               uploadSuccess++;
             } else {
+              failedEntries.push(entry);
               uploadFailed++;
             }
           } catch (err) {
             console.error("Upload error:", err);
+            failedEntries.push(entry);
             uploadFailed++;
           }
           done++;
-          const pct = Math.round((done / itemsToSave.length) * 100);
+          const pct = Math.round((done / entries.length) * 100);
           progressPct.textContent = pct + "%";
           progressBar.style.width = pct + "%";
         }
 
-        if (uploadFailed === 0) {
-          progressText.textContent = "Selesai! Semua data tersimpan ke Drive & Spreadsheet.";
-          showToast(`${uploadSuccess} data berhasil diunggah ke Google Drive & Spreadsheet.`, "success");
-        } else {
-          progressText.textContent = `${uploadSuccess} berhasil, ${uploadFailed} gagal terunggah ke server.`;
-          showToast(`${uploadSuccess} berhasil, ${uploadFailed} gagal terunggah ke server (tetap tersimpan lokal).`, "warning", 5000);
+        if (uploadSuccess > 0) {
+          await saveRoomDrafts();
         }
-        setTimeout(() => progressWrap.classList.add("hidden"), 2600);
+
+        if (uploadFailed === 0) {
+          progressText.textContent = "Selesai! Semua data tersimpan ke Drive & dihapus dari draft.";
+          showToast(`${uploadSuccess} data berhasil diunggah ke Drive & dibersihkan dari draft.`, "success");
+        } else {
+          progressText.textContent = `${uploadSuccess} berhasil (dihapus dari draft), ${uploadFailed} gagal (masih di draft).`;
+          showToast(`${uploadSuccess} berhasil masuk Drive, ${uploadFailed} gagal (tetap disimpan di form draft).`, "warning", 5200);
+        }
+        setTimeout(() => progressWrap.classList.add("hidden"), 2800);
       } else {
-        showToast(`${itemsToSave.length} data disimpan secara lokal.`, "success");
+        entries.forEach(e => succeededItems.push(e.item));
+        showToast(`${succeededItems.length} data disimpan secara lokal.`, "success");
       }
 
-      records = [...itemsToSave, ...records];
-      localStorage.setItem("dr_records_v1", JSON.stringify(records));
+      if (succeededItems.length > 0) {
+        succeededItems.forEach(it => mergeRecordItem(it));
+        localStorage.setItem("dr_records_v1", JSON.stringify(records));
+      }
 
       renderTable();
-      resetAllForms(false);
+      renderKelilingView();
+
+      // Bersihkan hanya baris yang sukses masuk Drive; sisakan yang gagal agar tidak hilang
+      if (failedEntries.length === 0) {
+        resetAllForms(false);
+      } else {
+        const failedRowsSet = new Set(failedEntries.map(e => e.row));
+        entries.forEach(e => {
+          if (!failedRowsSet.has(e.row)) e.row.remove();
+        });
+        saveDraft();
+      }
 
       btn.disabled = false;
       if (btnLabel) btnLabel.textContent = "Simpan ke Spreadsheet";
@@ -1803,9 +2294,13 @@
       const btnLabel = document.getElementById("btnSyncLabel");
       const btnIcon = document.getElementById("btnSyncIcon");
       const btnSync = document.getElementById("btnSync");
+      const btnKSync = document.getElementById("btnKelilingSync");
+      const btnKSyncIcon = document.getElementById("btnKelilingSyncIcon");
       if (btnLabel) btnLabel.textContent = "Sync...";
       if (btnIcon) btnIcon.classList.add("is-spinning");
       if (btnSync) btnSync.disabled = true;
+      if (btnKSyncIcon) btnKSyncIcon.classList.add("is-spinning");
+      if (btnKSync) btnKSync.disabled = true;
       setDriveBadge("Menyinkronkan...", "syncing");
 
       if (manual || records.length === 0) renderSkeletonRows();
@@ -1816,9 +2311,16 @@
         if (json.status === "success" && Array.isArray(json.data)) {
           records = json.data;
           localStorage.setItem("dr_records_v1", JSON.stringify(records));
+          const prunedCount = pruneUploadedFromDrafts(false);
           renderTable();
+          renderKelilingView();
+          refreshOpenModalsAfterDataChange();
           setDriveBadge(`Tersinkron (${records.length})`, "ready");
-          if (manual) showToast(`Berhasil disinkronkan (${records.length} data).`, "success", 2800);
+          if (prunedCount > 0) {
+            showToast(`${prunedCount} foto draft dihapus otomatis karena sudah masuk Drive.`, "info", 3800);
+          } else if (manual) {
+            showToast(`Berhasil disinkronkan (${records.length} data).`, "success", 2800);
+          }
         } else {
           renderTable();
           setDriveBadge("Gagal Sinkron", "error");
@@ -1834,6 +2336,10 @@
         if (btnLabel) btnLabel.textContent = "Refresh";
         if (btnIcon) btnIcon.classList.remove("is-spinning");
         if (btnSync) btnSync.disabled = false;
+        const btnKSync = document.getElementById("btnKelilingSync");
+        const btnKSyncIcon = document.getElementById("btnKelilingSyncIcon");
+        if (btnKSyncIcon) btnKSyncIcon.classList.remove("is-spinning");
+        if (btnKSync) btnKSync.disabled = false;
       }
     }
 
@@ -2008,20 +2514,27 @@
     // =========================================================================
     // PHOTO MODAL & HAPUS / EXPORT
     // =========================================================================
-    function openPhotoModalById(id) {
-      const rec = records.find(r => String(r.id) === String(id));
-      if (!rec || !rec.fotoBase64) return;
-      document.getElementById("photoModalTitle").textContent = `Bukti Foto — ${rec.nama} (${rec.kamar})`;
-      document.getElementById("photoModalImg").src = rec.fotoBase64;
+    function openPhotoModalDataUrl(title, dataUrl) {
+      if (!dataUrl) return;
+      document.getElementById("photoModalTitle").textContent = title || "Bukti Foto";
+      document.getElementById("photoModalImg").src = dataUrl;
       const modal = document.getElementById("photoModal");
       modal.classList.add("is-open");
       modal.setAttribute("aria-hidden", "false");
+      syncBodyScrollLock();
+    }
+
+    function openPhotoModalById(id) {
+      const rec = records.find(r => String(r.id) === String(id));
+      if (!rec || !rec.fotoBase64) return;
+      openPhotoModalDataUrl(`Bukti Foto — ${rec.nama} (${rec.kamar})`, rec.fotoBase64);
     }
 
     function closePhotoModal() {
       const modal = document.getElementById("photoModal");
       modal.classList.remove("is-open");
       modal.setAttribute("aria-hidden", "true");
+      syncBodyScrollLock();
     }
 
     async function deleteRecord(id) {
@@ -2037,6 +2550,7 @@
       records = records.filter(r => String(r.id) !== String(id));
       localStorage.setItem("dr_records_v1", JSON.stringify(records));
       renderTable();
+      renderKelilingView();
       showToast(`"${rec.nama}" dihapus dari tabel lokal.`, "info", 2800);
     }
 
@@ -2055,6 +2569,7 @@
       records = [];
       localStorage.setItem("dr_records_v1", JSON.stringify(records));
       renderTable();
+      renderKelilingView();
       showToast("Semua data lokal telah dibersihkan.", "info", 3000);
     }
 
@@ -2181,9 +2696,31 @@
 
     function openCameraModal(rowId) {
       camTargetRowId = rowId;
+      camTargetResident = null;
+      setCamStatus("Kamera Timestamp Aktif");
       const modal = document.getElementById("cameraModal");
       modal.classList.remove("hidden");
-      document.body.style.overflow = "hidden";
+      syncBodyScrollLock();
+      updateLiveWatermarkText();
+      if (camTimerInterval) clearInterval(camTimerInterval);
+      camTimerInterval = setInterval(updateLiveWatermarkText, 1000);
+      startCameraStream();
+      refreshCamLocation();
+    }
+
+    function openCameraModalForResident(nama, kamar) {
+      camTargetRowId = null;
+      const cleanKamar = String(kamar || "").trim().replace(/^DR-/i, "");
+      camTargetResident = {
+        key: getResidentKey(nama, cleanKamar),
+        nama,
+        kamar: cleanKamar
+      };
+      const shortName = nama.split(/\s+/).slice(0, 2).join(" ");
+      setCamStatus(`${cleanKamar} • ${shortName}`);
+      const modal = document.getElementById("cameraModal");
+      modal.classList.remove("hidden");
+      syncBodyScrollLock();
       updateLiveWatermarkText();
       if (camTimerInterval) clearInterval(camTimerInterval);
       camTimerInterval = setInterval(updateLiveWatermarkText, 1000);
@@ -2198,7 +2735,7 @@
         camTimerInterval = null;
       }
       document.getElementById("cameraModal").classList.add("hidden");
-      document.body.style.overflow = "";
+      syncBodyScrollLock();
     }
 
     function switchCameraFacing() {
@@ -2207,8 +2744,13 @@
     }
 
     function fallbackNativeCamera() {
+      const targetRes = camTargetResident;
       const rowId = camTargetRowId;
       closeCameraModal();
+      if (targetRes) {
+        triggerResidentFilePicker(targetRes.nama, targetRes.kamar);
+        return;
+      }
       if (!rowId) return;
       const row = document.querySelector(`.form-row-item[data-row-id="${rowId}"]`);
       if (row) {
@@ -2267,13 +2809,24 @@
       });
 
       const dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      const targetRes = camTargetResident;
       const targetRowId = camTargetRowId;
+      const nowName = `timestamp_${Date.now()}.jpg`;
+
+      if (targetRes) {
+        compressImageDataUrl(dataUrl, 800, 0.65).then(async compressed => {
+          await setResidentDraftPhoto(targetRes.nama, targetRes.kamar, compressed, "image/jpeg", nowName);
+          showToast(`Foto ${targetRes.nama} (${targetRes.kamar}) masuk draft!`, "success", 2500);
+        });
+        setTimeout(closeCameraModal, 140);
+        return;
+      }
+
       const row = document.querySelector(`.form-row-item[data-row-id="${targetRowId}"]`);
       if (row) {
         const label = row.querySelector(".file-name-label");
         const previewWrap = row.querySelector(".preview-wrap");
         const previewImg = row.querySelector(".preview-img");
-        const nowName = `timestamp_${Date.now()}.jpg`;
         label.textContent = nowName + " (watermark otomatis)";
         compressImageDataUrl(dataUrl, 800, 0.65).then(compressed => {
           previewImg.src = compressed;
@@ -2482,10 +3035,7 @@
       if (!modal || !modal.classList.contains("is-open")) return;
       modal.classList.remove("is-open");
       modal.setAttribute("aria-hidden", "true");
-      const camModal = document.getElementById("cameraModal");
-      if (!camModal || camModal.classList.contains("hidden")) {
-        document.body.style.overflow = "";
-      }
+      syncBodyScrollLock();
     }
 
     function focusFormRow(rowEl) {
@@ -2659,17 +3209,880 @@
     // =========================================================================
     // EVENT GLOBAL & DRAFT AUTO-SAVE
     // =========================================================================
-    window.addEventListener("pagehide", saveDraft);
+    // =========================================================================
+    // MODE SWITCHER (INDIVIDU / KELILING KAMAR) & KELILING KAMAR ENGINE
+    // =========================================================================
+    function setAppMode(mode, persist = true) {
+      activeAppMode = mode === "keliling" ? "keliling" : "individu";
+      if (persist) {
+        try { localStorage.setItem(APP_MODE_KEY, activeAppMode); } catch (e) {}
+      }
+
+      const btnInd = document.getElementById("modeBtnIndividu");
+      const btnKel = document.getElementById("modeBtnKeliling");
+      const viewInd = document.getElementById("modeIndividuView");
+      const viewKel = document.getElementById("modeKelilingView");
+
+      const isKel = activeAppMode === "keliling";
+      if (btnInd) {
+        btnInd.classList.toggle("is-active", !isKel);
+        btnInd.setAttribute("aria-selected", String(!isKel));
+      }
+      if (btnKel) {
+        btnKel.classList.toggle("is-active", isKel);
+        btnKel.setAttribute("aria-selected", String(isKel));
+      }
+      if (viewInd) viewInd.classList.toggle("hidden", isKel);
+      if (viewKel) viewKel.classList.toggle("hidden", !isKel);
+
+      if (isKel) {
+        renderKelilingView();
+      } else {
+        updateFloatingDraftBar();
+      }
+    }
+
+    // Dedicated IndexedDB for cross-room drafts (safe from localStorage 5MB quota)
+    function openRoomDraftDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(ROOM_DRAFT_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(ROOM_DRAFT_STORE_NAME)) {
+            db.createObjectStore(ROOM_DRAFT_STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveRoomDrafts() {
+      try {
+        const db = await openRoomDraftDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(ROOM_DRAFT_STORE_NAME, "readwrite");
+          tx.objectStore(ROOM_DRAFT_STORE_NAME).put(roomDrafts, "all_room_drafts");
+          tx.oncomplete = () => resolve();
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (e) {
+        console.warn("IDB roomDrafts fallback to localStorage:", e);
+        try {
+          localStorage.setItem(ROOM_DRAFT_LS_KEY, JSON.stringify(roomDrafts));
+        } catch (err) {
+          console.warn("Gagal simpan roomDrafts:", err);
+        }
+      }
+    }
+
+    async function loadRoomDrafts() {
+      try {
+        const db = await openRoomDraftDB();
+        const result = await new Promise((resolve, reject) => {
+          const tx = db.transaction(ROOM_DRAFT_STORE_NAME, "readonly");
+          const req = tx.objectStore(ROOM_DRAFT_STORE_NAME).get("all_room_drafts");
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = (e) => reject(e.target.error);
+        });
+        if (result && typeof result === "object" && !Array.isArray(result)) {
+          roomDrafts = result;
+          return;
+        }
+      } catch (e) {
+        console.warn("Gagal baca roomDrafts dari IDB:", e);
+      }
+      try {
+        const raw = JSON.parse(localStorage.getItem(ROOM_DRAFT_LS_KEY) || "{}");
+        if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+          roomDrafts = raw;
+        }
+      } catch (e) {
+        roomDrafts = {};
+      }
+    }
+
+    function removeRoomDraftKeySilent(key) {
+      if (roomDrafts && Object.prototype.hasOwnProperty.call(roomDrafts, key)) {
+        delete roomDrafts[key];
+        return true;
+      }
+      return false;
+    }
+
+    function pruneUploadedFromDrafts(notify = false) {
+      const driveSet = getDriveUploadedSet();
+      let removed = 0;
+      Object.keys(roomDrafts).forEach(key => {
+        const entry = roomDrafts[key];
+        if (!entry || !entry.fotoBase64 || driveSet.has(key)) {
+          delete roomDrafts[key];
+          removed++;
+        }
+      });
+      if (removed > 0) {
+        saveRoomDrafts();
+        if (notify) {
+          showToast(`${removed} foto draft dihapus otomatis karena sudah masuk Drive.`, "info", 3200);
+        }
+      }
+      return removed;
+    }
+
+    function mergeRecordItem(newItem) {
+      const key = getResidentKey(newItem.nama, newItem.kamar);
+      const existingIdx = records.findIndex(r => getResidentKey(r.nama, r.kamar) === key);
+      if (existingIdx !== -1 && !hasValidDriveLink(records[existingIdx].linkFoto)) {
+        records[existingIdx] = { ...records[existingIdx], ...newItem };
+      } else {
+        records = [newItem, ...records];
+      }
+    }
+
+    async function setResidentDraftPhoto(nama, kamar, dataUrl, mimeType = "image/jpeg", fileName = "") {
+      const cleanKamar = String(kamar || "").trim().replace(/^DR-/i, "");
+      const key = getResidentKey(nama, cleanKamar);
+      roomDrafts[key] = {
+        nama,
+        kamar: cleanKamar,
+        folder: "DR-" + cleanKamar.charAt(0),
+        fotoBase64: dataUrl,
+        mimeType: mimeType || "image/jpeg",
+        fileName: fileName || `${cleanKamar}_${nama.replace(/\s+/g, "_")}.jpg`,
+        updatedAt: Date.now()
+      };
+      await saveRoomDrafts();
+      renderKelilingView();
+      refreshOpenModalsAfterDataChange();
+    }
+
+    async function removeResidentDraftPhoto(key, notify = true) {
+      if (isUploadingDrafts) return;
+      const entry = roomDrafts[key];
+      if (!entry) return;
+      delete roomDrafts[key];
+      await saveRoomDrafts();
+      renderKelilingView();
+      refreshOpenModalsAfterDataChange();
+      if (notify) {
+        showToast(`Draft foto ${entry.nama} (${entry.kamar}) dihapus.`, "info", 2200);
+      }
+    }
+
+    function triggerResidentFilePicker(nama, kamar) {
+      const cleanKamar = String(kamar || "").trim().replace(/^DR-/i, "");
+      fileInputTargetResident = {
+        key: getResidentKey(nama, cleanKamar),
+        nama,
+        kamar: cleanKamar
+      };
+      const input = document.getElementById("globalResidentFileInput");
+      if (input) {
+        input.value = "";
+        input.click();
+      }
+    }
+
+    function handleResidentFileSelected(input) {
+      const target = fileInputTargetResident;
+      const file = input.files && input.files[0];
+      if (!target || !file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const compressed = await compressImageDataUrl(e.target.result, 800, 0.65);
+        await setResidentDraftPhoto(target.nama, target.kamar, compressed, "image/jpeg", file.name);
+        showToast(`Foto ${target.nama} (${target.kamar}) masuk draft.`, "success", 2500);
+        input.value = "";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Group ALL residents by room sorted ascending
+    function getRoomDirectory() {
+      const map = new Map();
+      daftarPenghuni.forEach(p => {
+        const kamar = String(p.kamar).trim();
+        if (!map.has(kamar)) map.set(kamar, []);
+        map.get(kamar).push(p);
+      });
+      return Array.from(map.entries())
+        .sort((a, b) => Number(a[0]) - Number(b[0]))
+        .map(([kamar, residents]) => ({ kamar, floor: kamar.charAt(0), residents }));
+    }
+
+    // ONLY rooms that still have >= 1 resident NOT in Drive
+    function getIncompleteRooms(floorFilter = "all") {
+      const driveSet = getDriveUploadedSet();
+      return getRoomDirectory()
+        .map(room => {
+          const missing = room.residents.filter(p => !driveSet.has(getResidentKey(p.nama, p.kamar)));
+          const draftItems = missing
+            .map(p => roomDrafts[getResidentKey(p.nama, p.kamar)])
+            .filter(d => d && d.fotoBase64);
+          return {
+            kamar: room.kamar,
+            floor: room.floor,
+            totalResidents: room.residents.length,
+            missing,
+            draftCount: draftItems.length,
+            allDrafted: missing.length > 0 && draftItems.length === missing.length
+          };
+        })
+        .filter(room => room.missing.length > 0)
+        .filter(room => floorFilter === "all" || room.floor === String(floorFilter));
+    }
+
+    function getAllDraftEntries() {
+      return Object.entries(roomDrafts)
+        .filter(([, d]) => d && d.fotoBase64)
+        .map(([key, d]) => ({ key, ...d }))
+        .sort((a, b) => {
+          const diff = Number(a.kamar) - Number(b.kamar);
+          return diff !== 0 ? diff : a.nama.localeCompare(b.nama);
+        });
+    }
+
+    function applyKelilingFloorButtons() {
+      document.querySelectorAll("#kelilingFloorBar .filter-pill").forEach(btn => {
+        btn.classList.toggle("is-active", btn.dataset.floor === activeKelilingFloor);
+      });
+    }
+
+    function setKelilingFloor(floor) {
+      activeKelilingFloor = String(floor);
+      try { localStorage.setItem(KELILING_FLOOR_KEY, activeKelilingFloor); } catch (e) {}
+      applyKelilingFloorButtons();
+      renderKelilingView();
+    }
+
+    function toggleOnlyDraftRoomsFilter() {
+      onlyDraftRoomsFilter = !onlyDraftRoomsFilter;
+      renderKelilingView();
+    }
+
+    function updateDraftBadgesAndFloatingBar() {
+      const drafts = getAllDraftEntries();
+      const draftCount = drafts.length;
+      const roomSet = new Set(drafts.map(d => d.kamar));
+
+      // Mode bar badge
+      const modeBadge = document.getElementById("modeKelilingDraftBadge");
+      if (modeBadge) {
+        modeBadge.textContent = String(draftCount);
+        modeBadge.classList.toggle("hidden", draftCount === 0);
+      }
+
+      // Filter draft-rooms button inside Keliling view
+      const filterBtn = document.getElementById("btnFilterDraftRooms");
+      const filterLabel = document.getElementById("btnFilterDraftRoomsLabel");
+      if (filterBtn && filterLabel) {
+        filterBtn.classList.toggle("hidden", roomSet.size === 0 && !onlyDraftRoomsFilter);
+        if (roomSet.size === 0 && onlyDraftRoomsFilter) onlyDraftRoomsFilter = false;
+        filterLabel.textContent = `Ada Draft (${roomSet.size})`;
+        filterBtn.className = onlyDraftRoomsFilter
+          ? "shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-400 bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/25 transition active:scale-[0.97]"
+          : "shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-500/45 bg-amber-500/12 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 transition active:scale-[0.97]";
+        if (roomSet.size === 0) filterBtn.classList.add("hidden");
+      }
+
+      const legend = document.getElementById("kelilingDraftLegend");
+      if (legend) legend.classList.toggle("hidden", draftCount === 0);
+
+      // Floating bar (visible ONLY in Keliling Kamar mode AND when drafts exist or currently uploading)
+      const bar = document.getElementById("floatingDraftBar");
+      const showBar = activeAppMode === "keliling" && (draftCount > 0 || isUploadingDrafts);
+      if (bar) bar.classList.toggle("hidden", !showBar);
+
+      const cntEl = document.getElementById("floatingDraftCount");
+      if (cntEl) cntEl.textContent = String(draftCount);
+      const metaEl = document.getElementById("floatingDraftMeta");
+      if (metaEl) metaEl.textContent = `${roomSet.size} kamar • lintas lantai`;
+      const upLabel = document.getElementById("btnUploadAllDraftsLabel");
+      if (upLabel && !isUploadingDrafts) upLabel.textContent = `Upload Semua`;
+      const modalUpLabel = document.getElementById("btnDraftModalUploadAllLabel");
+      if (modalUpLabel && !isUploadingDrafts) modalUpLabel.textContent = `Upload Semua (${draftCount})`;
+    }
+
+    function updateFloatingDraftBar() {
+      updateDraftBadgesAndFloatingBar();
+    }
+
+    function renderKelilingView() {
+      const allIncomplete = getIncompleteRooms("all");
+
+      // Update floor pill counts
+      const countAllEl = document.getElementById("k-count-all");
+      if (countAllEl) countAllEl.textContent = String(allIncomplete.length);
+
+      for (let f = 2; f <= 8; f++) {
+        const cnt = allIncomplete.filter(r => r.floor === String(f)).length;
+        const el = document.getElementById(`k-count-${f}`);
+        if (el) {
+          if (cnt === 0) {
+            el.textContent = "✓";
+            el.title = `Semua kamar DR-${f} sudah masuk Drive`;
+            el.className = "k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
+          } else {
+            el.textContent = String(cnt);
+            el.title = `${cnt} kamar tersisa di DR-${f}`;
+            el.className = "k-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[10px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300";
+          }
+        }
+      }
+
+      updateDraftBadgesAndFloatingBar();
+
+      const search = (document.getElementById("kelilingSearchInput")?.value || "").trim().toLowerCase();
+      let rooms = getIncompleteRooms(activeKelilingFloor);
+      if (onlyDraftRoomsFilter) {
+        rooms = rooms.filter(r => r.draftCount > 0);
+      }
+      if (search) {
+        rooms = rooms.filter(r =>
+          r.kamar.includes(search) ||
+          r.missing.some(p => p.nama.toLowerCase().includes(search))
+        );
+      }
+
+      const countBadge = document.getElementById("kelilingRoomCountBadge");
+      if (countBadge) {
+        countBadge.textContent = `${rooms.length} kamar tersisa`;
+      }
+
+      const grid = document.getElementById("kelilingRoomGrid");
+      if (!grid) return;
+
+      if (rooms.length === 0) {
+        const isFiltered = search || onlyDraftRoomsFilter || (activeKelilingFloor !== "all" && allIncomplete.length > 0);
+        grid.className = "pt-2";
+        grid.innerHTML = `
+          <div class="py-12 text-center space-y-2.5">
+            <div class="inline-flex p-3 rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
+              <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              ${allIncomplete.length === 0
+                ? "Semua kamar sudah masuk Google Drive!"
+                : onlyDraftRoomsFilter
+                  ? "Tidak ada kamar dengan draft foto saat ini."
+                  : search
+                    ? "Tidak ada kamar tersisa yang cocok dengan pencarian."
+                    : `Semua kamar di DR-${escapeHtml(activeKelilingFloor)} sudah selesai!`}
+            </p>
+            ${isFiltered ? `
+              <button type="button" onclick="resetKelilingFilters()" class="text-xs font-semibold text-cyan-600 dark:text-cyan-400 hover:underline">
+                Tampilkan semua kamar tersisa
+              </button>
+            ` : ""}
+          </div>
+        `;
+        return;
+      }
+
+      grid.className = "grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-3 pt-1";
+      // HANYA tampilkan nomor kamar (badge kecil hanya bila sudah ada foto draft di dalamnya)
+      grid.innerHTML = rooms.map(r => {
+        const draftCls = r.allDrafted ? "has-full-draft" : r.draftCount > 0 ? "has-draft" : "";
+        const badgeHtml = r.draftCount > 0
+          ? `<span class="room-tile-badge" title="${r.draftCount} foto draft">${r.allDrafted ? "✓" + r.draftCount : r.draftCount}</span>`
+          : "";
+        return `
+          <button type="button"
+            class="room-tile ${draftCls}"
+            data-kamar="${escapeHtml(r.kamar)}"
+            onclick="openRoomDetailModal(this.dataset.kamar)"
+            aria-label="Kamar ${escapeHtml(r.kamar)}">
+            <span>${escapeHtml(r.kamar)}</span>
+            ${badgeHtml}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function resetKelilingFilters() {
+      const s = document.getElementById("kelilingSearchInput");
+      if (s) s.value = "";
+      onlyDraftRoomsFilter = false;
+      setKelilingFloor("all");
+    }
+
+    // Room Detail Modal
+    function openRoomDetailModal(kamar) {
+      const cleanKamar = String(kamar || "").trim().replace(/^DR-/i, "");
+      const driveSet = getDriveUploadedSet();
+      const missing = daftarPenghuni.filter(
+        p => String(p.kamar).trim() === cleanKamar && !driveSet.has(getResidentKey(p.nama, p.kamar))
+      );
+      if (missing.length === 0) {
+        showToast(`Kamar ${cleanKamar} sudah selesai semua di Drive.`, "info", 2200);
+        renderKelilingView();
+        return;
+      }
+      openRoomNumber = cleanKamar;
+      renderRoomDetailModal();
+      const modal = document.getElementById("roomDetailModal");
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      syncBodyScrollLock();
+    }
+
+    function closeRoomDetailModal() {
+      if (isUploadingDrafts) return;
+      const modal = document.getElementById("roomDetailModal");
+      if (!modal || !modal.classList.contains("is-open")) return;
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      openRoomNumber = null;
+      syncBodyScrollLock();
+    }
+
+    function getNavigableRoomsList() {
+      const inCurrentFloor = getIncompleteRooms(activeKelilingFloor);
+      if (openRoomNumber && inCurrentFloor.some(r => r.kamar === openRoomNumber)) {
+        return inCurrentFloor;
+      }
+      return getIncompleteRooms("all");
+    }
+
+    function navigateOpenRoom(delta) {
+      if (!openRoomNumber || isUploadingDrafts) return;
+      const list = getNavigableRoomsList();
+      const idx = list.findIndex(r => r.kamar === openRoomNumber);
+      const next = list[idx + delta];
+      if (!next) return;
+      openRoomNumber = next.kamar;
+      renderRoomDetailModal();
+    }
+
+    function renderRoomDetailModal() {
+      if (!openRoomNumber) return;
+      const driveSet = getDriveUploadedSet();
+      const missing = daftarPenghuni.filter(
+        p => String(p.kamar).trim() === openRoomNumber && !driveSet.has(getResidentKey(p.nama, p.kamar))
+      );
+
+      if (missing.length === 0) {
+        // Semua penghuni sudah masuk Drive -> tutup & sembunyikan kamar dari grid
+        const completedRoom = openRoomNumber;
+        const modal = document.getElementById("roomDetailModal");
+        if (modal) {
+          modal.classList.remove("is-open");
+          modal.setAttribute("aria-hidden", "true");
+        }
+        openRoomNumber = null;
+        syncBodyScrollLock();
+        renderKelilingView();
+        showToast(`Kamar ${completedRoom} selesai — semua sudah masuk Drive!`, "success", 3200);
+        return;
+      }
+
+      const floor = openRoomNumber.charAt(0);
+      const roomDraftItems = missing
+        .map(p => roomDrafts[getResidentKey(p.nama, p.kamar)])
+        .filter(d => d && d.fotoBase64);
+
+      document.getElementById("roomModalNumber").textContent = openRoomNumber;
+      document.getElementById("roomModalFloorBadge").textContent = `DR-${floor}`;
+      document.getElementById("roomModalSubtitle").textContent = roomDraftItems.length > 0
+        ? `${missing.length} belum masuk Drive • ${roomDraftItems.length} draft siap upload`
+        : `${missing.length} penghuni belum foto`;
+
+      // Prev / Next buttons
+      const navList = getNavigableRoomsList();
+      const curIdx = navList.findIndex(r => r.kamar === openRoomNumber);
+      const prevBtn = document.getElementById("btnPrevRoom");
+      const nextBtn = document.getElementById("btnNextRoom");
+      if (prevBtn) prevBtn.disabled = isUploadingDrafts || curIdx <= 0;
+      if (nextBtn) nextBtn.disabled = isUploadingDrafts || curIdx === -1 || curIdx >= navList.length - 1;
+
+      const slotsEl = document.getElementById("roomModalSlotsContainer");
+      slotsEl.innerHTML = missing.map(p => {
+        const key = getResidentKey(p.nama, p.kamar);
+        const draft = roomDrafts[key];
+        const hasPhoto = Boolean(draft && draft.fotoBase64);
+        const safeKey = escapeHtml(key);
+        const safeNama = escapeHtml(p.nama);
+        const safeKamar = escapeHtml(p.kamar);
+        const targetFile = `${p.kamar}_${p.nama.replace(/\s+/g, "_")}.jpg`;
+
+        if (hasPhoto) {
+          return `
+            <div class="rounded-2xl p-3.5 border border-cyan-400/45 bg-cyan-500/[0.06] dark:bg-cyan-500/[0.08] space-y-3 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-slate-900 dark:text-white leading-snug">${safeNama}</div>
+                  <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate mt-0.5">DR-${escapeHtml(floor)} / ${escapeHtml(targetFile)}</div>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-500/15 text-cyan-700 dark:text-cyan-200 border border-cyan-400/35">
+                  <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                  Draft
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button type="button" data-key="${safeKey}" onclick="previewRoomDraftPhoto(this.dataset.key)"
+                  class="shrink-0 w-20 h-20 rounded-xl overflow-hidden border border-cyan-400/45 shadow-md active:scale-95 transition" title="Perbesar foto">
+                  <img src="${draft.fotoBase64}" alt="Foto ${safeNama}" class="w-full h-full object-cover" />
+                </button>
+                <div class="flex-1 grid grid-cols-2 gap-2">
+                  <button type="button" data-nama="${safeNama}" data-kamar="${safeKamar}" onclick="openCameraModalForResident(this.dataset.nama, this.dataset.kamar)" ${isUploadingDrafts ? "disabled" : ""}
+                    class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs font-semibold transition active:scale-95 disabled:opacity-50">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Ulang
+                  </button>
+                  <button type="button" data-nama="${safeNama}" data-kamar="${safeKamar}" onclick="triggerResidentFilePicker(this.dataset.nama, this.dataset.kamar)" ${isUploadingDrafts ? "disabled" : ""}
+                    class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-cyan-500/40 bg-cyan-500/12 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs font-semibold transition active:scale-95 disabled:opacity-50">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    Ganti
+                  </button>
+                  <button type="button" data-key="${safeKey}" onclick="removeResidentDraftPhoto(this.dataset.key)" ${isUploadingDrafts ? "disabled" : ""}
+                    class="col-span-2 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs font-medium transition active:scale-95 disabled:opacity-50">
+                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    Hapus Draft
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl p-3.5 border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/75 dark:bg-slate-900/55 space-y-3 hover:border-cyan-400/50 transition">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">${safeNama}</div>
+              <span class="shrink-0 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-500 dark:text-slate-400">Belum foto</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-nama="${safeNama}" data-kamar="${safeKamar}" onclick="openCameraModalForResident(this.dataset.nama, this.dataset.kamar)" ${isUploadingDrafts ? "disabled" : ""}
+                class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-semibold transition active:scale-[0.97] disabled:opacity-50">
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Kamera</span>
+              </button>
+              <button type="button" data-nama="${safeNama}" data-kamar="${safeKamar}" onclick="triggerResidentFilePicker(this.dataset.nama, this.dataset.kamar)" ${isUploadingDrafts ? "disabled" : ""}
+                class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/12 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 text-xs sm:text-sm font-semibold transition active:scale-[0.97] disabled:opacity-50">
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>Galeri</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const upBtn = document.getElementById("btnUploadRoomDrafts");
+      const upLabel = document.getElementById("btnUploadRoomDraftsLabel");
+      if (upBtn) upBtn.disabled = isUploadingDrafts || roomDraftItems.length === 0;
+      if (upLabel && !isUploadingDrafts) {
+        upLabel.textContent = `Upload Kamar Ini (${roomDraftItems.length})`;
+      }
+    }
+
+    function previewRoomDraftPhoto(key) {
+      const entry = roomDrafts[key];
+      if (!entry || !entry.fotoBase64) return;
+      openPhotoModalDataUrl(`Draft — ${entry.nama} (${entry.kamar})`, entry.fotoBase64);
+    }
+
+    // Draft Manager Modal (lintas kamar)
+    function openDraftManagerModal() {
+      renderDraftManagerModal();
+      const modal = document.getElementById("draftManagerModal");
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      syncBodyScrollLock();
+    }
+
+    function closeDraftManagerModal() {
+      if (isUploadingDrafts) return;
+      const modal = document.getElementById("draftManagerModal");
+      if (!modal || !modal.classList.contains("is-open")) return;
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      syncBodyScrollLock();
+    }
+
+    function renderDraftManagerModal() {
+      const drafts = getAllDraftEntries();
+      const roomsSet = new Set(drafts.map(d => d.kamar));
+
+      const sub = document.getElementById("draftManagerSubtitle");
+      if (sub) {
+        sub.textContent = drafts.length > 0
+          ? `${drafts.length} foto di ${roomsSet.size} kamar • otomatis terhapus setelah sukses masuk Drive`
+          : "Tidak ada foto draft saat ini.";
+      }
+
+      const upBtn = document.getElementById("btnDraftModalUploadAll");
+      const upLbl = document.getElementById("btnDraftModalUploadAllLabel");
+      const clrBtn = document.getElementById("btnClearAllRoomDrafts");
+      if (upBtn) upBtn.disabled = isUploadingDrafts || drafts.length === 0;
+      if (clrBtn) clrBtn.disabled = isUploadingDrafts || drafts.length === 0;
+      if (upLbl && !isUploadingDrafts) upLbl.textContent = `Upload Semua (${drafts.length})`;
+
+      const listEl = document.getElementById("draftManagerList");
+      if (!listEl) return;
+
+      if (drafts.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-10 text-center space-y-1.5">
+            <div class="inline-flex p-2.5 rounded-full bg-emerald-500/12 text-emerald-500 dark:text-emerald-300 border border-emerald-500/30">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Draft bersih — tidak ada foto menumpuk.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Group by room
+      const byRoom = new Map();
+      drafts.forEach(d => {
+        if (!byRoom.has(d.kamar)) byRoom.set(d.kamar, []);
+        byRoom.get(d.kamar).push(d);
+      });
+
+      listEl.innerHTML = Array.from(byRoom.entries()).map(([kamar, items]) => `
+        <div class="rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/75 dark:bg-slate-900/55 overflow-hidden">
+          <div class="px-3.5 py-2 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between gap-2">
+            <span class="font-mono text-sm font-bold text-cyan-700 dark:text-cyan-300">${escapeHtml(kamar)}</span>
+            <button type="button" data-kamar="${escapeHtml(kamar)}" onclick="jumpToRoomFromDraftModal(this.dataset.kamar)" ${isUploadingDrafts ? "disabled" : ""}
+              class="text-[11px] font-semibold text-cyan-600 dark:text-cyan-300 hover:underline disabled:opacity-40">
+              Buka kamar
+            </button>
+          </div>
+          <div class="divide-y divide-slate-200/60 dark:divide-slate-800/80">
+            ${items.map(d => `
+              <div class="px-3.5 py-2.5 flex items-center gap-3">
+                <button type="button" data-key="${escapeHtml(d.key)}" onclick="previewRoomDraftPhoto(this.dataset.key)"
+                  class="shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-slate-300 dark:border-cyan-400/35">
+                  <img src="${d.fotoBase64}" alt="Draft ${escapeHtml(d.nama)}" class="w-full h-full object-cover" />
+                </button>
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(d.nama)}</div>
+                  <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate">${escapeHtml(d.folder)} / ${escapeHtml(d.fileName || "foto.jpg")}</div>
+                </div>
+                <button type="button" data-key="${escapeHtml(d.key)}" onclick="removeResidentDraftPhoto(this.dataset.key)" ${isUploadingDrafts ? "disabled" : ""}
+                  class="shrink-0 p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/12 transition disabled:opacity-40" title="Hapus draft ini">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function jumpToRoomFromDraftModal(kamar) {
+      closeDraftManagerModal();
+      openRoomDetailModal(kamar);
+    }
+
+    async function confirmClearAllRoomDrafts() {
+      const drafts = getAllDraftEntries();
+      if (drafts.length === 0 || isUploadingDrafts) return;
+      const ok = await showConfirmModal({
+        title: "Hapus Semua Draft?",
+        message: `Hapus ${drafts.length} foto draft lintas kamar dari perangkat ini? Foto yang belum diupload ke Drive akan hilang.`,
+        confirmText: "Hapus Semua",
+        danger: true
+      });
+      if (!ok) return;
+      roomDrafts = {};
+      await saveRoomDrafts();
+      renderKelilingView();
+      refreshOpenModalsAfterDataChange();
+      showToast("Semua foto draft telah dihapus.", "info", 2600);
+    }
+
+    function refreshOpenModalsAfterDataChange() {
+      if (document.getElementById("roomDetailModal")?.classList.contains("is-open") && openRoomNumber) {
+        renderRoomDetailModal();
+      }
+      if (document.getElementById("draftManagerModal")?.classList.contains("is-open")) {
+        renderDraftManagerModal();
+      }
+    }
+
+    // Core batch uploader for Keliling Kamar (hanya hapus draft yang SUKSES masuk Drive)
+    async function uploadDraftList(draftEntries, context = "global") {
+      if (isUploadingDrafts) return;
+      if (!draftEntries || draftEntries.length === 0) {
+        showToast("Tidak ada foto draft untuk diupload.", "info", 2200);
+        return;
+      }
+
+      if (!SCRIPT_URL || !SCRIPT_URL.startsWith("https://script.google.com")) {
+        showToast("URL Google Apps Script belum diatur. Foto tetap di draft.", "warning", 3600);
+        return;
+      }
+
+      isUploadingDrafts = true;
+      updateDraftBadgesAndFloatingBar();
+
+      const isRoomCtx = context === "room";
+      const progressWrap = document.getElementById(isRoomCtx ? "roomUploadProgressWrap" : "globalDraftProgressWrap");
+      const progressText = document.getElementById(isRoomCtx ? "roomUploadProgressText" : "globalDraftProgressText");
+      const progressPct = document.getElementById(isRoomCtx ? "roomUploadProgressPct" : "globalDraftProgressPct");
+      const progressBar = document.getElementById(isRoomCtx ? "roomUploadProgressBar" : "globalDraftProgressBar");
+
+      const gBtn = document.getElementById("btnUploadAllDrafts");
+      const gIcon = document.getElementById("btnUploadAllDraftsIcon");
+      const gLbl = document.getElementById("btnUploadAllDraftsLabel");
+      const rBtn = document.getElementById("btnUploadRoomDrafts");
+      const rIcon = document.getElementById("btnUploadRoomDraftsIcon");
+      const rLbl = document.getElementById("btnUploadRoomDraftsLabel");
+      const mBtn = document.getElementById("btnDraftModalUploadAll");
+      const mLbl = document.getElementById("btnDraftModalUploadAllLabel");
+
+      if (gBtn) gBtn.disabled = true;
+      if (gIcon) gIcon.classList.add("is-spinning");
+      if (gLbl) gLbl.textContent = "Uploading...";
+      if (rBtn) rBtn.disabled = true;
+      if (rIcon) rIcon.classList.add("is-spinning");
+      if (rLbl && isRoomCtx) rLbl.textContent = "Uploading...";
+      if (mBtn) mBtn.disabled = true;
+      if (mLbl) mLbl.textContent = "Uploading...";
+
+      if (progressWrap) progressWrap.classList.remove("hidden");
+      if (progressBar) progressBar.style.width = "0%";
+      if (progressPct) progressPct.textContent = "0%";
+
+      refreshOpenModalsAfterDataChange();
+
+      let successCount = 0;
+      let failCount = 0;
+      let done = 0;
+
+      for (const entry of draftEntries) {
+        if (progressText) {
+          progressText.textContent = `Mengunggah ${entry.kamar} - ${entry.nama} (${done + 1}/${draftEntries.length})...`;
+        }
+
+        const itemPayload = {
+          id: Date.now() + Math.floor(Math.random() * 10000),
+          nama: entry.nama,
+          kamar: entry.kamar,
+          folder: entry.folder || ("DR-" + String(entry.kamar).charAt(0)),
+          fotoBase64: entry.fotoBase64,
+          mimeType: entry.mimeType || "image/jpeg",
+          linkFoto: ""
+        };
+
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ items: [itemPayload] })
+          });
+          const json = await res.json();
+          if (json.status === "success") {
+            if (json.data && json.data[0]) {
+              itemPayload.linkFoto = json.data[0].linkFoto || "";
+            }
+            itemPayload._uploadedToDrive = true;
+            mergeRecordItem(itemPayload);
+            localStorage.setItem("dr_records_v1", JSON.stringify(records));
+
+            // LANGSUNG HAPUS dari draft karena sudah sukses masuk Drive!
+            delete roomDrafts[entry.key];
+            await saveRoomDrafts();
+            successCount++;
+          } else {
+            failCount++;
+          }
+        } catch (err) {
+          console.error("Upload draft error:", err);
+          failCount++;
+        }
+
+        done++;
+        const pct = Math.round((done / draftEntries.length) * 100);
+        if (progressPct) progressPct.textContent = pct + "%";
+        if (progressBar) progressBar.style.width = pct + "%";
+        renderTable();
+        renderKelilingView();
+        refreshOpenModalsAfterDataChange();
+      }
+
+      isUploadingDrafts = false;
+      if (gIcon) gIcon.classList.remove("is-spinning");
+      if (rIcon) rIcon.classList.remove("is-spinning");
+      if (gBtn) gBtn.disabled = false;
+
+      if (failCount === 0) {
+        if (progressText) progressText.textContent = `Selesai! ${successCount} foto masuk Drive & dihapus dari draft.`;
+        showToast(`${successCount} foto sukses masuk Drive & dihapus dari draft.`, "success", 3600);
+      } else {
+        if (progressText) progressText.textContent = `${successCount} berhasil (dihapus), ${failCount} gagal (tetap di draft).`;
+        showToast(`${successCount} sukses masuk Drive (draft dibersihkan), ${failCount} gagal (masih aman di draft).`, "warning", 5200);
+      }
+
+      setTimeout(() => {
+        if (progressWrap) progressWrap.classList.add("hidden");
+      }, 2400);
+
+      renderTable();
+      renderKelilingView();
+      refreshOpenModalsAfterDataChange();
+
+      // Auto-close Draft Manager modal if everything succeeded and draft is now empty
+      if (failCount === 0 && getAllDraftEntries().length === 0 && document.getElementById("draftManagerModal")?.classList.contains("is-open")) {
+        setTimeout(() => closeDraftManagerModal(), 650);
+      }
+    }
+
+    async function uploadCurrentRoomDrafts() {
+      if (!openRoomNumber) return;
+      const driveSet = getDriveUploadedSet();
+      const entries = getAllDraftEntries().filter(
+        d => d.kamar === openRoomNumber && !driveSet.has(d.key)
+      );
+      await uploadDraftList(entries, "room");
+    }
+
+    async function uploadAllDrafts() {
+      // Sebelum upload, bersihkan dulu jika ada yang sudah ada di Drive
+      pruneUploadedFromDrafts(false);
+      const entries = getAllDraftEntries();
+      await uploadDraftList(entries, "global");
+    }
+
+    window.addEventListener("pagehide", () => {
+      saveDraft();
+      saveRoomDrafts();
+    });
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") saveDraft();
+      if (document.visibilityState === "hidden") {
+        saveDraft();
+        saveRoomDrafts();
+      }
     });
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        setFloorDropdown(false);
-        closeMissingModal();
-        closePhotoModal();
-        if (confirmResolver) resolveConfirmModal(false);
+        if (!document.getElementById("cameraModal")?.classList.contains("hidden")) {
+          closeCameraModal();
+        } else if (confirmResolver) {
+          resolveConfirmModal(false);
+        } else if (document.getElementById("photoModal")?.classList.contains("is-open")) {
+          closePhotoModal();
+        } else if (document.getElementById("draftManagerModal")?.classList.contains("is-open")) {
+          closeDraftManagerModal();
+        } else if (document.getElementById("roomDetailModal")?.classList.contains("is-open")) {
+          closeRoomDetailModal();
+        } else if (document.getElementById("missingModal")?.classList.contains("is-open")) {
+          closeMissingModal();
+        } else {
+          setFloorDropdown(false);
+        }
         document.querySelectorAll(".autocomplete-items").forEach(el => el.classList.add("hidden"));
       }
     });
