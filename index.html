@@ -192,7 +192,7 @@
             <div class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden bg-black">
                 <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
                 <!-- Overlay Watermark Real-time (Format sesuai contoh) -->
-                <div id="liveWatermarkOverlay" class="pointer-events-none absolute inset-x-0 bottom-0 p-4 sm:p-6 bg-gradient-to-t from-black/70 via-black/30 to-transparent text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
+                <div id="liveWatermarkOverlay" class="pointer-events-none absolute inset-x-0 bottom-0 p-4 sm:p-6 bg-gradient-to-t from-black/70 via-black/30 to-transparent text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] transition-transform duration-200">
                     <div id="wmTime" class="text-3xl sm:text-4xl font-bold leading-tight tracking-wide tabular-nums">00:00:00</div>
                     <div id="wmDate" class="text-base sm:text-lg font-semibold leading-snug mt-0.5">Jum, 01 Januari 2027</div>
                     <div class="text-[11px] sm:text-xs font-normal leading-snug mt-1 text-white/95">
@@ -1033,12 +1033,8 @@
                 ? screen.orientation.angle
                 : (typeof window.orientation === 'number' ? window.orientation : 0);
 
-            if (screenAngle === 90 || screenAngle === -90) {
-                return 0;
-            }
-            if (window.innerWidth > window.innerHeight) {
-                return 0;
-            }
+            if (screenAngle === 90) return -90;
+            if (screenAngle === -90 || screenAngle === 270) return 90;
             return 0;
         }
 
@@ -1047,7 +1043,7 @@
             const beta = typeof event.beta === 'number' ? event.beta : 0;
             const gamma = typeof event.gamma === 'number' ? event.gamma : 0;
 
-            // Deteksi HP dimiringkan ke kiri/kanan meski Auto-Rotate bawaan HP dimatikan
+            // Deteksi HP/tablet dimiringkan ke kiri/kanan meski Auto-Rotate bawaan dimatikan
             if (Math.abs(gamma) > 45 && Math.abs(beta) < 55) {
                 watermarkAngleDeg = gamma > 0 ? -90 : 90;
             } else if (Math.abs(gamma) < 25) {
@@ -1069,6 +1065,27 @@
             }
         }
 
+        async function enterCameraFullscreen() {
+            try {
+                const target = cameraModal;
+                if (target && target.requestFullscreen && !document.fullscreenElement) {
+                    await target.requestFullscreen({ navigationUI: 'hide' });
+                }
+            } catch (_) {
+                // Beberapa browser memblokir fullscreen API; modal tetap tampil penuh di viewport
+            }
+        }
+
+        function exitCameraFullscreen() {
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            } catch (_) {
+                // Abaikan jika gagal keluar fullscreen
+            }
+        }
+
         function stopCameraStream() {
             if (cameraStream) {
                 cameraStream.getTracks().forEach(track => track.stop());
@@ -1082,6 +1099,7 @@
             watermarkAngleDeg = 0;
             applyLiveWatermarkOrientation();
             window.removeEventListener('deviceorientation', handleDeviceOrientation);
+            window.removeEventListener('orientationchange', updateLiveWatermarkClock);
         }
 
         async function startCamera(facingMode = 'user') {
@@ -1101,6 +1119,7 @@
             await cameraVideo.play();
             updateLiveWatermarkClock();
             wmClockInterval = setInterval(updateLiveWatermarkClock, 1000);
+            window.addEventListener('orientationchange', updateLiveWatermarkClock, { passive: true });
 
             if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
                 try {
@@ -1118,6 +1137,7 @@
 
         function closeCameraModal() {
             stopCameraStream();
+            exitCameraFullscreen();
             cameraModal.classList.add('hidden');
             cameraModal.classList.remove('flex');
         }
@@ -1356,6 +1376,7 @@
             cameraModal.classList.remove('hidden');
             cameraModal.classList.add('flex');
             lucide.createIcons();
+            await enterCameraFullscreen();
             try {
                 await startCamera(currentFacingMode);
             } catch (err) {
