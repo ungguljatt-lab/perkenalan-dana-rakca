@@ -488,6 +488,32 @@
       animation-delay: calc(min(var(--mi, 0), 16) * 24ms);
     }
 
+    /* Highlight pulse saat lompat ke baris form dari modal */
+    @keyframes rowHighlightPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.72), inset 0 0 0 1px rgba(34, 211, 238, 0.75); }
+      55%  { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.16), inset 0 0 0 1px rgba(34, 211, 238, 0.55); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0), inset 0 0 0 1px rgba(34, 211, 238, 0); }
+    }
+    .row-highlight-pulse {
+      animation: rowHighlightPulse 1.35s cubic-bezier(.22,1,.36,1) 1;
+      border-color: rgba(34, 211, 238, 0.65) !important;
+    }
+
+    /* Counter pill di dalam tab lantai modal belum diupload */
+    #missingFloorTabs .filter-pill .tab-count {
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    #missingFloorTabs .filter-pill.is-active .tab-count {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .dark #missingFloorTabs .filter-pill.is-active .tab-count {
+      background-color: rgba(34, 211, 238, 0.18);
+      color: #cffafe;
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
     /* Filter Pills */
     .filter-pill { transition: all 0.2s cubic-bezier(.22,1,.36,1); }
     .filter-pill.is-active {
@@ -767,17 +793,26 @@
             </button>
           </div>
 
-          <div class="w-full flex flex-wrap items-center justify-between gap-2">
+          <div class="w-full flex flex-col-reverse sm:flex-row sm:items-end justify-between gap-3">
             <span id="draftStatusLabel" class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400 dark:bg-slate-500"></span>
               Draft otomatis aktif
             </span>
-            <button type="button" onclick="addFormRow()" class="inline-flex items-center gap-1.5 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/10 px-4 py-1.5 rounded-xl text-sm font-semibold transition border border-dashed border-cyan-500/45 hover:border-cyan-400 active:scale-[0.97]">
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Add More</span>
-            </button>
+            <div class="flex flex-col items-stretch sm:items-end gap-2 w-full sm:w-auto">
+              <button type="button" onclick="addFormRow()" class="inline-flex items-center justify-center gap-1.5 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/10 px-4 py-1.5 rounded-xl text-sm font-semibold transition border border-dashed border-cyan-500/45 hover:border-cyan-400 active:scale-[0.97]">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Add More</span>
+              </button>
+              <button type="button" id="btnAddBelumFloor" onclick="openMissingForActiveFloor()" class="inline-flex items-center justify-center gap-2 text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 px-4 py-1.5 rounded-xl text-sm font-semibold transition border border-dashed border-purple-500/45 hover:border-purple-400 active:scale-[0.97]" title="Buka daftar penghuni yang belum diupload tanpa perlu scroll ke atas">
+                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span id="btnAddBelumFloorLabel">Add yang Belum</span>
+                <span id="btnAddBelumFloorBadge" class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-200 border border-purple-500/30">Pilih Lantai</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -903,7 +938,16 @@
           <div id="missingModalBar" class="bar-neon h-full rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
       </div>
-      <div class="px-5 pt-3 pb-2 shrink-0">
+      <div class="px-5 pt-3 pb-2 shrink-0 space-y-2.5">
+        <div id="missingFloorTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Pilih lantai DR-2 sampai DR-8">
+          <button type="button" data-floor="2" onclick="switchMissingFloor(2)" role="tab" aria-selected="false" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-2</span><span class="tab-count inline-flex items-center justify-center min-w-[18px] px-1 py-0.5 rounded-full text-[9px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300" id="tab-count-2">0</span></button>
+          <button type="button" data-floor="3" onclick="switchMissingFloor(3)" role="tab" aria-selected="false" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-3</span><span class="tab-count inline-flex items-center justify-center min-w-[18px] px-1 py-0.5 rounded-full text-[9px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300" id="tab-count-3">0</span></button>
+          <button type="button" data-floor="4" onclick="switchMissingFloor(4)" role="tab" aria-selected="false" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-4</span><span class="tab-count inline-flex items-center justify-center min-w-[18px] px-1 py-0.5 rounded-full text-[9px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300" id="tab-count-4">0</span></button>
+          <button type="button" data-floor="5" onclick="switchMissingFloor(5)" role="tab" aria-selected="false" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-5</span><span class="tab-count inline-flex items-center justify-center min-w-[18px] px-1 py-0.5 rounded-full text-[9px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300" id="tab-count-5">0</span></button>
+          <button type="button" data-floor="6" onclick="switchMissingFloor(6)" role="tab" aria-selected="false" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-6</span><span class="tab-count inline-flex items-center justify-center min-w-[18px] px-1 py-0.5 rounded-full text-[9px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300" id="tab-count-6">0</span></button>
+          <button type="button" data-floor="7" onclick="switchMissingFloor(7)" role="tab" aria-selected="false" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-7</span><span class="tab-count inline-flex items-center justify-center min-w-[18px] px-1 py-0.5 rounded-full text-[9px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300" id="tab-count-7">0</span></button>
+          <button type="button" data-floor="8" onclick="switchMissingFloor(8)" role="tab" aria-selected="false" class="filter-pill shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-cyan-400/50"><span>DR-8</span><span class="tab-count inline-flex items-center justify-center min-w-[18px] px-1 py-0.5 rounded-full text-[9px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300" id="tab-count-8">0</span></button>
+        </div>
         <input type="text" id="missingSearchInput" oninput="renderMissingList()" placeholder="Cari nama atau kamar..."
           class="w-full px-3.5 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/70 text-slate-800 dark:text-slate-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-400 transition" />
       </div>
@@ -1025,6 +1069,13 @@
       records = [];
     }
     let activeFloorFilter = "all";
+    const LAST_FLOOR_KEY = "dr_last_floor_v1";
+    let lastActiveFloor = null;
+    try {
+      const savedFloor = Number(localStorage.getItem(LAST_FLOOR_KEY));
+      if (savedFloor >= 2 && savedFloor <= 8) lastActiveFloor = savedFloor;
+    } catch (e) {}
+    let activeMissingFloor = null;
     let isSyncing = false;
     const prevStats = { total: 0, pct: 0, remaining: daftarPenghuni.length };
 
@@ -1167,6 +1218,7 @@
     document.getElementById("statCap").textContent = daftarPenghuni.length;
     initParticles();
     loadDraft();
+    updateAddBelumFloorBtn();
     renderTable();
     syncFromServer(false);
 
@@ -1465,6 +1517,18 @@
         updateFolderPreview(rId, false);
       });
 
+      if (!lastActiveFloor) {
+        for (let i = saved.length - 1; i >= 0; i--) {
+          const k = String(saved[i].kamar || "").trim().replace(/^DR-/i, "");
+          if (/^[2-8]\d{2}$/.test(k)) {
+            setLastActiveFloor(Number(k.charAt(0)));
+            break;
+          }
+        }
+      } else {
+        updateAddBelumFloorBtn();
+      }
+
       const restoredFotos = saved.filter(s => s.fotoBase64).length;
       if (restoredFotos > 0) {
         setDraftStatus(`Draft dipulihkan (${saved.length} baris, ${restoredFotos} foto)`, "ok");
@@ -1573,6 +1637,7 @@
         fileEl.textContent = nama ? `${kamar}_${nama.replace(/\s+/g, "_")}.jpg` : `${kamar}.jpg`;
         kamarInput.classList.remove("border-rose-400", "dark:border-rose-500/70");
         kamarInput.classList.add("border-emerald-400/70", "dark:border-emerald-500/50");
+        if (shouldSave) setLastActiveFloor(Number(lantai));
       } else {
         folderEl.textContent = "PERKENALAN DANA RAKCA / (isi kamar 2xx-8xx)";
         fileEl.textContent = "-";
@@ -1780,6 +1845,9 @@
       document.querySelectorAll("#floorFilterBar .filter-pill").forEach(btn => {
         btn.classList.toggle("is-active", btn.dataset.floor === activeFloorFilter);
       });
+      if (/^[2-8]$/.test(activeFloorFilter)) {
+        setLastActiveFloor(Number(activeFloorFilter));
+      }
       renderTable();
     }
 
@@ -1849,6 +1917,8 @@
           barEl.classList.toggle("bar-complete", totalFloor > 0 && doneFloor === totalFloor);
         }
       }
+      updateAddBelumFloorBtn();
+      updateMissingFloorTabs();
 
       const filtered = records.filter(r => {
         const kamarStr = String(r.kamar || "");
@@ -2256,12 +2326,139 @@
     });
 
     // =========================================================================
-    // MODAL DAFTAR ORANG YANG BELUM DIUPLOAD PER LANTAI (+ QUICK FILL)
+    // MODAL DAFTAR ORANG YANG BELUM DIUPLOAD PER LANTAI (+ TAB & QUICK FILL)
     // =========================================================================
-    let activeMissingFloor = null;
+    function setLastActiveFloor(floor) {
+      const f = Number(floor);
+      if (!(f >= 2 && f <= 8)) return;
+      lastActiveFloor = f;
+      try { localStorage.setItem(LAST_FLOOR_KEY, String(f)); } catch (e) {}
+      updateAddBelumFloorBtn();
+    }
+
+    function getFloorMissingStats(floor) {
+      const prefix = String(floor);
+      const floorResidents = daftarPenghuni.filter(p => String(p.kamar).startsWith(prefix));
+      const uploadedKeys = new Set(
+        records
+          .filter(r => String(r.kamar || "").startsWith(prefix))
+          .map(r => `${String(r.nama || "").trim().toLowerCase()}__${String(r.kamar || "").trim()}`)
+      );
+      const missing = floorResidents.filter(
+        p => !uploadedKeys.has(`${p.nama.trim().toLowerCase()}__${String(p.kamar).trim()}`)
+      );
+      const doneCount = floorResidents.length - missing.length;
+      const pct = floorResidents.length > 0 ? Math.min(100, Math.round((doneCount / floorResidents.length) * 100)) : 0;
+      return { floorResidents, missing, doneCount, pct, total: floorResidents.length };
+    }
+
+    function getDraftRowMap() {
+      const map = new Map();
+      document.querySelectorAll(".form-row-item").forEach(row => {
+        const nama = (row.querySelector(".nama-input")?.value || "").trim().toLowerCase();
+        const kamar = (row.querySelector(".kamar-input")?.value || "").trim().replace(/^DR-/i, "");
+        if (nama && kamar) {
+          map.set(`${nama}__${kamar}`, row);
+        }
+      });
+      return map;
+    }
+
+    function updateAddBelumFloorBtn() {
+      const btn = document.getElementById("btnAddBelumFloor");
+      const label = document.getElementById("btnAddBelumFloorLabel");
+      const badge = document.getElementById("btnAddBelumFloorBadge");
+      if (!btn || !label || !badge) return;
+
+      const baseClass = "inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-xl text-sm font-semibold transition border border-dashed active:scale-[0.97]";
+      label.textContent = "Add yang Belum";
+
+      if (!lastActiveFloor) {
+        btn.className = `${baseClass} text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 border-purple-500/45 hover:border-purple-400`;
+        badge.className = "inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-200 border border-purple-500/30";
+        badge.textContent = "Pilih Lantai";
+        btn.title = "Buka daftar penghuni yang belum diupload tanpa perlu scroll ke atas";
+        return;
+      }
+
+      const { total, missing } = getFloorMissingStats(lastActiveFloor);
+      if (total > 0 && missing.length === 0) {
+        btn.className = `${baseClass} text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 border-emerald-500/45 hover:border-emerald-400`;
+        badge.className = "inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-200 border border-emerald-500/30";
+        badge.textContent = `DR-${lastActiveFloor} · Lengkap`;
+        btn.title = `Semua penghuni DR-${lastActiveFloor} sudah tercatat — klik untuk lihat atau ganti lantai`;
+      } else {
+        btn.className = `${baseClass} text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 border-purple-500/45 hover:border-purple-400`;
+        badge.className = "inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-200 border border-purple-500/30";
+        badge.textContent = `DR-${lastActiveFloor} · ${missing.length}`;
+        btn.title = `Lihat ${missing.length} penghuni DR-${lastActiveFloor} yang belum diupload`;
+      }
+    }
+
+    function updateMissingFloorTabs() {
+      const container = document.getElementById("missingFloorTabs");
+      if (!container) return;
+
+      container.querySelectorAll(".filter-pill").forEach(btn => {
+        const f = Number(btn.dataset.floor);
+        const isActive = activeMissingFloor !== null && f === Number(activeMissingFloor);
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+
+        const countEl = document.getElementById(`tab-count-${f}`);
+        if (countEl) {
+          const { total, missing } = getFloorMissingStats(f);
+          if (total > 0 && missing.length === 0) {
+            countEl.textContent = "✓";
+            countEl.title = `DR-${f} lengkap`;
+            if (!isActive) {
+              countEl.className = "tab-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[9px] font-mono border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
+            } else {
+              countEl.className = "tab-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[9px] font-mono border border-emerald-400/50 bg-emerald-500/25 text-emerald-100";
+            }
+          } else {
+            countEl.textContent = String(missing.length);
+            countEl.title = `${missing.length} belum diupload di DR-${f}`;
+            countEl.className = "tab-count inline-flex items-center justify-center min-w-[18px] px-1 rounded-full text-[9px] font-mono border border-slate-300/70 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300";
+          }
+        }
+      });
+
+      if (activeMissingFloor !== null) {
+        const activeBtn = container.querySelector(`.filter-pill[data-floor="${activeMissingFloor}"]`);
+        if (activeBtn) {
+          activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      }
+    }
+
+    function openMissingForActiveFloor() {
+      if (lastActiveFloor) {
+        openMissingModal(lastActiveFloor);
+        return;
+      }
+      const rows = Array.from(document.querySelectorAll(".form-row-item")).reverse();
+      for (const row of rows) {
+        const kamar = (row.querySelector(".kamar-input")?.value || "").trim().replace(/^DR-/i, "");
+        if (/^[2-8]\d{2}$/.test(kamar)) {
+          openMissingModal(Number(kamar.charAt(0)));
+          return;
+        }
+      }
+      let defaultFloor = 2;
+      for (let f = 2; f <= 8; f++) {
+        if (getFloorMissingStats(f).missing.length > 0) {
+          defaultFloor = f;
+          break;
+        }
+      }
+      openMissingModal(defaultFloor);
+      showToast("Pilih lantai lewat tab DR-2 s/d DR-8 di bagian atas modal.", "info", 2800);
+    }
 
     function openMissingModal(floor) {
-      activeMissingFloor = floor;
+      activeMissingFloor = Number(floor);
+      setLastActiveFloor(activeMissingFloor);
       setFloorDropdown(false);
       const searchEl = document.getElementById("missingSearchInput");
       if (searchEl) searchEl.value = "";
@@ -2272,41 +2469,65 @@
       document.body.style.overflow = "hidden";
     }
 
+    function switchMissingFloor(floor) {
+      const f = Number(floor);
+      if (!(f >= 2 && f <= 8)) return;
+      activeMissingFloor = f;
+      setLastActiveFloor(f);
+      renderMissingList();
+    }
+
     function closeMissingModal() {
       const modal = document.getElementById("missingModal");
+      if (!modal || !modal.classList.contains("is-open")) return;
       modal.classList.remove("is-open");
       modal.setAttribute("aria-hidden", "true");
-      document.body.style.overflow = "";
+      const camModal = document.getElementById("cameraModal");
+      if (!camModal || camModal.classList.contains("hidden")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    function focusFormRow(rowEl) {
+      if (!rowEl) return;
+      rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      rowEl.classList.remove("row-highlight-pulse");
+      void rowEl.offsetWidth;
+      rowEl.classList.add("row-highlight-pulse");
+      setTimeout(() => rowEl.classList.remove("row-highlight-pulse"), 1450);
     }
 
     function quickFillResident(el) {
       const nama = el.dataset.nama;
       const kamar = el.dataset.kamar;
+      const key = `${nama.trim().toLowerCase()}__${String(kamar).trim()}`;
+      const draftRowMap = getDraftRowMap();
+
+      if (draftRowMap.has(key)) {
+        const existingRow = draftRowMap.get(key);
+        closeMissingModal();
+        focusFormRow(existingRow);
+        showToast(`${nama} (${kamar}) sudah ada di form draft.`, "info", 2400);
+        return;
+      }
+
       const rows = Array.from(document.querySelectorAll(".form-row-item"));
       let targetRow = rows.find(r => !r.querySelector(".nama-input").value.trim() && !r.querySelector(".kamar-input").value.trim());
       if (!targetRow) targetRow = addFormRow();
       const rowId = Number(targetRow.dataset.rowId);
       selectPenghuni(rowId, nama, kamar);
       closeMissingModal();
-      targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
+      focusFormRow(targetRow);
       showToast(`${nama} (${kamar}) siap diisi fotonya.`, "info", 2600);
     }
 
     function renderMissingList() {
       if (activeMissingFloor === null) return;
       const prefix = String(activeMissingFloor);
+      updateMissingFloorTabs();
+
       const search = (document.getElementById("missingSearchInput")?.value || "").trim().toLowerCase();
-
-      const floorResidents = daftarPenghuni.filter(p => String(p.kamar).startsWith(prefix));
-      const uploadedKeys = new Set(
-        records
-          .filter(r => String(r.kamar || "").startsWith(prefix))
-          .map(r => `${String(r.nama || "").trim().toLowerCase()}__${String(r.kamar || "").trim()}`)
-      );
-
-      const missing = floorResidents.filter(p => !uploadedKeys.has(`${p.nama.trim().toLowerCase()}__${String(p.kamar).trim()}`));
-      const doneCount = floorResidents.length - missing.length;
-      const pct = floorResidents.length > 0 ? Math.min(100, Math.round((doneCount / floorResidents.length) * 100)) : 0;
+      const { floorResidents, missing, doneCount, pct } = getFloorMissingStats(activeMissingFloor);
 
       document.getElementById("missingModalTitle").textContent = `Belum Diupload — DR-${prefix}`;
       document.getElementById("missingModalSubtitle").textContent = `${doneCount} / ${floorResidents.length} selesai (${pct}%) • ${missing.length} belum diupload`;
@@ -2339,18 +2560,25 @@
         return;
       }
 
-      container.innerHTML = filtered.map((p, idx) => `
-        <div class="missing-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-900/65 border border-slate-200/70 dark:border-slate-800 hover:border-cyan-400/40 transition" style="--mi: ${idx}">
+      const draftRowMap = getDraftRowMap();
+      container.innerHTML = filtered.map((p, idx) => {
+        const inDraft = draftRowMap.has(`${p.nama.trim().toLowerCase()}__${String(p.kamar).trim()}`);
+        return `
+        <div class="missing-row flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-900/65 border ${inDraft ? "border-amber-400/45 dark:border-amber-400/35" : "border-slate-200/70 dark:border-slate-800 hover:border-cyan-400/40"} transition" style="--mi: ${idx}">
           <div class="min-w-0 flex-1">
             <div class="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">${escapeHtml(p.nama)}</div>
-            <span class="text-[11px] font-mono text-slate-500 dark:text-cyan-300/80">Kamar ${escapeHtml(p.kamar)}</span>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span class="text-[11px] font-mono text-slate-500 dark:text-cyan-300/80">Kamar ${escapeHtml(p.kamar)}</span>
+              ${inDraft ? `<span class="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">Di form</span>` : ""}
+            </div>
           </div>
           <button type="button" data-nama="${escapeHtml(p.nama)}" data-kamar="${escapeHtml(p.kamar)}" onclick="quickFillResident(this)"
-            class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/12 hover:bg-cyan-500/22 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 transition active:scale-95">
-            + Pilih
+            class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${inDraft ? "bg-amber-500/12 hover:bg-amber-500/22 text-amber-700 dark:text-amber-300 border border-amber-500/30" : "bg-cyan-500/12 hover:bg-cyan-500/22 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30"} transition active:scale-95">
+            ${inDraft ? "Lihat" : "+ Pilih"}
           </button>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     // =========================================================================
