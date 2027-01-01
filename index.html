@@ -70,7 +70,7 @@
                         <path d="M10 14h4"/>
                         <path d="M10 18h4"/>
                     </svg>
-                    <span>Perkenalan Tower Dana Rakca</span>
+                    <span>Jatt Stamp</span>
                 </h1>
             </div>
             <div class="relative flex items-center gap-2">
@@ -772,53 +772,81 @@
             if (!target) return false;
 
             const stopWords = new Set(['m', 'muh', 'muhammad', 'moh', 'mohamad', 'ach', 'ahmad', 'abdul', 'nur', 'siti', 'putri', 'putra', 'bin', 'binti']);
-            const getTokens = (str) => str.split(' ').filter(w => w.length >= 2 && !stopWords.has(w));
+            const allRecorded = [...contacts, ...pendingQueue];
 
-            const matchItem = (itemName, itemRoom) => {
-                const n = normalizeName(itemName);
-                const r = normalizeRoomNumber(itemRoom);
-                if (!n) return false;
+            return allRecorded.some((item) => {
+                const recordedName = normalizeName(item.namaLengkap);
+                const recordedRoom = normalizeRoomNumber(item.nomorKamar);
+                if (!recordedName) return false;
 
-                if (targetRoom && r && r === targetRoom) {
-                    if (n === target || n.includes(target) || target.includes(n)) {
-                        return true;
-                    }
-                    const tTokens = getTokens(target);
-                    const nTokens = getTokens(n);
-                    if (tTokens.some(w => nTokens.includes(w))) {
-                        return true;
-                    }
+                if (recordedName === target) return true;
+                if (targetRoom && recordedRoom && targetRoom === recordedRoom) {
+                    if (recordedName.includes(target) || target.includes(recordedName)) return true;
+                    const tTokens = target.split(' ').filter((w) => w.length > 2 && !stopWords.has(w));
+                    const rTokens = recordedName.split(' ').filter((w) => w.length > 2 && !stopWords.has(w));
+                    const overlap = tTokens.filter((w) => rTokens.includes(w));
+                    if (overlap.length >= 2) return true;
                 }
-
-                return n === target;
-            };
-
-            const inContacts = contacts.some(c => matchItem(c.namaLengkap, c.nomorKamar));
-            const inQueue = pendingQueue.some(q => matchItem(q.namaLengkap, q.nomorKamar));
-            return inContacts || inQueue;
+                return false;
+            });
         }
 
         function updateDuplicateBadge() {
-            const currentName = namaLengkapInput.value.trim();
-            const currentRoom = nomorKamarInput.value.trim();
-            if (isNameRecorded(currentName, currentRoom)) {
+            const editIdx = parseInt(editIndexInput.value, 10);
+            if (editIdx >= 0) {
+                duplicateBadge.classList.add('hidden');
+                return;
+            }
+            const nama = namaLengkapInput.value.trim();
+            const kamar = normalizeRoomNumber(nomorKamarInput.value);
+            if (nama && isNameRecorded(nama, kamar)) {
                 duplicateBadge.classList.remove('hidden');
             } else {
                 duplicateBadge.classList.add('hidden');
             }
         }
 
-        function showNamaSuggestions() {
+        function showNamaSuggestions(forceByRoom = false) {
             const query = namaLengkapInput.value.trim().toLowerCase();
-            if (query.length < 2 || residentDirectory.length === 0) {
+            const roomQuery = normalizeRoomNumber(nomorKamarInput.value);
+
+            if (residentDirectory.length === 0) {
                 namaSuggestions.classList.add('hidden');
                 namaSuggestions.innerHTML = '';
                 return;
             }
 
-            const matches = residentDirectory
-                .filter((item) => item.nama.toLowerCase().includes(query))
-                .slice(0, 10);
+            let matches = [];
+            let headerHtml = '';
+
+            if (roomQuery && (forceByRoom || query.length < 2)) {
+                // Mode input nomor kamar: tampilkan semua anggota kamar tersebut
+                matches = residentDirectory
+                    .filter((item) => normalizeRoomNumber(item.kamar) === roomQuery)
+                    .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+                if (matches.length > 0) {
+                    headerHtml = `
+                        <div class="px-3.5 py-1.5 bg-slate-50 dark:bg-slate-900/80 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center justify-between sticky top-0">
+                            <span>Anggota Kamar ${escapeHtml(roomQuery)}</span>
+                            <span>${matches.length} orang</span>
+                        </div>
+                    `;
+                }
+            } else if (query.length >= 2) {
+                // Mode cari nama (jika nomor kamar diisi, prioritaskan yang sekamar dulu)
+                matches = residentDirectory
+                    .filter((item) => item.nama.toLowerCase().includes(query))
+                    .sort((a, b) => {
+                        const aSame = roomQuery && normalizeRoomNumber(a.kamar) === roomQuery ? 0 : 1;
+                        const bSame = roomQuery && normalizeRoomNumber(b.kamar) === roomQuery ? 0 : 1;
+                        return aSame - bSame || a.nama.localeCompare(b.nama, 'id');
+                    })
+                    .slice(0, 10);
+            } else {
+                namaSuggestions.classList.add('hidden');
+                namaSuggestions.innerHTML = '';
+                return;
+            }
 
             if (matches.length === 0) {
                 namaSuggestions.classList.add('hidden');
@@ -826,7 +854,7 @@
                 return;
             }
 
-            namaSuggestions.innerHTML = matches.map((item) => {
+            namaSuggestions.innerHTML = headerHtml + matches.map((item) => {
                 const recorded = isNameRecorded(item.nama, item.kamar);
                 return `
                 <button type="button" data-nama="${escapeHtml(item.nama)}" data-kamar="${escapeHtml(item.kamar)}"
@@ -863,8 +891,14 @@
             showNamaSuggestions();
         });
 
+        namaLengkapInput.addEventListener('focus', () => {
+            if (normalizeRoomNumber(nomorKamarInput.value) && !namaLengkapInput.value.trim()) {
+                showNamaSuggestions(true);
+            }
+        });
+
         document.addEventListener('click', (e) => {
-            if (!namaLengkapInput.contains(e.target) && !namaSuggestions.contains(e.target)) {
+            if (!namaLengkapInput.contains(e.target) && !nomorKamarInput.contains(e.target) && !namaSuggestions.contains(e.target)) {
                 namaSuggestions.classList.add('hidden');
             }
             if (!totalCountBtn.contains(e.target) && !drBreakdown.contains(e.target)) {
@@ -1384,6 +1418,8 @@
         nomorKamarInput.addEventListener('input', () => {
             nomorKamarInput.value = normalizeRoomNumber(nomorKamarInput.value);
             updateAutoInfo();
+            updateDuplicateBadge();
+            showNamaSuggestions(true);
         });
 
         function saveData() {
