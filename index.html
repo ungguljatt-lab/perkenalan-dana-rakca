@@ -782,24 +782,28 @@
                 const recordedRoom = normalizeRoomNumber(item.nomorKamar);
                 if (!recordedName) return false;
 
-                // 1. Sama persis setelah dinormalisasi
+                // 1. Nama bersih sama persis
                 if (recordedName === target) return true;
 
-                // 2. Salah satu memuat nama lainnya (cukup panjang agar tidak salah cocok nama pendek)
+                // 2. Pencocokan fleksibel HANYA jika nomor kamar sama (atau salah satu kosong)
+                const sameRoom = !targetRoom || !recordedRoom || targetRoom === recordedRoom;
+                if (!sameRoom) return false;
+
+                // Salah satu memuat nama utuh lainnya
                 if (recordedName.length >= 6 && target.length >= 6) {
                     if (recordedName.includes(target) || target.includes(recordedName)) return true;
                 }
 
+                // Seluruh token penting dari nama yang lebih pendek harus ada di nama yang lebih panjang
+                // (mencegah "Joshua Setia Imanuel" cocok dengan "Joshua Imanuel Handlee Maradika Tampai")
                 const rTokens = getTokens(recordedName);
-                const overlap = tTokens.filter((w) => rTokens.includes(w));
+                if (tTokens.length === 0 || rTokens.length === 0) return false;
 
-                // 3. Jika nomor kamar sama, cukup 1 kata unik yang cocok (atau 2 kata umum)
-                if (targetRoom && recordedRoom && targetRoom === recordedRoom) {
-                    if (overlap.length >= 1) return true;
+                const shorter = tTokens.length <= rTokens.length ? tTokens : rTokens;
+                const longer = tTokens.length <= rTokens.length ? rTokens : tTokens;
+                if (shorter.length >= 2 && shorter.every((w) => longer.includes(w))) {
+                    return true;
                 }
-
-                // 4. Meskipun nomor kamar kosong/berbeda (misal typo 1 digit), anggap sama jika >= 2 kata penting cocok
-                if (overlap.length >= 2) return true;
 
                 return false;
             });
