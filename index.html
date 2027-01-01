@@ -70,7 +70,7 @@
                         <path d="M10 14h4"/>
                         <path d="M10 18h4"/>
                     </svg>
-                    <span>Jatt Stamp</span>
+                    <span>Perkenalan Tower Dana Rakca</span>
                 </h1>
             </div>
             <div class="relative flex items-center gap-2">
@@ -84,42 +84,89 @@
                     <button type="button" id="totalCountBtn" class="flex items-center gap-2 bg-slate-900/50 backdrop-blur-sm hover:bg-slate-900/70 px-3.5 py-1.5 rounded-full text-sm font-medium border border-white/30 transition-all shadow-sm active:scale-95 cursor-pointer" title="Klik untuk melihat rincian per lantai">
                         <i data-lucide="users" class="w-4 h-4"></i>
                         <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
+                        <span id="totalPercentBadge" class="hidden bg-emerald-500/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0%</span>
                         <i data-lucide="chevron-down" id="totalCountChevron" class="w-4 h-4 transition-transform duration-200"></i>
                     </button>
-                    <!-- Dropdown rincian jumlah teman per DR-2 s.d. DR-8 -->
-                    <div id="drBreakdown" class="hidden absolute top-full right-0 mt-2 z-50 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-3 w-52">
+                    <!-- Dropdown rincian jumlah teman & persentase per DR-2 s.d. DR-8 -->
+                    <div id="drBreakdown" class="hidden absolute top-full right-0 mt-2 z-50 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-3 w-64">
+                        <!-- Progress Bar Total -->
+                        <div class="mb-2.5 pb-2.5 border-b border-slate-200 dark:border-slate-700">
+                            <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                                <span class="text-slate-600 dark:text-slate-300">Progres Total</span>
+                                <span id="overallProgressText" class="text-blue-700 dark:text-blue-400">0% (0/0)</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div id="overallProgressBar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
                         <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1 mb-2 flex items-center justify-between">
                             <span>Rincian Per Lantai</span>
                             <i data-lucide="building-2" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
                         </div>
                         <div class="grid grid-cols-2 gap-1.5 text-xs font-medium">
-                            <button type="button" data-dr="DR-2" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
-                                <span class="text-slate-600 dark:text-slate-300">DR-2</span>
-                                <strong id="count-DR-2" class="text-blue-700 dark:text-blue-400">0</strong>
+                            <button type="button" data-dr="DR-2" class="dr-floor-btn flex flex-col gap-1 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-2</span>
+                                    <strong id="count-DR-2" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-2" class="h-full bg-blue-600 dark:bg-blue-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
                             </button>
-                            <button type="button" data-dr="DR-3" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
-                                <span class="text-slate-600 dark:text-slate-300">DR-3</span>
-                                <strong id="count-DR-3" class="text-blue-700 dark:text-blue-400">0</strong>
+                            <button type="button" data-dr="DR-3" class="dr-floor-btn flex flex-col gap-1 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-3</span>
+                                    <strong id="count-DR-3" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-3" class="h-full bg-blue-600 dark:bg-blue-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
                             </button>
-                            <button type="button" data-dr="DR-4" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
-                                <span class="text-slate-600 dark:text-slate-300">DR-4</span>
-                                <strong id="count-DR-4" class="text-blue-700 dark:text-blue-400">0</strong>
+                            <button type="button" data-dr="DR-4" class="dr-floor-btn flex flex-col gap-1 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-4</span>
+                                    <strong id="count-DR-4" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-4" class="h-full bg-blue-600 dark:bg-blue-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
                             </button>
-                            <button type="button" data-dr="DR-5" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
-                                <span class="text-slate-600 dark:text-slate-300">DR-5</span>
-                                <strong id="count-DR-5" class="text-blue-700 dark:text-blue-400">0</strong>
+                            <button type="button" data-dr="DR-5" class="dr-floor-btn flex flex-col gap-1 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-5</span>
+                                    <strong id="count-DR-5" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-5" class="h-full bg-blue-600 dark:bg-blue-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
                             </button>
-                            <button type="button" data-dr="DR-6" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
-                                <span class="text-slate-600 dark:text-slate-300">DR-6</span>
-                                <strong id="count-DR-6" class="text-blue-700 dark:text-blue-400">0</strong>
+                            <button type="button" data-dr="DR-6" class="dr-floor-btn flex flex-col gap-1 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-6</span>
+                                    <strong id="count-DR-6" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-6" class="h-full bg-blue-600 dark:bg-blue-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
                             </button>
-                            <button type="button" data-dr="DR-7" class="dr-floor-btn flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
-                                <span class="text-slate-600 dark:text-slate-300">DR-7</span>
-                                <strong id="count-DR-7" class="text-blue-700 dark:text-blue-400">0</strong>
+                            <button type="button" data-dr="DR-7" class="dr-floor-btn flex flex-col gap-1 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-7</span>
+                                    <strong id="count-DR-7" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-7" class="h-full bg-blue-600 dark:bg-blue-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
                             </button>
-                            <button type="button" data-dr="DR-8" class="dr-floor-btn col-span-2 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
-                                <span class="text-slate-600 dark:text-slate-300">DR-8</span>
-                                <strong id="count-DR-8" class="text-blue-700 dark:text-blue-400">0</strong>
+                            <button type="button" data-dr="DR-8" class="dr-floor-btn col-span-2 flex flex-col gap-1 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-8</span>
+                                    <strong id="count-DR-8" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-8" class="h-full bg-blue-600 dark:bg-blue-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
                             </button>
                         </div>
                     </div>
@@ -197,9 +244,9 @@
                         <div id="wmTime" class="text-2xl sm:text-3xl font-bold leading-tight tracking-wide tabular-nums">00:00:00</div>
                         <div id="wmDate" class="text-sm sm:text-base font-semibold leading-snug mt-0.5">Jum, 01 Januari 2027</div>
                         <div class="text-[10px] sm:text-xs font-normal leading-snug mt-1 text-white/95">
-                            <div>Jl. Kampus STAN No.5, RT.1/RW.2, Jurang</div>
-                            <div>Manggu Tim., Kec. Pd. Aren, Kota Tangerang</div>
-                            <div>Selatan, Banten 15222, Indonesia</div>
+                            <div>Jurang Manggu Timur, Kec. Pd. Aren,</div>
+                            <div>Kota Tangerang Selatan, Banten 15222,</div>
+                            <div>Indonesia</div>
                         </div>
                     </div>
                 </div>
@@ -489,6 +536,9 @@
         const tableBody = document.getElementById('tableBody');
         const emptyState = document.getElementById('emptyState');
         const totalCountEl = document.getElementById('totalCount');
+        const totalPercentBadge = document.getElementById('totalPercentBadge');
+        const overallProgressText = document.getElementById('overallProgressText');
+        const overallProgressBar = document.getElementById('overallProgressBar');
         const totalCountBtn = document.getElementById('totalCountBtn');
         const totalCountChevron = document.getElementById('totalCountChevron');
         const drBreakdown = document.getElementById('drBreakdown');
@@ -747,6 +797,7 @@
 
                     localStorage.setItem(DIRECTORY_KEY, JSON.stringify(residentDirectory));
                     updateDirStatusUI();
+                    renderTable();
                     showToast(`Berhasil mengimpor ${residentDirectory.length} daftar penghuni!`);
                 } catch (err) {
                     console.error('Gagal membaca Excel:', err);
@@ -935,10 +986,20 @@
                 const totalFloor = floorResidents.length;
                 const recordedCount = recordedFromDir.length;
                 const unrecordedCount = unrecorded.length;
+                const floorPct = totalFloor > 0 ? Math.round((recordedCount / totalFloor) * 100) : 0;
 
-                unrecordedSubtitle.textContent = `Total ${totalFloor} = ${recordedCount} Tercatat + ${unrecordedCount} Belum Tercatat`;
+                unrecordedSubtitle.textContent = `${floorPct}% selesai • Total ${totalFloor} = ${recordedCount} Tercatat + ${unrecordedCount} Belum`;
 
                 let html = `
+                    <div class="mb-3">
+                        <div class="flex items-center justify-between text-[11px] font-semibold mb-1 text-slate-600 dark:text-slate-300">
+                            <span>Progres ${escapeHtml(drFloor)}</span>
+                            <span class="text-blue-700 dark:text-blue-400 font-bold">${floorPct}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: ${floorPct}%"></div>
+                        </div>
+                    </div>
                     <div class="grid grid-cols-3 gap-2 mb-3 text-center">
                         <div class="rounded-xl bg-slate-100 dark:bg-slate-800 px-2 py-2 border border-slate-200 dark:border-slate-700">
                             <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Total</div>
@@ -1064,9 +1125,9 @@
         }
 
         const WATERMARK_ADDRESS_LINES = [
-            'Jl. Kampus STAN No.5, RT.1/RW.2, Jurang',
-            'Manggu Tim., Kec. Pd. Aren, Kota Tangerang',
-            'Selatan, Banten 15222, Indonesia'
+            'Jurang Manggu Timur, Kec. Pd. Aren,',
+            'Kota Tangerang Selatan, Banten 15222,',
+            'Indonesia'
         ];
 
         function formatTimestampParts(date = new Date()) {
@@ -1519,6 +1580,7 @@
             const keyword = searchInput.value.trim().toLowerCase();
             totalCountEl.textContent = contacts.length;
 
+            const drFloors = ['DR-2', 'DR-3', 'DR-4', 'DR-5', 'DR-6', 'DR-7', 'DR-8'];
             const drCounts = {
                 'DR-2': 0,
                 'DR-3': 0,
@@ -1528,15 +1590,75 @@
                 'DR-7': 0,
                 'DR-8': 0
             };
+            const drTotals = {
+                'DR-2': 0,
+                'DR-3': 0,
+                'DR-4': 0,
+                'DR-5': 0,
+                'DR-6': 0,
+                'DR-7': 0,
+                'DR-8': 0
+            };
+            const drRecordedFromDir = {
+                'DR-2': 0,
+                'DR-3': 0,
+                'DR-4': 0,
+                'DR-5': 0,
+                'DR-6': 0,
+                'DR-7': 0,
+                'DR-8': 0
+            };
+
             contacts.forEach(item => {
                 const folder = item.folder || detectFolder(item.nomorKamar);
                 if (Object.prototype.hasOwnProperty.call(drCounts, folder)) {
                     drCounts[folder]++;
                 }
             });
-            Object.keys(drCounts).forEach(key => {
+
+            let totalDir = residentDirectory.length;
+            let totalRecordedDir = 0;
+
+            residentDirectory.forEach(item => {
+                const folder = detectFolder(item.kamar);
+                if (Object.prototype.hasOwnProperty.call(drTotals, folder)) {
+                    drTotals[folder]++;
+                }
+                if (isNameRecorded(item.nama, item.kamar)) {
+                    totalRecordedDir++;
+                    if (Object.prototype.hasOwnProperty.call(drRecordedFromDir, folder)) {
+                        drRecordedFromDir[folder]++;
+                    }
+                }
+            });
+
+            // Update progres total di header & dropdown
+            if (totalDir > 0) {
+                const pct = Math.round((totalRecordedDir / totalDir) * 100);
+                totalPercentBadge.textContent = `${pct}%`;
+                totalPercentBadge.classList.remove('hidden');
+                overallProgressText.textContent = `${pct}% (${totalRecordedDir}/${totalDir})`;
+                overallProgressBar.style.width = `${pct}%`;
+            } else {
+                totalPercentBadge.classList.add('hidden');
+                overallProgressText.textContent = `${contacts.length} tercatat (impor Excel)`;
+                overallProgressBar.style.width = '0%';
+            }
+
+            // Update jumlah & progress bar per lantai
+            drFloors.forEach(key => {
                 const el = document.getElementById(`count-${key}`);
-                if (el) el.textContent = drCounts[key];
+                const barEl = document.getElementById(`bar-${key}`);
+                const floorTotal = drTotals[key];
+                const floorRec = totalDir > 0 ? drRecordedFromDir[key] : drCounts[key];
+                const floorPct = floorTotal > 0 ? Math.round((floorRec / floorTotal) * 100) : 0;
+
+                if (el) {
+                    el.textContent = floorTotal > 0 ? `${floorPct}% (${floorRec}/${floorTotal})` : `${drCounts[key]}`;
+                }
+                if (barEl) {
+                    barEl.style.width = `${floorPct}%`;
+                }
             });
 
             const filtered = contacts
