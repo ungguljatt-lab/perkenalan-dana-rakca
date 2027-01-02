@@ -197,6 +197,73 @@
             animation: dropdownReveal 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .animate-modal-pop {
+            animation: modalPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .animate-row-highlight {
+            animation: rowHighlight 1.8s ease-out both;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 dark:text-slate-100 bg-slate-100 dark:bg-slate-950 transition-colors duration-200">
+
+    <!-- Splash Screen Pembuka DR-Track -->
+    <div id="welcomeSplash" role="button" tabindex="0" aria-label="Tutup pembuka">
+        <div class="text-center px-6">
+            <h1 class="splash-brand whitespace-nowrap text-4xl sm:text-7xl md:text-8xl uppercase tracking-tight">DR-TRACK</h1>
+            <div class="splash-line"></div>
+            <p class="splash-by text-xs sm:text-sm text-white/80 tracking-widest uppercase mt-3">by: ungguljatt</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="hero-header text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight drop-shadow-sm">
+                    Perkenalan Tower Dana Rakca
+                </h1>
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Toggle Mode Gelap / Terang -->
+                    <button type="button" id="themeToggleBtn" class="flex items-center gap-1.5 bg-slate-950/45 hover:bg-slate-950/65 backdrop-blur-md px-3 py-2 rounded-xl border border-white/20 text-xs font-semibold transition cursor-pointer" title="Ganti Tema">
+                        <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+                        <span id="themeText" class="hidden sm:inline">Gelap</span>
+                    </button>
+
+                    <!-- Menu Pengaturan (Gear) -->
+                    <div class="relative">
+                        <button type="button" id="settingsMenuBtn" class="flex items-center justify-center bg-slate-950/45 hover:bg-slate-950/65 backdrop-blur-md p-2 rounded-xl border border-white/20 transition cursor-pointer" title="Pengaturan" aria-label="Pengaturan">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                        </button>
+                        <div id="settingsMenu" class="hidden animate-dropdown absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden z-50 divide-y divide-slate-100 dark:divide-slate-800">
+                            <button type="button" id="toggleGasBtn" class="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5 text-xs font-semibold transition">
+                                <i data-lucide="cloud" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                                <span id="gasStatusText">Hubungkan GDrive</span>
+                            </button>
+                            <button type="button" id="importDirBtn" class="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2.5 text-xs font-semibold transition">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                                <span id="dirStatusText">Data Penghuni</span>
+                            </button>
+                            <button type="button" id="clearAllBtn" class="w-full text-left px-4 py-3 hover:bg-red-50 dark:hover:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center gap-2.5 text-xs font-semibold transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                <span>Hapus Semua</span>
+                            </button>
+                        </div>
+                        <input type="file" id="importDirInput" accept=".xlsx,.xls,.csv" class="hidden">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Total Tercatat (Ketuk untuk membuka rincian DR-2 s.d. DR-8) -->
+            <div class="relative">
+                <button type="button" id="totalTercatatBtn" class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2.5 bg-slate-950/45 backdrop-blur-md hover:bg-slate-950/65 px-4 py-2.5 rounded-2xl border border-white/20 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4 text-blue-300"></i>
+                        <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
+                        <span id="totalPercentBadge" class="hidden bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none">0%</span>
+                    </div>
+                    <i data-lucide="chevron-down" id="totalTercatatChevron" class="w-4 h-4 text-white/80 transition-transform duration-200"></i>
+                </button>
+
                 <!-- Dropdown Rincian Progres & Chip DR-2 s.d. DR-8 (Versi Ringkas) -->
                 <div id="drBreakdown" class="hidden animate-dropdown mt-2 bg-slate-950/65 backdrop-blur-md rounded-xl border border-white/20 p-2.5 sm:p-3 space-y-2">
                     <div class="flex items-center gap-2.5 text-[11px] font-medium text-white/90">
@@ -271,88 +338,6 @@
                                 <div id="bar-DR-8" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
                             </div>
                         </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tombol Total Tercatat (Ketuk untuk membuka rincian DR-2 s.d. DR-8) -->
-            <div class="relative">
-                <button type="button" id="totalTercatatBtn" class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2.5 bg-slate-950/45 backdrop-blur-md hover:bg-slate-950/65 px-4 py-2.5 rounded-2xl border border-white/20 text-xs sm:text-sm font-semibold transition cursor-pointer">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="users" class="w-4 h-4 text-blue-300"></i>
-                        <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
-                        <span id="totalPercentBadge" class="hidden bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none">0%</span>
-                    </div>
-                    <i data-lucide="chevron-down" id="totalTercatatChevron" class="w-4 h-4 text-white/80 transition-transform duration-200"></i>
-                </button>
-
-                <!-- Dropdown Rincian Progres & Chip DR-2 s.d. DR-8 -->
-                <div id="drBreakdown" class="hidden animate-dropdown mt-2 bg-slate-950/60 backdrop-blur-md rounded-2xl border border-white/20 p-3.5 sm:p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2 text-xs font-medium text-white/90">
-                        <span>Progres Keseluruhan</span>
-                        <span id="overallProgressText">0% (0/0)</span>
-                    </div>
-                    <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
-                        <div id="overallProgressBar" class="h-full bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <!-- Chip DR-2 s.d. DR-8: 4 kolom di HP, 7 kolom di desktop -->
-                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 text-xs font-medium">
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-3" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-3</span>
-                            <strong id="count-DR-3" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-3" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-4" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-4</span>
-                            <strong id="count-DR-4" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-4" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-5" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-5</span>
-                            <strong id="count-DR-5" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-5" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-6" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-6</span>
-                            <strong id="count-DR-6" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-6" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-7" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-7</span>
-                            <strong id="count-DR-7" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-7" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-8" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-8</span>
-                            <strong id="count-DR-8" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-8" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
                     </div>
                 </div>
             </div>
