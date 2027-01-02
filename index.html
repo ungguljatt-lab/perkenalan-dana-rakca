@@ -18,7 +18,7 @@
     <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Poppins', sans-serif;
@@ -57,9 +57,182 @@
         .surface-card {
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 25px -18px rgba(15, 23, 42, 0.25);
         }
+        /* Paket Minimalis: Keyframes & Transisi Halus */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes dropdownReveal {
+            from {
+                opacity: 0;
+                transform: translateY(-6px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes modalPopIn {
+            from {
+                opacity: 0;
+                transform: scale(0.94) translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        @keyframes rowHighlight {
+            0% {
+                background-color: rgba(16, 185, 129, 0.24);
+            }
+            100% {
+                background-color: transparent;
+            }
+        }
+        /* Splash Screen Pembuka Selamat Datang */
+        @keyframes welcomeFadeOut {
+            0% {
+                opacity: 1;
+                visibility: visible;
+            }
+            100% {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+        #welcomeSplash {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image:
+                linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 58, 138, 0.65) 55%, rgba(15, 118, 110, 0.58) 100%),
+                url('images (1).jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: #ffffff;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+        #welcomeSplash.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        /* Efek teks & garis aksen DR-Track */
+        .splash-brand {
+            font-family: 'Space Grotesk', 'Poppins', sans-serif;
+            letter-spacing: -0.04em;
+            background: linear-gradient(90deg, #ffffff 0%, #93c5fd 50%, #5eead4 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: splashPopGlow 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .splash-line {
+            height: 3px;
+            width: 0;
+            margin: 10px auto 0;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #60a5fa, #2dd4bf);
+            box-shadow: 0 0 14px rgba(94, 234, 212, 0.65);
+            animation: splashLineExpand 0.65s 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .splash-by {
+            opacity: 0;
+            animation: splashFadeUp 0.5s 0.45s ease-out forwards;
+        }
+        @keyframes splashPopGlow {
+            0% {
+                opacity: 0;
+                transform: scale(0.86) translateY(12px);
+                filter: blur(6px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0);
+            }
+        }
+        @keyframes splashLineExpand {
+            from {
+                width: 0;
+                opacity: 0.4;
+            }
+            to {
+                width: 112px;
+                opacity: 1;
+            }
+        }
+        @keyframes splashFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-entrance {
+            animation: fadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .animate-entrance-delay-1 {
+            animation-delay: 0.07s;
+        }
+        .animate-entrance-delay-2 {
+            animation-delay: 0.14s;
+        }
+        .animate-dropdown {
+            animation: dropdownReveal 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .animate-modal-pop {
+            animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .animate-row-highlight {
+            animation: rowHighlight 1.8s ease-out forwards;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .animate-entrance,
+            .animate-dropdown,
+            .animate-modal-pop,
+            .animate-row-highlight,
+            .splash-brand,
+            .splash-line,
+            .splash-by {
+                animation: none !important;
+            }
+            .splash-line {
+                width: 112px;
+            }
+            .splash-by {
+                opacity: 1;
+            }
+            #welcomeSplash {
+                transition: none !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-100/90 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 antialiased">
+
+    <!-- Pembuka DR-Track -->
+    <div id="welcomeSplash" role="dialog" aria-label="DR-Track">
+        <div class="text-center px-6">
+            <h2 class="splash-brand text-5xl sm:text-6xl font-bold drop-shadow-sm">DR-Track</h2>
+            <div class="splash-line"></div>
+            <p class="splash-by mt-3 text-xs sm:text-sm font-medium text-white/80 tracking-widest uppercase">by: ungguljatt</p>
+        </div>
+    </div>
 
     <!-- Header -->
     <header class="hero-header text-white shadow-lg border-b border-white/10">
@@ -84,7 +257,7 @@
                         <i data-lucide="chevron-down" id="totalCountChevron" class="w-4 h-4 transition-transform duration-200"></i>
                     </button>
                     <!-- Dropdown rincian jumlah teman & persentase per DR-2 s.d. DR-8 -->
-                    <div id="drBreakdown" class="hidden absolute top-full right-0 mt-2 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl text-slate-800 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700/80 p-3.5 w-64">
+                    <div id="drBreakdown" class="hidden animate-dropdown absolute top-full right-0 mt-2 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl text-slate-800 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700/80 p-3.5 w-64">
                         <!-- Progress Bar Total -->
                         <div class="mb-2.5 pb-2.5 border-b border-slate-200 dark:border-slate-700">
                             <div class="flex items-center justify-between text-[11px] font-bold mb-1">
@@ -183,8 +356,8 @@
         </div>
 
         <!-- Modal Konfirmasi Hapus (Pengganti confirm) -->
-        <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl">
+        <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity duration-200">
+            <div class="animate-modal-pop bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl">
                 <div class="flex items-center gap-3 text-red-600 dark:text-red-400 mb-3">
                     <div class="bg-red-100 dark:bg-red-950/60 p-2 rounded-full">
                         <i data-lucide="alert-triangle" class="w-6 h-6"></i>
@@ -200,8 +373,8 @@
         </div>
 
         <!-- Modal Daftar Belum Tercatat Per Lantai (DR-X) -->
-        <div id="unrecordedModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+        <div id="unrecordedModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity duration-200">
+            <div class="animate-modal-pop bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
                 <div class="flex items-center justify-between px-5 py-4 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800">
                     <div>
                         <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -269,7 +442,7 @@
         </div>
 
         <!-- Bagian 1: Form Input -->
-        <section class="surface-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-colors duration-200">
+        <section class="surface-card animate-entrance animate-entrance-delay-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-colors duration-200">
             <!-- Baris Atas: Tombol Hubungkan GDrive (kiri) sejajar dengan Data Penghuni (kanan) -->
             <div class="bg-gradient-to-r from-slate-50 to-blue-50/40 dark:from-slate-800/70 dark:to-slate-900/70 px-5 pt-4 pb-2 flex justify-between items-center gap-2">
                 <button type="button" id="toggleGasBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0">
@@ -369,7 +542,7 @@
                         <input type="text" id="namaLengkap" required autocomplete="off"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 focus:bg-white dark:bg-slate-800/90 dark:focus:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 outline-none transition text-sm">
                         <!-- Dropdown hasil pencarian otomatis -->
-                        <div id="namaSuggestions" class="hidden absolute z-40 left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700"></div>
+                        <div id="namaSuggestions" class="hidden animate-dropdown absolute z-40 left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700"></div>
                     </div>
 
                     <!-- Nomor Kamar -->
@@ -433,7 +606,7 @@
         </section>
 
         <!-- Bagian 2: Database / Spreadsheet View -->
-        <section class="surface-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-colors duration-200">
+        <section class="surface-card animate-entrance animate-entrance-delay-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-colors duration-200">
             <div class="bg-gradient-to-r from-slate-50 to-slate-100/70 dark:from-slate-800/70 dark:to-slate-900/70 border-b border-slate-200 dark:border-slate-800 px-5 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div class="w-full md:w-auto flex items-center justify-between md:justify-start gap-3">
                     <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
@@ -527,6 +700,7 @@
         // State Data
         let contacts = [];
         let pendingQueue = [];
+        let highlightedIndices = new Set();
         let confirmCallback = null;
         let selectedPhotoDataUrl = '';
         let selectedPhotoMime = 'image/jpeg';
@@ -1649,6 +1823,13 @@
         }
 
         let toastTimeout;
+        function dismissWelcomeSplash() {
+            const splash = document.getElementById('welcomeSplash');
+            if (!splash || splash.classList.contains('hide')) return;
+            splash.classList.add('hide');
+            setTimeout(() => splash.remove(), 600);
+        }
+
         function showToast(msg, isError = false) {
             toastMessage.textContent = msg;
             if (isError) {
@@ -1805,7 +1986,8 @@
 
             filtered.forEach((item, idx) => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors';
+                const isHighlighted = highlightedIndices.has(item.originalIndex);
+                tr.className = `hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors ${isHighlighted ? 'animate-row-highlight' : ''}`;
                 const fotoBadge = item.fotoUrl
                     ? `<a href="${escapeHtml(item.fotoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold transition border border-emerald-200 dark:border-emerald-800">
                             <i data-lucide="image" class="w-3.5 h-3.5"></i> Lihat
@@ -1836,6 +2018,11 @@
             });
 
             lucide.createIcons();
+            if (highlightedIndices.size > 0) {
+                setTimeout(() => {
+                    highlightedIndices.clear();
+                }, 1900);
+            }
         }
 
         form.addEventListener('submit', async (e) => {
@@ -1913,10 +2100,12 @@
                     entry.fotoUrl = contacts[editIdx].fotoUrl;
                 }
                 contacts[editIdx] = entry;
+                highlightedIndices = new Set([editIdx]);
                 if (!gasUrl) showToast('foto berhasil diupload');
                 exitEditMode();
             } else {
                 contacts.unshift(entry);
+                highlightedIndices = new Set([0]);
                 if (!gasUrl) showToast('foto berhasil diupload');
                 form.reset();
                 existingPhotoUrl = '';
@@ -2125,6 +2314,7 @@
                 contacts.unshift(entry);
             }
 
+            highlightedIndices = new Set(Array.from({ length: total }, (_, idx) => idx));
             pendingQueue = [];
             saveQueueToDB();
             saveData();
@@ -2244,6 +2434,11 @@
         if (exportCsvBtnMobile) exportCsvBtnMobile.addEventListener('click', handleExportCsv);
 
         loadData();
+        const welcomeSplash = document.getElementById('welcomeSplash');
+        if (welcomeSplash) {
+            welcomeSplash.addEventListener('click', dismissWelcomeSplash);
+            setTimeout(dismissWelcomeSplash, 1700);
+        }
     </script>
 </body>
 </html>
