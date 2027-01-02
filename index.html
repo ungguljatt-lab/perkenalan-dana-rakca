@@ -228,8 +228,8 @@
 
     <!-- Pembuka DR-Track -->
     <div id="welcomeSplash" role="dialog" aria-label="DR-Track">
-        <div class="text-center px-6">
-            <h2 class="splash-brand text-6xl sm:text-8xl font-extrabold uppercase drop-shadow-sm leading-none">DR-Track</h2>
+        <div class="text-center px-4 w-full">
+            <h2 class="splash-brand text-4xl sm:text-7xl md:text-8xl font-extrabold uppercase whitespace-nowrap drop-shadow-sm leading-none">DR-Track</h2>
             <div class="splash-line"></div>
             <p class="splash-by mt-3 text-xs sm:text-sm font-medium text-white/80 tracking-widest uppercase">by: ungguljatt</p>
         </div>
@@ -275,28 +275,28 @@
                 </div>
             </div>
 
-            <!-- Panel Progres Total & Chip DR-2 s.d. DR-8 (Selalu Tampil) -->
-            <div id="drBreakdown" class="bg-slate-950/45 backdrop-blur-md rounded-2xl border border-white/20 p-3.5 sm:p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
+            <!-- Tombol Total Tercatat (Ketuk untuk membuka rincian DR-2 s.d. DR-8) -->
+            <div class="relative">
+                <button type="button" id="totalTercatatBtn" class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2.5 bg-slate-950/45 backdrop-blur-md hover:bg-slate-950/65 px-4 py-2.5 rounded-2xl border border-white/20 text-xs sm:text-sm font-semibold transition cursor-pointer">
                     <div class="flex items-center gap-2">
                         <i data-lucide="users" class="w-4 h-4 text-blue-300"></i>
                         <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
                         <span id="totalPercentBadge" class="hidden bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none">0%</span>
                     </div>
-                    <span id="overallProgressText" class="text-xs text-white/90 font-medium">0% (0/0)</span>
-                </div>
-                <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
-                    <div id="overallProgressBar" class="h-full bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                </div>
-                <!-- Chip DR-2 s.d. DR-8: 4 kolom di HP, 7 kolom di desktop -->
-                <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 text-xs font-medium">
-                    <button type="button" data-dr="DR-2" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-2</span>
-                            <strong id="count-DR-2" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-2" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    <i data-lucide="chevron-down" id="totalTercatatChevron" class="w-4 h-4 text-white/80 transition-transform duration-200"></i>
+                </button>
+
+                <!-- Dropdown Rincian Progres & Chip DR-2 s.d. DR-8 -->
+                <div id="drBreakdown" class="hidden animate-dropdown mt-2 bg-slate-950/60 backdrop-blur-md rounded-2xl border border-white/20 p-3.5 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2 text-xs font-medium text-white/90">
+                        <span>Progres Keseluruhan</span>
+                        <span id="overallProgressText">0% (0/0)</span>
+                    </div>
+                    <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+                        <div id="overallProgressBar" class="h-full bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <!-- Chip DR-2 s.d. DR-8: 4 kolom di HP, 7 kolom di desktop -->
+                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 text-xs font-medium">
                         </div>
                     </button>
                     <button type="button" data-dr="DR-3" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
@@ -353,6 +353,7 @@
                             <div id="bar-DR-8" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
                         </div>
                     </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -709,6 +710,8 @@
         const overallProgressBar = document.getElementById('overallProgressBar');
         const settingsMenuBtn = document.getElementById('settingsMenuBtn');
         const settingsMenu = document.getElementById('settingsMenu');
+        const totalTercatatBtn = document.getElementById('totalTercatatBtn');
+        const totalTercatatChevron = document.getElementById('totalTercatatChevron');
         const drBreakdown = document.getElementById('drBreakdown');
         const themeToggleBtn = document.getElementById('themeToggleBtn');
         const themeIcon = document.getElementById('themeIcon');
@@ -1120,6 +1123,15 @@
         if (settingsMenuBtn && settingsMenu) {
             settingsMenuBtn.addEventListener('click', () => {
                 settingsMenu.classList.toggle('hidden');
+            });
+        }
+
+        if (totalTercatatBtn && drBreakdown) {
+            totalTercatatBtn.addEventListener('click', () => {
+                const isHidden = drBreakdown.classList.toggle('hidden');
+                if (totalTercatatChevron) {
+                    totalTercatatChevron.classList.toggle('rotate-180', !isHidden);
+                }
             });
         }
 
