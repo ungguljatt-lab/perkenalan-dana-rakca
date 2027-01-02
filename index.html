@@ -18,7 +18,7 @@
     <!-- Google Fonts: Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Syne:wght@800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Poppins', sans-serif;
@@ -130,9 +130,8 @@
         }
         /* Efek teks & garis aksen DR-Track */
         .splash-brand {
-            font-family: 'Syne', 'Poppins', sans-serif;
-            font-weight: 800;
-            letter-spacing: -0.02em;
+            font-family: 'Space Grotesk', 'Poppins', sans-serif;
+            letter-spacing: -0.04em;
             background: linear-gradient(90deg, #ffffff 0%, #93c5fd 50%, #5eead4 100%);
             -webkit-background-clip: text;
             background-clip: text;
@@ -228,8 +227,8 @@
 
     <!-- Pembuka DR-Track -->
     <div id="welcomeSplash" role="dialog" aria-label="DR-Track">
-        <div class="text-center px-4 w-full">
-            <h2 class="splash-brand text-4xl sm:text-7xl md:text-8xl font-extrabold uppercase whitespace-nowrap drop-shadow-sm leading-none">DR-Track</h2>
+        <div class="text-center px-6">
+            <h2 class="splash-brand text-5xl sm:text-6xl font-bold drop-shadow-sm">DR-Track</h2>
             <div class="splash-line"></div>
             <p class="splash-by mt-3 text-xs sm:text-sm font-medium text-white/80 tracking-widest uppercase">by: ungguljatt</p>
         </div>
@@ -237,122 +236,108 @@
 
     <!-- Header -->
     <header class="hero-header text-white shadow-lg border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-4">
-            <!-- Baris Atas Header: Judul + Tombol Tema + Ikon Pengaturan (Gear) -->
-            <div class="flex items-center justify-between gap-3">
-                <h1 class="text-lg sm:text-2xl font-bold flex items-center gap-2 drop-shadow-sm tracking-tight">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="text-center sm:text-left">
+                <h1 class="text-xl sm:text-2xl font-bold flex items-center justify-center sm:justify-start gap-2.5 drop-shadow-sm tracking-tight">
                     <span>Perkenalan Tower Dana Rakca</span>
                 </h1>
-                <div class="relative flex items-center gap-2 shrink-0">
-                    <!-- Tombol Toggle Mode Gelap / Terang -->
-                    <button type="button" id="themeToggleBtn" class="flex items-center justify-center gap-1.5 bg-slate-950/45 backdrop-blur-md hover:bg-slate-950/65 p-2 sm:px-3 sm:py-1.5 rounded-full text-sm font-medium border border-white/25 transition active:scale-95 cursor-pointer" title="Ganti Mode Gelap / Terang">
-                        <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
-                        <span id="themeText" class="hidden md:inline text-xs">Gelap</span>
-                    </button>
-
-                    <!-- Tombol Menu Pengaturan (Gear) -->
-                    <button type="button" id="settingsMenuBtn" class="flex items-center justify-center bg-slate-950/45 backdrop-blur-md hover:bg-slate-950/65 p-2 rounded-full text-sm font-medium border border-white/25 transition active:scale-95 cursor-pointer" title="Pengaturan" aria-label="Pengaturan">
-                        <i data-lucide="settings" class="w-4 h-4"></i>
-                    </button>
-
-                    <!-- Dropdown Menu Pengaturan -->
-                    <div id="settingsMenu" class="hidden animate-dropdown absolute top-full right-0 mt-2 z-50 w-56 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 space-y-1">
-                        <button type="button" id="toggleGasBtn" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2.5 text-sm font-medium">
-                            <i data-lucide="cloud" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
-                            <span id="gasStatusText">Hubungkan GDrive</span>
-                        </button>
-                        <input type="file" id="importDirInput" accept=".xlsx,.xls,.csv" class="hidden">
-                        <button type="button" id="importDirBtn" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2.5 text-sm font-medium" title="Impor daftar nama & nomor kamar dari Excel">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-                            <span id="dirStatusText">Data Penghuni</span>
-                        </button>
-                        <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
-                        <button type="button" id="clearAllBtn" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/60 text-red-600 dark:text-red-400 transition flex items-center gap-2.5 text-sm font-medium" title="Hapus semua data">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            <span>Hapus Semua</span>
-                        </button>
-                    </div>
-                </div>
             </div>
-
-            <!-- Tombol Total Tercatat (Ketuk untuk membuka rincian DR-2 s.d. DR-8) -->
-            <div class="relative">
-                <button type="button" id="totalTercatatBtn" class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2.5 bg-slate-950/45 backdrop-blur-md hover:bg-slate-950/65 px-4 py-2.5 rounded-2xl border border-white/20 text-xs sm:text-sm font-semibold transition cursor-pointer">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="users" class="w-4 h-4 text-blue-300"></i>
-                        <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
-                        <span id="totalPercentBadge" class="hidden bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none">0%</span>
-                    </div>
-                    <i data-lucide="chevron-down" id="totalTercatatChevron" class="w-4 h-4 text-white/80 transition-transform duration-200"></i>
+            <div class="relative flex items-center gap-2">
+                <!-- Tombol Toggle Mode Gelap / Terang -->
+                <button type="button" id="themeToggleBtn" class="flex items-center gap-1.5 bg-slate-950/45 backdrop-blur-md hover:bg-slate-950/65 px-3 py-1.5 rounded-full text-sm font-medium border border-white/25 transition-all shadow-sm active:scale-95 cursor-pointer" title="Ganti Mode Gelap / Terang">
+                    <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+                    <span id="themeText" class="hidden md:inline text-xs">Gelap</span>
                 </button>
 
-                <!-- Dropdown Rincian Progres & Chip DR-2 s.d. DR-8 -->
-                <div id="drBreakdown" class="hidden animate-dropdown mt-2 bg-slate-950/60 backdrop-blur-md rounded-2xl border border-white/20 p-3.5 sm:p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2 text-xs font-medium text-white/90">
-                        <span>Progres Keseluruhan</span>
-                        <span id="overallProgressText">0% (0/0)</span>
-                    </div>
-                    <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
-                        <div id="overallProgressBar" class="h-full bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <!-- Chip DR-2 s.d. DR-8: 4 kolom di HP, 7 kolom di desktop -->
-                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 text-xs font-medium">
-                        </div>
+                <div class="relative flex flex-col items-center sm:items-end">
+                    <button type="button" id="totalCountBtn" class="flex items-center gap-2 bg-slate-950/45 backdrop-blur-md hover:bg-slate-950/65 px-3.5 py-1.5 rounded-full text-sm font-medium border border-white/25 transition-all shadow-sm active:scale-95 cursor-pointer" title="Klik untuk melihat rincian per lantai">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Total Tercatat: <strong id="totalCount">0</strong> Teman</span>
+                        <span id="totalPercentBadge" class="hidden bg-emerald-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none shadow-sm">0%</span>
+                        <i data-lucide="chevron-down" id="totalCountChevron" class="w-4 h-4 transition-transform duration-200"></i>
                     </button>
-                    <button type="button" data-dr="DR-3" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-3</span>
-                            <strong id="count-DR-3" class="text-white">0</strong>
+                    <!-- Dropdown rincian jumlah teman & persentase per DR-2 s.d. DR-8 -->
+                    <div id="drBreakdown" class="hidden animate-dropdown absolute top-full right-0 mt-2 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl text-slate-800 dark:text-slate-100 rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-700/80 p-3.5 w-64">
+                        <!-- Progress Bar Total -->
+                        <div class="mb-2.5 pb-2.5 border-b border-slate-200 dark:border-slate-700">
+                            <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                                <span class="text-slate-600 dark:text-slate-300">Progres Total</span>
+                                <span id="overallProgressText" class="text-blue-700 dark:text-blue-400">0% (0/0)</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div id="overallProgressBar" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
                         </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-3" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+
+                        <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1 mb-2 flex items-center justify-between">
+                            <span>Rincian Per Lantai</span>
+                            <i data-lucide="building-2" class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"></i>
                         </div>
-                    </button>
-                    <button type="button" data-dr="DR-4" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-4</span>
-                            <strong id="count-DR-4" class="text-white">0</strong>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-medium">
+                            <button type="button" data-dr="DR-2" class="dr-floor-btn flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-2</span>
+                                    <strong id="count-DR-2" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-2" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </button>
+                            <button type="button" data-dr="DR-3" class="dr-floor-btn flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-3</span>
+                                    <strong id="count-DR-3" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-3" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </button>
+                            <button type="button" data-dr="DR-4" class="dr-floor-btn flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-4</span>
+                                    <strong id="count-DR-4" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-4" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </button>
+                            <button type="button" data-dr="DR-5" class="dr-floor-btn flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-5</span>
+                                    <strong id="count-DR-5" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-5" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </button>
+                            <button type="button" data-dr="DR-6" class="dr-floor-btn flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-6</span>
+                                    <strong id="count-DR-6" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-6" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </button>
+                            <button type="button" data-dr="DR-7" class="dr-floor-btn flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-7</span>
+                                    <strong id="count-DR-7" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-7" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </button>
+                            <button type="button" data-dr="DR-8" class="dr-floor-btn col-span-2 flex flex-col gap-1.5 bg-slate-50 dark:bg-slate-900/70 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                                <div class="w-full flex items-center justify-between">
+                                    <span class="text-slate-600 dark:text-slate-300">DR-8</span>
+                                    <strong id="count-DR-8" class="text-blue-700 dark:text-blue-400">0</strong>
+                                </div>
+                                <div class="w-full h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                                    <div id="bar-DR-8" class="h-full bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </button>
                         </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-4" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-5" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-5</span>
-                            <strong id="count-DR-5" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-5" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-6" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-6</span>
-                            <strong id="count-DR-6" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-6" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-7" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-7</span>
-                            <strong id="count-DR-7" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-7" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
-                    <button type="button" data-dr="DR-8" class="dr-floor-btn flex flex-col gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-2 rounded-xl border border-white/15 transition cursor-pointer">
-                        <div class="w-full flex items-center justify-between gap-1">
-                            <span class="text-white/90">DR-8</span>
-                            <strong id="count-DR-8" class="text-white">0</strong>
-                        </div>
-                        <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden">
-                            <div id="bar-DR-8" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
-                        </div>
-                    </button>
                     </div>
                 </div>
             </div>
@@ -458,13 +443,27 @@
 
         <!-- Bagian 1: Form Input -->
         <section class="surface-card animate-entrance animate-entrance-delay-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden transition-colors duration-200">
-            <div class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-5 py-4 flex flex-row justify-between items-center gap-3">
+            <!-- Baris Atas: Tombol Hubungkan GDrive (kiri) sejajar dengan Data Penghuni (kanan) -->
+            <div class="bg-gradient-to-r from-slate-50 to-blue-50/40 dark:from-slate-800/70 dark:to-slate-900/70 px-5 pt-4 pb-2 flex justify-between items-center gap-2">
+                <button type="button" id="toggleGasBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0">
+                    <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+                    <span id="gasStatusText">Hubungkan GDrive</span>
+                </button>
+                <div>
+                    <input type="file" id="importDirInput" accept=".xlsx,.xls,.csv" class="hidden">
+                    <button type="button" id="importDirBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0" title="Impor daftar nama & nomor kamar dari Excel">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                        <span id="dirStatusText">Data Penghuni</span>
+                    </button>
+                </div>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-5 pb-4 pt-1 flex flex-row justify-between items-center gap-3">
                 <h2 class="text-base sm:text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
                     <i data-lucide="user-plus" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
                     <span id="formTitle">Data Teman Baru</span>
                 </h2>
                 <div class="flex flex-wrap items-center gap-2 justify-end shrink-0">
-                    <button type="button" id="resetBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 p-2 rounded-lg transition border border-slate-300 dark:border-slate-600" title="Reset Form" aria-label="Reset Form">
+                    <button type="button" id="resetBtn" class="text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 p-2 rounded-lg transition-all flex items-center justify-center border border-slate-300 dark:border-slate-600 border-b-2 border-b-slate-400 dark:border-b-slate-950 shadow-sm hover:shadow active:translate-y-0" title="Reset Form" aria-label="Reset Form">
                         <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     </button>
                     <button id="cancelEditBtn" class="hidden text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 hover:bg-red-100 dark:hover:bg-red-900/60 px-3 py-1.5 rounded-lg transition">
@@ -480,7 +479,7 @@
                 </label>
                 <div class="flex flex-col sm:flex-row gap-2">
                     <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/....../exec"
-                        class="flex-grow px-3 py-2 rounded-xl border border-blue-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-base bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                        class="flex-grow px-3 py-2 rounded-xl border border-blue-200 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none text-xs bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
                     <button type="button" id="saveGasUrlBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition whitespace-nowrap">
                         Simpan Koneksi
                     </button>
@@ -494,41 +493,40 @@
                 <input type="hidden" id="editIndex" value="-1">
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                    <!-- Upload Bukti Foto Timestamp (Kotak 3:4 bergaris putus-putus) -->
+                    <!-- Upload Bukti Foto Timestamp (Paling Atas) -->
                     <div class="md:col-span-2 pb-4 border-b border-slate-100 dark:border-slate-800">
-                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2 flex items-center gap-1.5">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
                             <i data-lucide="camera" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
                             Bukti Foto Timestamp
                         </label>
-                        <!-- Input tersembunyi untuk pilih file dari internal/galeri -->
-                        <input type="file" id="fotoInput" accept="image/*" class="hidden">
-                        <!-- Input tersembunyi untuk ambil foto langsung dari kamera -->
-                        <input type="file" id="cameraInput" accept="image/*" capture="user" class="hidden">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                            <div>
+                                <!-- Input tersembunyi untuk pilih file dari internal/galeri -->
+                                <input type="file" id="fotoInput" accept="image/*" class="hidden">
+                                <!-- Input tersembunyi untuk ambil foto langsung dari kamera -->
+                                <input type="file" id="cameraInput" accept="image/*" capture="user" class="hidden">
 
-                        <div class="w-full max-w-[260px] mx-auto">
-                            <div class="relative w-full aspect-[3/4] rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col items-center justify-center p-4 overflow-hidden">
-                                <!-- Dua tombol tersusun atas-bawah (outline, tanpa bayangan 3D) -->
-                                <div class="flex flex-col gap-2.5 w-full">
+                                <div class="grid grid-cols-2 gap-2">
                                     <button type="button" id="btnPilihFile"
-                                        class="w-full px-4 py-2.5 rounded-xl bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition flex items-center justify-center gap-2 border border-slate-300 dark:border-slate-600">
+                                        class="w-full px-3 sm:px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-blue-700 border-b-4 border-b-blue-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                                         <i data-lucide="folder-up" class="w-4 h-4 shrink-0"></i>
-                                        <span>Pilih File</span>
+                                        <span class="truncate">Pilih File</span>
                                     </button>
                                     <button type="button" id="btnAmbilFoto"
-                                        class="w-full px-4 py-2.5 rounded-xl bg-transparent hover:bg-blue-50 dark:hover:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold text-sm transition flex items-center justify-center gap-2 border border-blue-500 dark:border-blue-400">
+                                        class="w-full px-3 sm:px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-blue-700 border-b-4 border-b-blue-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                                         <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
-                                        <span>Ambil Foto</span>
+                                        <span class="truncate">Ambil Foto</span>
                                     </button>
                                 </div>
-                                <p id="selectedFileInfo" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3 text-center">Belum ada foto dipilih.</p>
+                                <p id="selectedFileInfo" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">Belum ada foto dipilih.</p>
+                            </div>
 
-                                <!-- Preview Foto menutupi seluruh kotak 3:4 -->
-                                <div id="fotoPreviewContainer" class="hidden absolute inset-0 bg-slate-900">
-                                    <img id="fotoPreview" src="" alt="Preview Foto Timestamp" class="w-full h-full object-cover">
-                                    <button type="button" id="removeFotoBtn" class="absolute top-2.5 right-2.5 bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-full shadow transition" title="Hapus foto">
-                                        <i data-lucide="x" class="w-4 h-4"></i>
-                                    </button>
-                                </div>
+                            <!-- Preview Foto -->
+                            <div id="fotoPreviewContainer" class="hidden relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 max-h-48 flex items-center justify-center">
+                                <img id="fotoPreview" src="" alt="Preview Foto Timestamp" class="w-full h-40 object-cover">
+                                <button type="button" id="removeFotoBtn" class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-lg shadow transition" title="Hapus foto">
+                                    <i data-lucide="x" class="w-4 h-4"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -542,7 +540,7 @@
                             </span>
                         </label>
                         <input type="text" id="namaLengkap" required autocomplete="off"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 focus:bg-white dark:bg-slate-800/90 dark:focus:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 outline-none transition text-base">
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 focus:bg-white dark:bg-slate-800/90 dark:focus:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 outline-none transition text-sm">
                         <!-- Dropdown hasil pencarian otomatis -->
                         <div id="namaSuggestions" class="hidden animate-dropdown absolute z-40 left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700"></div>
                     </div>
@@ -551,7 +549,7 @@
                     <div>
                         <label for="nomorKamar" class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1.5">Nomor Kamar</label>
                         <input type="text" id="nomorKamar" required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 focus:bg-white dark:bg-slate-800/90 dark:focus:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 outline-none transition text-base">
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/60 focus:bg-white dark:bg-slate-800/90 dark:focus:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 outline-none transition text-sm">
                     </div>
 
                     <!-- Field Tambahan (Disembunyikan) -->
@@ -577,11 +575,11 @@
 
                 <!-- Tombol Submit -->
                 <div class="mt-6 flex flex-col sm:flex-row justify-end gap-3">
-                    <button type="button" id="addMoreBtn" class="px-5 py-2.5 rounded-xl bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm transition flex items-center justify-center gap-2 border border-slate-300 dark:border-slate-600">
+                    <button type="button" id="addMoreBtn" class="px-5 py-2.5 rounded-xl bg-slate-500 hover:bg-slate-600 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-slate-600 border-b-4 border-b-slate-700 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                         <span>Add More</span>
                     </button>
-                    <button type="submit" id="submitBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+                    <button type="submit" id="submitBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 border border-blue-700 border-b-4 border-b-blue-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm">
                         <i data-lucide="save" class="w-4 h-4"></i>
                         <span>Upload</span>
                     </button>
@@ -615,30 +613,40 @@
                         <i data-lucide="table" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
                         Data Perkenalan
                     </h2>
-                    <button id="exportCsvBtnMobile" type="button" class="md:hidden p-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center justify-center" title="Unduh Data" aria-label="Unduh Data">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                    </button>
+
+                    <!-- Tombol Unduh (ikon saja) & Hapus Semua sejajar dengan judul Data Perkenalan -->
+                    <div class="flex items-center gap-2 md:hidden">
+                        <button id="exportCsvBtnMobile" type="button" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-all flex items-center justify-center border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md hover:shadow-lg active:translate-y-0.5 active:border-b-2" title="Unduh Data" aria-label="Unduh Data">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                        </button>
+                        <button id="clearAllBtnMobile" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5 border border-red-700 border-b-4 border-b-red-800 shadow-md hover:shadow-lg active:translate-y-0.5 active:border-b-2" title="Hapus semua data">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            <span>Hapus Semua</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Toolbar: Search & Unduh CSV -->
+                <!-- Toolbar: Search (kiri) & Tombol Aksi di Desktop (kanan) -->
                 <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
                     <div class="relative flex-grow md:w-56">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                         <input type="text" id="searchInput" placeholder="Cari nama atau kamar..."
-                            class="w-full pl-9 pr-3 py-2 text-base rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
+                            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100">
                     </div>
 
-                    <button id="exportCsvBtn" type="button" class="hidden md:flex p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition items-center justify-center" title="Unduh Data" aria-label="Unduh Data">
+                    <button id="exportCsvBtn" type="button" class="hidden md:flex p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-all items-center justify-center border border-emerald-700 border-b-4 border-b-emerald-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm" title="Unduh Data" aria-label="Unduh Data">
                         <i data-lucide="download" class="w-4 h-4"></i>
+                    </button>
+
+                    <button id="clearAllBtn" type="button" class="hidden md:flex px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition-all items-center justify-center gap-2 border border-red-700 border-b-4 border-b-red-800 shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 active:shadow-sm" title="Hapus semua data">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Hapus Semua</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Tampilan Kartu (Khusus HP) -->
-            <div id="mobileCardList" class="md:hidden divide-y divide-slate-200 dark:divide-slate-800 p-3 space-y-2.5"></div>
-
-            <!-- Tabel Responsive (Khusus Laptop/Desktop) -->
-            <div class="hidden md:block table-container overflow-x-auto">
+            <!-- Tabel Responsive -->
+            <div class="table-container overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 text-[11px] uppercase tracking-wider border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10">
@@ -702,16 +710,13 @@
         // Ambil elemen DOM
         const form = document.getElementById('introForm');
         const tableBody = document.getElementById('tableBody');
-        const mobileCardList = document.getElementById('mobileCardList');
         const emptyState = document.getElementById('emptyState');
         const totalCountEl = document.getElementById('totalCount');
         const totalPercentBadge = document.getElementById('totalPercentBadge');
         const overallProgressText = document.getElementById('overallProgressText');
         const overallProgressBar = document.getElementById('overallProgressBar');
-        const settingsMenuBtn = document.getElementById('settingsMenuBtn');
-        const settingsMenu = document.getElementById('settingsMenu');
-        const totalTercatatBtn = document.getElementById('totalTercatatBtn');
-        const totalTercatatChevron = document.getElementById('totalTercatatChevron');
+        const totalCountBtn = document.getElementById('totalCountBtn');
+        const totalCountChevron = document.getElementById('totalCountChevron');
         const drBreakdown = document.getElementById('drBreakdown');
         const themeToggleBtn = document.getElementById('themeToggleBtn');
         const themeIcon = document.getElementById('themeIcon');
@@ -720,6 +725,7 @@
         const exportCsvBtn = document.getElementById('exportCsvBtn');
         const exportCsvBtnMobile = document.getElementById('exportCsvBtnMobile');
         const clearAllBtn = document.getElementById('clearAllBtn');
+        const clearAllBtnMobile = document.getElementById('clearAllBtnMobile');
         const editIndexInput = document.getElementById('editIndex');
         const formTitle = document.getElementById('formTitle');
         const submitBtn = document.getElementById('submitBtn');
@@ -1115,27 +1121,21 @@
             if (!namaLengkapInput.contains(e.target) && !nomorKamarInput.contains(e.target) && !namaSuggestions.contains(e.target)) {
                 namaSuggestions.classList.add('hidden');
             }
-            if (settingsMenuBtn && settingsMenu && !settingsMenuBtn.contains(e.target) && !settingsMenu.contains(e.target)) {
-                settingsMenu.classList.add('hidden');
+            if (!totalCountBtn.contains(e.target) && !drBreakdown.contains(e.target)) {
+                drBreakdown.classList.add('hidden');
+                totalCountChevron.classList.remove('rotate-180');
             }
         });
 
-        if (settingsMenuBtn && settingsMenu) {
-            settingsMenuBtn.addEventListener('click', () => {
-                settingsMenu.classList.toggle('hidden');
-            });
-        }
-
-        if (totalTercatatBtn && drBreakdown) {
-            totalTercatatBtn.addEventListener('click', () => {
-                const isHidden = drBreakdown.classList.toggle('hidden');
-                if (totalTercatatChevron) {
-                    totalTercatatChevron.classList.toggle('rotate-180', !isHidden);
-                }
-            });
-        }
+        totalCountBtn.addEventListener('click', () => {
+            const isHidden = drBreakdown.classList.toggle('hidden');
+            totalCountChevron.classList.toggle('rotate-180', !isHidden);
+        });
 
         function openUnrecordedModal(drFloor) {
+            drBreakdown.classList.add('hidden');
+            totalCountChevron.classList.remove('rotate-180');
+
             unrecordedTitle.textContent = `Belum Tercatat — ${drFloor}`;
 
             if (residentDirectory.length === 0) {
@@ -1259,7 +1259,6 @@
         }
 
         toggleGasBtn.addEventListener('click', () => {
-            if (settingsMenu) settingsMenu.classList.add('hidden');
             gasConfigPanel.classList.toggle('hidden');
         });
 
@@ -1787,688 +1786,4 @@
             const match = String(nomorKamar || '').match(/\d/);
             if (match) {
                 const digit = parseInt(match[0], 10);
-                if (digit >= 2 && digit <= 8) {
-                    return `DR-${digit}`;
-                }
-            }
-            return '';
-        }
-
-        function buildFileName(nomorKamar, namaLengkap) {
-            const cleanKamar = String(nomorKamar || '').trim().replace(/[\\/:*?"<>|]/g, '');
-            const cleanNama = String(namaLengkap || '').trim().replace(/[\\/:*?"<>|]/g, '');
-            if (!cleanKamar && !cleanNama) return '-';
-            return `${cleanKamar}_${cleanNama}`;
-        }
-
-        function updateAutoInfo() {}
-
-        resetBtn.addEventListener('click', () => {
-            exitEditMode();
-            showToast('Form berhasil direset.');
-        });
-
-        nomorKamarInput.addEventListener('input', () => {
-            nomorKamarInput.value = normalizeRoomNumber(nomorKamarInput.value);
-            updateAutoInfo();
-            updateDuplicateBadge();
-            showNamaSuggestions(true);
-        });
-
-        function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
-            } catch (e) {
-                showToast('Gagal menyimpan ke memori browser!', true);
-            }
-        }
-
-        let toastTimeout;
-        function dismissWelcomeSplash() {
-            const splash = document.getElementById('welcomeSplash');
-            if (!splash || splash.classList.contains('hide')) return;
-            splash.classList.add('hide');
-            setTimeout(() => splash.remove(), 600);
-        }
-
-        function showToast(msg, isError = false) {
-            toastMessage.textContent = msg;
-            if (isError) {
-                toastIcon.setAttribute('data-lucide', 'alert-circle');
-                toastIcon.className = 'w-5 h-5 text-red-400';
-            } else {
-                toastIcon.setAttribute('data-lucide', 'check-circle');
-                toastIcon.className = 'w-5 h-5 text-emerald-400';
-            }
-            lucide.createIcons();
-
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-
-        function showConfirm(title, desc, onConfirm) {
-            confirmTitle.textContent = title;
-            confirmDesc.textContent = desc;
-            confirmCallback = onConfirm;
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        }
-
-        function closeConfirm() {
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-            confirmCallback = null;
-        }
-
-        cancelConfirmBtn.addEventListener('click', closeConfirm);
-        okConfirmBtn.addEventListener('click', () => {
-            if (typeof confirmCallback === 'function') {
-                confirmCallback();
-            }
-            closeConfirm();
-        });
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text == null ? '' : String(text);
-            return div.innerHTML;
-        }
-
-        function renderTable() {
-            const keyword = searchInput.value.trim().toLowerCase();
-            totalCountEl.textContent = contacts.length;
-
-            const drFloors = ['DR-2', 'DR-3', 'DR-4', 'DR-5', 'DR-6', 'DR-7', 'DR-8'];
-            const drCounts = {
-                'DR-2': 0,
-                'DR-3': 0,
-                'DR-4': 0,
-                'DR-5': 0,
-                'DR-6': 0,
-                'DR-7': 0,
-                'DR-8': 0
-            };
-            const drTotals = {
-                'DR-2': 0,
-                'DR-3': 0,
-                'DR-4': 0,
-                'DR-5': 0,
-                'DR-6': 0,
-                'DR-7': 0,
-                'DR-8': 0
-            };
-            const drRecordedFromDir = {
-                'DR-2': 0,
-                'DR-3': 0,
-                'DR-4': 0,
-                'DR-5': 0,
-                'DR-6': 0,
-                'DR-7': 0,
-                'DR-8': 0
-            };
-
-            let totalDir = residentDirectory.length;
-            let totalRecordedDir = 0;
-
-            contacts.forEach(item => {
-                const folder = item.folder || detectFolder(item.nomorKamar);
-                if (Object.prototype.hasOwnProperty.call(drCounts, folder)) {
-                    drCounts[folder]++;
-                }
-            });
-
-            residentDirectory.forEach(item => {
-                const folder = detectFolder(item.kamar);
-                if (Object.prototype.hasOwnProperty.call(drTotals, folder)) {
-                    drTotals[folder]++;
-                }
-                if (isNameRecorded(item.nama, item.kamar)) {
-                    totalRecordedDir++;
-                    if (Object.prototype.hasOwnProperty.call(drRecordedFromDir, folder)) {
-                        drRecordedFromDir[folder]++;
-                    }
-                }
-            });
-
-            // Update progres total di header & dropdown
-            if (totalDir > 0) {
-                const pct = Math.round((totalRecordedDir / totalDir) * 100);
-                totalPercentBadge.textContent = `${pct}%`;
-                totalPercentBadge.classList.remove('hidden');
-                overallProgressText.textContent = `${pct}% (${totalRecordedDir}/${totalDir})`;
-                overallProgressBar.style.width = `${pct}%`;
-            } else {
-                totalPercentBadge.classList.add('hidden');
-                overallProgressText.textContent = '0% (0/0)';
-                overallProgressBar.style.width = '0%';
-            }
-
-            // Update jumlah per lantai + garis progres (tanpa tulisan persen)
-            drFloors.forEach(key => {
-                const el = document.getElementById(`count-${key}`);
-                const barEl = document.getElementById(`bar-${key}`);
-                const floorRec = totalDir > 0 ? drRecordedFromDir[key] : drCounts[key];
-                const floorTotal = drTotals[key];
-
-                if (el) {
-                    el.textContent = `${floorRec}`;
-                }
-                if (barEl) {
-                    const widthPct = floorTotal > 0 ? Math.min(100, Math.round((floorRec / floorTotal) * 100)) : 0;
-                    barEl.style.width = `${widthPct}%`;
-                }
-            });
-
-            const filtered = contacts
-                .map((item, originalIndex) => ({ ...item, originalIndex }))
-                .filter(item => {
-                    if (!keyword) return true;
-                    return (
-                        (item.namaLengkap || '').toLowerCase().includes(keyword) ||
-                        (item.namaPanggilan || '').toLowerCase().includes(keyword) ||
-                        (item.nomorKamar || '').toLowerCase().includes(keyword) ||
-                        (item.domisili || '').toLowerCase().includes(keyword) ||
-                        (item.suku || '').toLowerCase().includes(keyword) ||
-                        (item.agama || '').toLowerCase().includes(keyword) ||
-                        (item.hobi || '').toLowerCase().includes(keyword)
-                    );
-                });
-
-            tableBody.innerHTML = '';
-            if (mobileCardList) mobileCardList.innerHTML = '';
-
-            if (filtered.length === 0) {
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-
-            filtered.forEach((item, idx) => {
-                const isHighlighted = highlightedIndices.has(item.originalIndex);
-                const fotoBadge = item.fotoUrl
-                    ? `<a href="${escapeHtml(item.fotoUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold transition border border-emerald-200 dark:border-emerald-800">
-                            <i data-lucide="image" class="w-3.5 h-3.5"></i> Lihat
-                       </a>`
-                    : (item.namaFileFoto ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(item.namaFileFoto)}</span>` : `<span class="text-xs text-slate-400">-</span>`);
-
-                // Render baris tabel (Desktop)
-                const tr = document.createElement('tr');
-                tr.className = `hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors ${isHighlighted ? 'animate-row-highlight' : ''}`;
-                tr.innerHTML = `
-                    <td class="py-3 px-4 text-center font-medium text-slate-500 dark:text-slate-400">${idx + 1}</td>
-                    <td class="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(item.namaLengkap)}</td>
-                    <td class="py-3 px-4">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">
-                            ${escapeHtml(item.nomorKamar)}
-                        </span>
-                    </td>
-                    <td class="py-3 px-4 text-center">${fotoBadge}</td>
-                    <td class="py-3 px-4 text-center">
-                        <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="editEntry(${item.originalIndex})" class="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950 rounded-lg transition" title="Edit">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="deleteEntry(${item.originalIndex})" class="p-1.5 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950 rounded-lg transition" title="Hapus">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </td>
-                `;
-                tableBody.appendChild(tr);
-
-                // Render kartu (HP)
-                if (mobileCardList) {
-                    const card = document.createElement('div');
-                    card.className = `rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-3.5 flex items-center justify-between gap-3 ${isHighlighted ? 'animate-row-highlight' : ''}`;
-                    card.innerHTML = `
-                        <div class="min-w-0 flex-1 space-y-1.5">
-                            <div class="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">${escapeHtml(item.namaLengkap)}</div>
-                            <div class="flex items-center flex-wrap gap-2">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">
-                                    Kamar ${escapeHtml(item.nomorKamar)}
-                                </span>
-                                ${fotoBadge}
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button onclick="editEntry(${item.originalIndex})" class="p-2 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950 rounded-lg transition" title="Edit">
-                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="deleteEntry(${item.originalIndex})" class="p-2 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950 rounded-lg transition" title="Hapus">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    `;
-                    mobileCardList.appendChild(card);
-                }
-            });
-
-            lucide.createIcons();
-            if (highlightedIndices.size > 0) {
-                setTimeout(() => {
-                    highlightedIndices.clear();
-                }, 1900);
-            }
-        }
-
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const editIdx = parseInt(editIndexInput.value, 10);
-            const nomorKamar = normalizeRoomNumber(document.getElementById('nomorKamar').value);
-            const namaLengkap = document.getElementById('namaLengkap').value.trim();
-            const hasPhoto = Boolean(selectedPhotoDataUrl || (editIdx >= 0 && existingPhotoUrl));
-
-            if (!hasPhoto) {
-                showToast('Bukti foto timestamp wajib diunggah!', true);
-                fotoInput.focus();
-                return;
-            }
-
-            const folder = detectFolder(nomorKamar) || 'DR-Lainnya';
-            const namaFileFoto = buildFileName(nomorKamar, namaLengkap);
-
-            const entry = {
-                namaLengkap,
-                namaPanggilan: document.getElementById('namaPanggilan').value.trim(),
-                nomorKamar,
-                folder,
-                domisili: document.getElementById('domisili').value.trim(),
-                suku: document.getElementById('suku').value.trim(),
-                agama: document.getElementById('agama').value.trim(),
-                hobi: document.getElementById('hobi').value.trim(),
-                halNyaman: document.getElementById('halNyaman').value.trim(),
-                halTidakNyaman: document.getElementById('halTidakNyaman').value.trim(),
-                namaFileFoto: selectedPhotoDataUrl ? namaFileFoto : (existingPhotoName || namaFileFoto),
-                fotoUrl: editIdx >= 0 ? existingPhotoUrl : '',
-                updatedAt: new Date().toLocaleString('id-ID')
-            };
-
-            const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
-            const originalBtnHtml = submitBtn.innerHTML;
-
-            if (gasUrl) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengunggah ke Drive...</span>`;
-                lucide.createIcons();
-
-                try {
-                    const payload = {
-                        ...entry,
-                        photoBase64: selectedPhotoDataUrl ? selectedPhotoDataUrl.split(',')[1] : '',
-                        photoMimeType: selectedPhotoMime
-                    };
-
-                    const res = await fetch(gasUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(payload)
-                    });
-                    const result = await res.json();
-                    if (result.status === 'success') {
-                        entry.fotoUrl = result.fileUrl || entry.fotoUrl || '';
-                        showToast('foto berhasil diupload');
-                    } else {
-                        showToast(result.message || 'Gagal kirim ke Drive, disimpan lokal.', true);
-                    }
-                } catch (err) {
-                    console.error('Upload error:', err);
-                    showToast('Koneksi Google Drive gagal. Data disimpan di perangkat ini.', true);
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalBtnHtml;
-                    lucide.createIcons();
-                }
-            }
-
-            if (editIdx >= 0) {
-                if (!entry.fotoUrl && contacts[editIdx].fotoUrl) {
-                    entry.fotoUrl = contacts[editIdx].fotoUrl;
-                }
-                contacts[editIdx] = entry;
-                highlightedIndices = new Set([editIdx]);
-                if (!gasUrl) showToast('foto berhasil diupload');
-                exitEditMode();
-            } else {
-                contacts.unshift(entry);
-                highlightedIndices = new Set([0]);
-                if (!gasUrl) showToast('foto berhasil diupload');
-                form.reset();
-                existingPhotoUrl = '';
-                existingPhotoName = '';
-                clearSelectedPhoto();
-                updateAutoInfo();
-            }
-
-            saveData();
-            renderTable();
-        });
-
-        window.editEntry = function(index) {
-            const item = contacts[index];
-            if (!item) return;
-
-            editIndexInput.value = index;
-            document.getElementById('namaLengkap').value = item.namaLengkap || '';
-            document.getElementById('namaPanggilan').value = item.namaPanggilan || '';
-            document.getElementById('nomorKamar').value = item.nomorKamar || '';
-            document.getElementById('domisili').value = item.domisili || '';
-            document.getElementById('suku').value = item.suku || '';
-            document.getElementById('agama').value = item.agama || '';
-            document.getElementById('hobi').value = item.hobi || '';
-            document.getElementById('halNyaman').value = item.halNyaman || '';
-            document.getElementById('halTidakNyaman').value = item.halTidakNyaman || '';
-
-            existingPhotoUrl = item.fotoUrl || '';
-            existingPhotoName = item.namaFileFoto || '';
-            selectedPhotoDataUrl = '';
-            fotoInput.value = '';
-            if (existingPhotoUrl) {
-                fotoPreview.src = existingPhotoUrl;
-                fotoPreviewContainer.classList.remove('hidden');
-            } else {
-                fotoPreview.src = '';
-                fotoPreviewContainer.classList.add('hidden');
-            }
-            syncFotoRequiredState();
-            updateAutoInfo();
-
-            formTitle.textContent = `Edit Data: ${item.namaLengkap}`;
-            submitBtn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Perbarui Data</span>`;
-            submitBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-            submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
-            cancelEditBtn.classList.remove('hidden');
-            addMoreBtn.classList.add('hidden');
-            lucide.createIcons();
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        function exitEditMode() {
-            editIndexInput.value = '-1';
-            existingPhotoUrl = '';
-            existingPhotoName = '';
-            form.reset();
-            clearSelectedPhoto();
-            updateAutoInfo();
-            updateDuplicateBadge();
-            formTitle.textContent = 'Data Teman Baru';
-            submitBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>Upload</span>`;
-            submitBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
-            submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
-            cancelEditBtn.classList.add('hidden');
-            addMoreBtn.classList.remove('hidden');
-            lucide.createIcons();
-        }
-
-        function renderQueue() {
-            queueCount.textContent = pendingQueue.length;
-            if (pendingQueue.length === 0) {
-                queueSection.classList.add('hidden');
-                queueList.innerHTML = '';
-                return;
-            }
-            queueSection.classList.remove('hidden');
-            queueList.innerHTML = pendingQueue.map((item, idx) => `
-                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-                    <img src="${item.photoDataUrl}" alt="${escapeHtml(item.namaLengkap)}" class="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0">
-                    <div class="min-w-0 flex-grow">
-                        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(item.namaLengkap)}</div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Kamar <strong class="text-blue-700 dark:text-blue-400">${escapeHtml(item.nomorKamar)}</strong> &bull; ${escapeHtml(item.folder)}</div>
-                    </div>
-                    <button type="button" onclick="removeFromQueue(${idx})" class="p-1.5 text-red-500 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-950 rounded-lg transition shrink-0" title="Hapus dari antrean">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        window.removeFromQueue = function(idx) {
-            pendingQueue.splice(idx, 1);
-            saveQueueToDB();
-            renderQueue();
-            updateDuplicateBadge();
-        };
-
-        addMoreBtn.addEventListener('click', () => {
-            const namaLengkap = namaLengkapInput.value.trim();
-            const nomorKamar = normalizeRoomNumber(nomorKamarInput.value);
-
-            if (!namaLengkap || !nomorKamar) {
-                showToast('Nama Lengkap dan Nomor Kamar wajib diisi!', true);
-                return;
-            }
-            if (!selectedPhotoDataUrl) {
-                showToast('Bukti foto timestamp wajib dipilih!', true);
-                return;
-            }
-            if (isNameRecorded(namaLengkap, nomorKamar)) {
-                showToast(`"${namaLengkap}" sudah tercatat!`, true);
-                return;
-            }
-
-            const folder = detectFolder(nomorKamar) || 'DR-Lainnya';
-            const namaFileFoto = buildFileName(nomorKamar, namaLengkap);
-
-            pendingQueue.push({
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-                namaLengkap,
-                namaPanggilan: document.getElementById('namaPanggilan').value.trim(),
-                nomorKamar,
-                folder,
-                domisili: document.getElementById('domisili').value.trim(),
-                suku: document.getElementById('suku').value.trim(),
-                agama: document.getElementById('agama').value.trim(),
-                hobi: document.getElementById('hobi').value.trim(),
-                halNyaman: document.getElementById('halNyaman').value.trim(),
-                halTidakNyaman: document.getElementById('halTidakNyaman').value.trim(),
-                namaFileFoto,
-                photoDataUrl: selectedPhotoDataUrl,
-                photoMimeType: selectedPhotoMime,
-                updatedAt: new Date().toLocaleString('id-ID')
-            });
-
-            saveQueueToDB();
-            form.reset();
-            existingPhotoUrl = '';
-            existingPhotoName = '';
-            clearSelectedPhoto();
-            updateAutoInfo();
-            updateDuplicateBadge();
-            renderQueue();
-            showToast(`${namaLengkap} masuk antrean! Silakan tambah lagi atau klik Upload Semua.`);
-        });
-
-        uploadQueueBtn.addEventListener('click', async () => {
-            if (pendingQueue.length === 0) return;
-
-            const gasUrl = (localStorage.getItem(GAS_URL_KEY) || '').trim();
-            const originalHtml = uploadQueueBtn.innerHTML;
-            uploadQueueBtn.disabled = true;
-            addMoreBtn.disabled = true;
-            submitBtn.disabled = true;
-
-            let successCount = 0;
-            const total = pendingQueue.length;
-
-            for (let i = 0; i < pendingQueue.length; i++) {
-                const q = pendingQueue[i];
-                uploadQueueBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengunggah ${i + 1}/${total}...</span>`;
-                lucide.createIcons();
-
-                const entry = {
-                    namaLengkap: q.namaLengkap,
-                    namaPanggilan: q.namaPanggilan,
-                    nomorKamar: q.nomorKamar,
-                    folder: q.folder,
-                    domisili: q.domisili,
-                    suku: q.suku,
-                    agama: q.agama,
-                    hobi: q.hobi,
-                    halNyaman: q.halNyaman,
-                    halTidakNyaman: q.halTidakNyaman,
-                    namaFileFoto: q.namaFileFoto,
-                    fotoUrl: '',
-                    updatedAt: q.updatedAt
-                };
-
-                if (gasUrl) {
-                    try {
-                        const payload = {
-                            ...entry,
-                            photoBase64: q.photoDataUrl ? q.photoDataUrl.split(',')[1] : '',
-                            photoMimeType: q.photoMimeType
-                        };
-                        const res = await fetch(gasUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify(payload)
-                        });
-                        const result = await res.json();
-                        if (result.status === 'success') {
-                            entry.fotoUrl = result.fileUrl || '';
-                            successCount++;
-                        }
-                    } catch (err) {
-                        console.error('Upload queue error:', err);
-                    }
-                } else {
-                    successCount++;
-                }
-
-                contacts.unshift(entry);
-            }
-
-            highlightedIndices = new Set(Array.from({ length: total }, (_, idx) => idx));
-            pendingQueue = [];
-            saveQueueToDB();
-            saveData();
-            renderTable();
-            renderQueue();
-            updateDuplicateBadge();
-
-            uploadQueueBtn.disabled = false;
-            addMoreBtn.disabled = false;
-            submitBtn.disabled = false;
-            uploadQueueBtn.innerHTML = originalHtml;
-            lucide.createIcons();
-
-            showToast(gasUrl ? `${successCount}/${total} foto berhasil diupload` : 'foto berhasil diupload');
-        });
-
-        window.deleteEntry = function(index) {
-            const item = contacts[index];
-            if (!item) return;
-
-            showConfirm(
-                'Hapus Data Teman?',
-                `Yakin ingin menghapus data "${item.namaLengkap}" (Kamar ${item.nomorKamar})?`,
-                () => {
-                    contacts.splice(index, 1);
-                    saveData();
-                    renderTable();
-                    showToast('Data berhasil dihapus.');
-                    if (parseInt(editIndexInput.value, 10) === index) {
-                        exitEditMode();
-                    }
-                }
-            );
-        };
-
-        function handleClearAll() {
-            if (settingsMenu) settingsMenu.classList.add('hidden');
-            if (contacts.length === 0) {
-                showToast('Data sudah kosong.', true);
-                return;
-            }
-            showConfirm(
-                'Hapus Semua Data?',
-                `Tindakan ini akan menghapus ${contacts.length} data perkenalan secara permanen.`,
-                () => {
-                    contacts = [];
-                    saveData();
-                    renderTable();
-                    exitEditMode();
-                    showToast('Semua data telah dikosongkan.');
-                }
-            );
-        }
-        clearAllBtn.addEventListener('click', handleClearAll);
-
-        searchInput.addEventListener('input', renderTable);
-
-        function handleExportCsv() {
-            if (contacts.length === 0) {
-                showToast('Belum ada data untuk diekspor!', true);
-                return;
-            }
-
-            const headers = [
-                'No',
-                'Nama Lengkap',
-                'Nama Panggilan',
-                'Nomor Kamar',
-                'Folder Drive',
-                'Domisili',
-                'Suku',
-                'Agama',
-                'Hobi',
-                'Hal Nyaman dalam Berinteraksi',
-                'Hal Tidak Nyaman dalam Berinteraksi',
-                'Link Foto',
-                'Waktu Catat'
-            ];
-
-            const escapeCsv = (val) => {
-                const str = String(val || '').replace(/"/g, '""');
-                return `"${str}"`;
-            };
-
-            const rows = contacts.map((item, i) => [
-                i + 1,
-                escapeCsv(item.namaLengkap),
-                escapeCsv(item.namaPanggilan),
-                escapeCsv(item.nomorKamar),
-                escapeCsv(item.folder || detectFolder(item.nomorKamar)),
-                escapeCsv(item.domisili),
-                escapeCsv(item.suku),
-                escapeCsv(item.agama),
-                escapeCsv(item.hobi),
-                escapeCsv(item.halNyaman),
-                escapeCsv(item.halTidakNyaman),
-                escapeCsv(item.fotoUrl || item.namaFileFoto || ''),
-                escapeCsv(item.updatedAt)
-            ].join(','));
-
-            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement('a');
-            const today = new Date().toISOString().slice(0, 10);
-            link.href = url;
-            link.setAttribute('download', `Perkenalan_Dana_Rakca_${today}.csv`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            showToast('File CSV (Spreadsheet) berhasil diunduh!');
-        }
-        exportCsvBtn.addEventListener('click', handleExportCsv);
-        if (exportCsvBtnMobile) exportCsvBtnMobile.addEventListener('click', handleExportCsv);
-
-        loadData();
-        const welcomeSplash = document.getElementById('welcomeSplash');
-        if (welcomeSplash) {
-            welcomeSplash.addEventListener('click', dismissWelcomeSplash);
-            setTimeout(dismissWelcomeSplash, 1700);
-        }
-    </script>
-</body>
-</html>
-```
+                if (digit >= 2 &
